@@ -1,5 +1,5 @@
-// League of Legends' formats, game modes and ranks: how the game starts out,
-// how tournaments pick a mode, and how admins edit them under Admin > Game.
+// Tennis' formats, court surfaces and ratings: how the game starts out,
+// how tournaments pick a surface, and how admins edit them under Admin > Game.
 import { and, asc, eq } from "drizzle-orm"
 import { beforeEach, describe, expect, it } from "vitest"
 
@@ -62,13 +62,13 @@ async function idsOf(game: TestGame) {
 function tournamentInput(formatId: string, modeId: string | null): TournamentInput {
   const now = Date.now()
   return {
-    name: "Rift Night",
+    name: "Court Night",
     formatId,
     modeId,
     description: null,
     startsAt: utcToLocalInput(new Date(now + 7 * DAY), TZ),
     registrationDeadline: utcToLocalInput(new Date(now + 6 * DAY), TZ),
-    venueDetails: "Discord: discord.gg/baseline, lobby Rift Night",
+    venueDetails: "Central Park courts 1 and 2. Check in 15 minutes before.",
     streamUrl: null,
     maxEntries: 8,
     entryFee: 10,
@@ -114,33 +114,30 @@ describe("the game", () => {
     actAsAdmin()
   })
 
-  it("starts with ARAM in every format, Summoner's Rift 5v5 only, the ranked tiers and the roles", async () => {
+  it("starts with Singles and Doubles, Hard, Clay and Grass in both, the NTRP ratings and the hands", async () => {
     const seeded = await seedGame()
     const game = await getGame()
     const formatName = (id: string) => game.formats.find((f) => f.id === id)!.name
 
     expect(game).toMatchObject({ id: seeded.id, slug: "tennis", name: "Tennis", minAge: 13 })
     expect(game.formats.map((f) => [f.name, f.slug, f.teamSize])).toEqual([
-      ["1v1", "1v1", 1],
-      ["2v2", "2v2", 2],
-      ["3v3", "3v3", 3],
-      ["5v5", "5v5", 5],
+      ["Singles", "singles", 1],
+      ["Doubles", "doubles", 2],
     ])
     expect(game.modes.map((m) => [m.name, m.slug, m.formatIds.map(formatName)])).toEqual([
-      ["ARAM", "aram", ["1v1", "2v2", "3v3", "5v5"]],
-      ["Summoner's Rift", "summoners-rift", ["5v5"]],
+      ["Hard", "hard", ["Singles", "Doubles"]],
+      ["Clay", "clay", ["Singles", "Doubles"]],
+      ["Grass", "grass", ["Singles", "Doubles"]],
     ])
     expect(game.skillLevels.map((l) => [l.label, l.rank])).toEqual([
-      ["Iron", 0],
-      ["Bronze", 1],
-      ["Silver", 2],
-      ["Gold", 3],
-      ["Platinum", 4],
-      ["Emerald", 5],
-      ["Diamond", 6],
-      ["Master+", 7],
+      ["2.5", 0],
+      ["3.0", 1],
+      ["3.5", 2],
+      ["4.0", 3],
+      ["4.5", 4],
+      ["5.0+", 5],
     ])
-    expect(game.positions).toEqual(["Top", "Jungle", "Mid", "ADC", "Support", "Fill"])
+    expect(game.positions).toEqual(["Right-handed", "Left-handed"])
     expect(await db.select().from(games)).toHaveLength(1)
   })
 
@@ -154,64 +151,69 @@ describe("the game", () => {
     expect(after).toEqual(before)
   })
 
-  it("saves the minimum age, roles and matchmaking weights", async () => {
+  it("saves the minimum age, hands and matchmaking weights", async () => {
     const { id } = await seedGame()
     await resave((values) => ({
       ...values,
       minAge: 16,
-      positions: ["Top", "Jungle", "Mid", "Bot", "Support"],
+      positions: ["Right-handed", "Left-handed", "Ambidextrous"],
       matchmaking: { weights: { skill: 3, experience: 0 } },
     }))
     const [row] = await db.select().from(games).where(eq(games.id, id))
     expect(row).toMatchObject({
       minAge: 16,
-      positions: ["Top", "Jungle", "Mid", "Bot", "Support"],
+      positions: ["Right-handed", "Left-handed", "Ambidextrous"],
       matchmaking: { weights: { skill: 3, experience: 0 } },
     })
   })
 
-  it("makes a tournament pick a mode its format is played in, and freezes the mode's name", async () => {
+  it("makes a tournament pick a court surface its format is played on, and freezes the surface's name", async () => {
     const game = await seedGame()
-    const { format, mode } = await idsOf(game)
-
-    await expect(create(tournamentInput(format("5v5"), null))).rejects.toThrow("Pick a game mode.")
-    await expect(create(tournamentInput(format("1v1"), mode("Summoner's Rift")))).rejects.toThrow(
-      "That game mode isn't played in 1v1."
-    )
-
-    const created = await create(tournamentInput(format("5v5"), mode("Summoner's Rift")))
-    const [t] = await db.select().from(tournaments).where(eq(tournaments.id, created.id))
-    expect(t).toMatchObject({ gameId: game.id, modeId: mode("Summoner's Rift") })
-    expect(t.rules).toMatchObject({ formatName: "5v5", modeName: "Summoner's Rift", teamSize: 5 })
-
-    // Renaming the mode later doesn't rewrite a tournament that's already out there.
+    // Grass is only played in Doubles here.
     await resave((values) => ({
       ...values,
-      modes: values.modes.map((m) => (m.name === "Summoner's Rift" ? { ...m, name: "The Rift" } : m)),
+      modes: values.modes.map((m) =>
+        m.name === "Grass" ? { ...m, formatKeys: m.formatKeys.filter((key) => key !== values.formats[0].key) } : m
+      ),
+    }))
+    const { format, mode } = await idsOf(game)
+
+    await expect(create(tournamentInput(format("Doubles"), null))).rejects.toThrow("Pick a court surface.")
+    await expect(create(tournamentInput(format("Singles"), mode("Grass")))).rejects.toThrow(
+      "That court surface isn't played in Singles."
+    )
+
+    const created = await create(tournamentInput(format("Doubles"), mode("Grass")))
+    const [t] = await db.select().from(tournaments).where(eq(tournaments.id, created.id))
+    expect(t).toMatchObject({ gameId: game.id, modeId: mode("Grass") })
+    expect(t.rules).toMatchObject({ formatName: "Doubles", modeName: "Grass", teamSize: 2 })
+
+    // Renaming the surface later doesn't rewrite a tournament that's already out there.
+    await resave((values) => ({
+      ...values,
+      modes: values.modes.map((m) => (m.name === "Grass" ? { ...m, name: "Lawn" } : m)),
     }))
     const [after] = await db.select().from(tournaments).where(eq(tournaments.id, created.id))
-    expect(after.rules.modeName).toBe("Summoner's Rift")
+    expect(after.rules.modeName).toBe("Grass")
   })
 
-  it("filters public tournaments by format and mode, and counts each format's", async () => {
+  it("filters public tournaments by format and surface, and counts each format's", async () => {
     const game = await seedGame()
     const { format, mode } = await idsOf(game)
-    const rift = await createTournamentFor(game, { format: "5v5", mode: "Summoner's Rift" })
-    const aram5 = await createTournamentFor(game, { format: "5v5", mode: "ARAM" })
-    const aram1 = await createTournamentFor(game, { format: "1v1", mode: "ARAM" })
+    const grassDoubles = await createTournamentFor(game, { format: "Doubles", mode: "Grass" })
+    const hardDoubles = await createTournamentFor(game, { format: "Doubles", mode: "Hard" })
+    const hardSingles = await createTournamentFor(game, { format: "Singles", mode: "Hard" })
     const list = async (filters: { formatId?: string; modeId?: string }) =>
       (await listPublicTournaments({ view: "upcoming", ...filters })).tournaments.map((t) => t.id).sort()
 
-    expect(await list({})).toEqual([rift.id, aram5.id, aram1.id].sort())
-    expect(await list({ formatId: format("5v5") })).toEqual([rift.id, aram5.id].sort())
-    expect(await list({ modeId: mode("ARAM") })).toEqual([aram5.id, aram1.id].sort())
-    expect(await list({ formatId: format("5v5"), modeId: mode("Summoner's Rift") })).toEqual([rift.id])
+    expect(await list({})).toEqual([grassDoubles.id, hardDoubles.id, hardSingles.id].sort())
+    expect(await list({ formatId: format("Doubles") })).toEqual([grassDoubles.id, hardDoubles.id].sort())
+    expect(await list({ modeId: mode("Hard") })).toEqual([hardDoubles.id, hardSingles.id].sort())
+    expect(await list({ formatId: format("Doubles"), modeId: mode("Grass") })).toEqual([grassDoubles.id])
     const { formats, upcoming } = await getGame()
     expect(formats.map((f) => [f.name, f.upcoming])).toEqual([
-      ["1v1", 1],
-      ["2v2", 0],
-      ["3v3", 0],
-      ["5v5", 2],
+      ["Singles", 1],
+      ["Doubles", 2],
     ])
     expect(upcoming).toBe(3)
   })
@@ -221,7 +223,7 @@ describe("the game", () => {
     const startsAt = new Date(Date.now() + 7 * 24 * 3600_000)
     const made: string[] = []
     for (let i = 0; i < PUBLIC_TOURNAMENTS_PAGE_SIZE + 3; i++) {
-      made.push((await createTournamentFor(game, { format: "1v1", startsAt })).id)
+      made.push((await createTournamentFor(game, { format: "Singles", startsAt })).id)
     }
     const first = await listPublicTournaments({ view: "upcoming" })
     const second = await listPublicTournaments({ view: "upcoming", page: 2 })
@@ -234,154 +236,149 @@ describe("the game", () => {
     expect((await listPublicTournaments({ view: "upcoming", page: 3 })).tournaments).toEqual([])
   })
 
-  it("locks the mode once players have registered", async () => {
+  it("locks the court surface once players have registered", async () => {
     const game = await seedGame()
     const { mode } = await idsOf(game)
-    const t = await createTournamentFor(game, { format: "5v5", mode: "Summoner's Rift" })
+    const t = await createTournamentFor(game, { format: "Doubles", mode: "Clay" })
     await registerPaid(t, await createPlayer(game))
 
     const form = (await getTournamentFormValues(await managedByAdmin(t.id), TZ))!
-    const input = tournamentInputSchema.parse({ ...form.values, modeId: mode("ARAM") })
+    const input = tournamentInputSchema.parse({ ...form.values, modeId: mode("Hard") })
     await expect(db.transaction((tx) => updateTournament(tx, t.id, input, TZ, new Date()))).rejects.toThrow(
-      "Players have registered, so the format and game mode can't change."
+      "Players have registered, so the format and court surface can't change."
     )
     // Everything else can still be edited.
-    const unchanged = tournamentInputSchema.parse({ ...form.values, venueDetails: "Lobby moved to Baseline #2" })
+    const unchanged = tournamentInputSchema.parse({ ...form.values, venueDetails: "Moved to courts 5 and 6" })
     await db.transaction((tx) => updateTournament(tx, t.id, unchanged, TZ, new Date()))
     const [after] = await db.select().from(tournaments).where(eq(tournaments.id, t.id))
-    expect(after).toMatchObject({ venueDetails: "Lobby moved to Baseline #2", modeId: mode("Summoner's Rift") })
+    expect(after).toMatchObject({ venueDetails: "Moved to courts 5 and 6", modeId: mode("Clay") })
   })
 
-  it("edits modes: remaps formats, adds a mode for a brand-new format, retires a used mode", async () => {
+  it("edits surfaces: remaps formats, adds a surface for a brand-new format, retires a used surface", async () => {
     const game = await seedGame()
     const { mode } = await idsOf(game)
-    await createTournamentFor(game, { format: "5v5", mode: "Summoner's Rift" })
+    await createTournamentFor(game, { format: "Doubles", mode: "Clay" })
 
     await resave((values) => ({
       ...values,
-      // A new format, and a new mode that refers to it before either is saved.
+      // A new format, and a new surface that refers to it before either is saved.
       formats: [
         ...values.formats,
-        { key: "new-6v6", name: "6v6", teamSize: 6, allowSolo: true, allowTeams: true, active: true },
+        { key: "new-triples", name: "Triples", teamSize: 3, allowSolo: true, allowTeams: true, active: true },
       ],
       modes: [
-        // Summoner's Rift is used by a tournament, so removing it only retires it.
+        // Clay is used by a tournament, so removing it only retires it.
         ...values.modes
-          .filter((m) => m.name !== "Summoner's Rift")
+          .filter((m) => m.name !== "Clay")
           .map((m) => ({ ...m, formatKeys: m.formatKeys.filter((key) => key !== values.formats[0].key) })),
-        { name: "URF", description: "Ultra rapid fire", active: true, formatKeys: ["new-6v6", values.formats[3].key] },
+        {
+          name: "Carpet",
+          description: "Indoor carpet",
+          active: true,
+          formatKeys: ["new-triples", values.formats[1].key],
+        },
       ],
     }))
 
     expect(await modeMap(game.id)).toEqual({
-      ARAM: { active: true, formats: ["2v2", "3v3", "5v5"] },
-      "Summoner's Rift": { active: false, formats: ["5v5"] },
-      URF: { active: true, formats: ["5v5", "6v6"] },
+      Hard: { active: true, formats: ["Doubles"] },
+      Grass: { active: true, formats: ["Doubles"] },
+      Clay: { active: false, formats: ["Singles", "Doubles"] },
+      Carpet: { active: true, formats: ["Doubles", "Triples"] },
     })
-    // Players only see active modes.
-    expect((await getGame()).modes.map((m) => m.name)).toEqual(["ARAM", "URF"])
+    // Players only see active surfaces.
+    expect((await getGame()).modes.map((m) => m.name)).toEqual(["Hard", "Grass", "Carpet"])
 
-    // A retired mode can't host new tournaments.
+    // A retired surface can't host new tournaments.
     const { format } = await idsOf(game)
-    await expect(create(tournamentInput(format("5v5"), mode("Summoner's Rift")))).rejects.toThrow(
-      "Summoner's Rift is no longer offered. Pick another game mode."
+    await expect(create(tournamentInput(format("Doubles"), mode("Clay")))).rejects.toThrow(
+      "Clay is no longer offered. Pick another court surface."
     )
 
-    // An unused mode is deleted outright, and a deleted format leaves no mapping behind.
+    // An unused surface is deleted outright, and a deleted format leaves no mapping behind.
     await resave((values) => ({
       ...values,
-      formats: values.formats.filter((f) => f.name !== "6v6"),
+      formats: values.formats.filter((f) => f.name !== "Triples"),
       modes: values.modes
-        .filter((m) => m.name !== "URF")
-        .map((m) => ({ ...m, formatKeys: m.formatKeys.filter((key) => key !== format("6v6")) })),
+        .filter((m) => m.name !== "Carpet")
+        .map((m) => ({ ...m, formatKeys: m.formatKeys.filter((key) => key !== format("Triples")) })),
     }))
     expect(await modeMap(game.id)).toEqual({
-      ARAM: { active: true, formats: ["2v2", "3v3", "5v5"] },
-      "Summoner's Rift": { active: false, formats: ["5v5"] },
+      Hard: { active: true, formats: ["Doubles"] },
+      Grass: { active: true, formats: ["Doubles"] },
+      Clay: { active: false, formats: ["Singles", "Doubles"] },
     })
-    const sixes = await db
+    const triples = await db
       .select()
       .from(gameFormats)
-      .where(and(eq(gameFormats.gameId, game.id), eq(gameFormats.name, "6v6")))
-    expect(sixes).toHaveLength(0)
+      .where(and(eq(gameFormats.gameId, game.id), eq(gameFormats.name, "Triples")))
+    expect(triples).toHaveLength(0)
   })
 
   it("retires a format tournaments use instead of deleting it", async () => {
     const game = await seedGame()
     const { format } = await idsOf(game)
-    await createTournamentFor(game, { format: "3v3" })
+    await createTournamentFor(game, { format: "Doubles" })
 
     await resave((values) => ({
       ...values,
-      formats: values.formats.filter((f) => f.name !== "3v3" && f.name !== "2v2"),
+      formats: values.formats.filter((f) => f.name !== "Doubles"),
       modes: values.modes.map((m) => ({
         ...m,
-        formatKeys: m.formatKeys.filter((key) => key !== format("3v3") && key !== format("2v2")),
+        formatKeys: m.formatKeys.filter((key) => key !== format("Doubles")),
       })),
     }))
     const rows = await db.select().from(gameFormats).where(eq(gameFormats.gameId, game.id))
     expect(rows.map((f) => [f.name, f.active]).sort()).toEqual([
-      ["1v1", true],
-      ["3v3", false],
-      ["5v5", true],
+      ["Doubles", false],
+      ["Singles", true],
     ])
-    expect((await getGame()).formats.map((f) => f.name)).toEqual(["1v1", "5v5"])
-    await expect(create(tournamentInput(format("3v3"), null))).rejects.toThrow(
-      "3v3 is no longer offered. Pick another format."
+    expect((await getGame()).formats.map((f) => f.name)).toEqual(["Singles"])
+    await expect(create(tournamentInput(format("Doubles"), null))).rejects.toThrow(
+      "Doubles is no longer offered. Pick another format."
     )
   })
 
-  it("renames and reorders ranks, but won't drop one players hold", async () => {
+  it("renames and reorders ratings, but won't drop one players hold", async () => {
     const game = await seedGame()
-    const gold = game.levels.find((l) => l.label === "Gold")!
-    await createPlayer(game, { skill: gold.rank })
+    const mid = game.levels.find((l) => l.label === "3.5")!
+    await createPlayer(game, { skill: mid.rank })
 
     await expect(
-      resave((values) => ({ ...values, skillLevels: values.skillLevels.filter((l) => l.label !== "Gold") }))
-    ).rejects.toThrow('1 player has the rank "Gold". Rename it instead, or move them to another rank first.')
+      resave((values) => ({ ...values, skillLevels: values.skillLevels.filter((l) => l.label !== "3.5") }))
+    ).rejects.toThrow('1 player has the rating "3.5". Rename it instead, or move them to another rating first.')
 
     await resave((values) => ({
       ...values,
       skillLevels: [
-        ...values.skillLevels.filter((l) => l.label !== "Master+"),
-        { label: "Master" },
-        { label: "Grandmaster" },
-        { label: "Challenger" },
-      ].map((l) => (l.label === "Gold" ? { ...l, label: "Gold (any division)" } : l)),
+        ...values.skillLevels.filter((l) => l.label !== "5.0+"),
+        { label: "5.0" },
+        { label: "5.5" },
+        { label: "6.0+" },
+      ].map((l) => (l.label === "3.5" ? { ...l, label: "3.5 (solid)" } : l)),
     }))
     const levels = await db
       .select({ id: skillLevels.id, label: skillLevels.label, rank: skillLevels.rank })
       .from(skillLevels)
       .where(eq(skillLevels.gameId, game.id))
       .orderBy(asc(skillLevels.rank))
-    expect(levels.map((l) => l.label)).toEqual([
-      "Iron",
-      "Bronze",
-      "Silver",
-      "Gold (any division)",
-      "Platinum",
-      "Emerald",
-      "Diamond",
-      "Master",
-      "Grandmaster",
-      "Challenger",
-    ])
-    // The player keeps their rank through the rename.
+    expect(levels.map((l) => l.label)).toEqual(["2.5", "3.0", "3.5 (solid)", "4.0", "4.5", "5.0", "5.5", "6.0+"])
+    // The player keeps their rating through the rename.
     const [held] = await db.select({ id: playerGames.skillLevelId }).from(playerGames)
-    expect(held.id).toBe(gold.id)
-    expect(levels[3].id).toBe(gold.id)
+    expect(held.id).toBe(mid.id)
+    expect(levels[2].id).toBe(mid.id)
   })
 
-  it("scores best-of series, counting games won in player stats", async () => {
+  it("scores best-of-three-set matches, counting sets won in player stats", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1", mode: "ARAM", maxEntries: 2 })
+    const t = await createTournamentFor(game, { format: "Singles", mode: "Hard", maxEntries: 2 })
     const [first, second] = [await createPlayer(game, { skill: 5 }), await createPlayer(game, { skill: 2 })]
     for (const player of [first, second]) await registerPaid(t, player)
     await generateBrackets(t.id, { actorId: null, auto: false }, new Date())
     const [division] = await divisionsOf(t.id)
     await publishDivision(t.id, division.id, null, new Date())
 
-    // A series needs its games, and the winner has to have won more of them.
+    // A match needs its sets, and the winner has to have won more of them.
     const { division: current, state } = await loadBracketState(db, division.id)
     const [final] = resolve(state).matches
     const sides = final.sides as [string, string]
@@ -396,8 +393,8 @@ describe("the game", () => {
         actorId: null,
         now: new Date(),
       })
-    await expect(attempt(undefined)).rejects.toThrow("Enter the games won")
-    await expect(attempt({ mode: "series", a: 1, b: 2 })).rejects.toThrow("The winner must win more games")
+    await expect(attempt(undefined)).rejects.toThrow("Enter the sets won")
+    await expect(attempt({ mode: "series", a: 1, b: 2 })).rejects.toThrow("The winner must win more sets")
 
     await playDivision(division.id, {
       score: (winner) => ({ mode: "series", a: winner === 0 ? 2 : 1, b: winner === 0 ? 1 : 2 }),
@@ -412,12 +409,15 @@ describe("the game", () => {
     expect(rows[0]).toMatchObject({ won: true, score: "2-1" })
   })
 
-  it("lets two modes swap names in one save", async () => {
+  it("lets two surfaces swap names in one save", async () => {
     const game = await seedGame()
     await resave((values) => ({
       ...values,
-      modes: values.modes.map((m) => ({ ...m, name: m.name === "ARAM" ? "Summoner's Rift" : "ARAM" })),
+      modes: values.modes.map((m) => ({
+        ...m,
+        name: m.name === "Hard" ? "Clay" : m.name === "Clay" ? "Hard" : m.name,
+      })),
     }))
-    expect(Object.keys(await modeMap(game.id))).toEqual(["Summoner's Rift", "ARAM"])
+    expect(Object.keys(await modeMap(game.id))).toEqual(["Clay", "Hard", "Grass"])
   })
 })

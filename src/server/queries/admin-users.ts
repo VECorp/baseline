@@ -28,7 +28,7 @@ export type AdminUserRow = {
   handle: string | null
   photoUrl: string | null
   completed: boolean
-  /** Their League of Legends rank, once they've added it. */
+  /** Their rating, once they've added it. */
   rank: string | null
 }
 
@@ -72,7 +72,7 @@ export async function listUsersForAdmin({ q, filter, page }: { q: string; filter
       })
       .from(user)
       .leftJoin(playerProfiles, eq(playerProfiles.userId, user.id))
-      // A player has at most one row: their League of Legends details.
+      // A player has at most one row: their Tennis details.
       .leftJoin(playerGames, eq(playerGames.userId, user.id))
       .leftJoin(skillLevels, eq(skillLevels.id, playerGames.skillLevelId))
       .where(where)
@@ -130,7 +130,7 @@ export async function getUserForAdmin(userId: string) {
   return {
     account,
     profile: profile ?? null,
-    /** Their League of Legends details, if they've added them. */
+    /** Their Tennis details, if they've added them. */
     game: games.get(userId) ?? null,
     /** Every rank, lowest first. */
     ranks: game.skillLevels,

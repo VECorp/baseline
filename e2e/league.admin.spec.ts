@@ -4,7 +4,7 @@ import { ADMIN_STATE, createTournament, OFFICIAL_WORKSPACE, runId } from "./help
 
 test.use({ storageState: ADMIN_STATE })
 
-test("an admin hosts a Summoner's Rift 5v5, which players find by game mode and format", async ({ page }) => {
+test("an admin hosts a Summoner's Rift 5v5, which players find by court surface and format", async ({ page }) => {
   // 1v1 is played on ARAM; the full game on Summoner's Rift needs five a side.
   await page.goto(`${OFFICIAL_WORKSPACE}/tournaments/new`)
   await page.getByLabel("Tournament name").fill("Mode check")
@@ -26,7 +26,7 @@ test("an admin hosts a Summoner's Rift 5v5, which players find by game mode and 
   await page.getByRole("link", { name: "Summoner's Rift", exact: true }).click()
   await page.waitForURL(/\/tournaments\?mode=summoners-rift$/)
   await expect(
-    page.getByRole("navigation", { name: "Filter by game mode" }).getByRole("link", { name: "Summoner's Rift" })
+    page.getByRole("navigation", { name: "Filter by court surface" }).getByRole("link", { name: "Summoner's Rift" })
   ).toHaveAttribute("aria-current", "page")
   // Summoner's Rift is only played 5v5, so there's no format to pick.
   await expect(page.getByRole("navigation", { name: "Filter by format" })).toHaveCount(0)

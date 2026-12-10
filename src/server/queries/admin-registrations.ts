@@ -7,7 +7,6 @@ import { db } from "@/lib/db"
 import {
   hosts,
   payments,
-  playerGames,
   playerProfiles,
   registrations,
   teams,

@@ -93,7 +93,7 @@ export type TestPlayer = Awaited<ReturnType<typeof createPlayer>>
  * A published tournament starting in a week (registration closes the day
  * before). Baseline's cost $10 unless `fee` says otherwise; other hosts' are
  * free unless `fee` says otherwise. It's played in the format's
- * first game mode unless `mode` names one.
+ * first court surface unless `mode` names one.
  */
 export async function createTournamentFor(
   game: TestGame,
@@ -111,7 +111,7 @@ export async function createTournamentFor(
     checkInRequired = false,
   }: {
     format: string
-    /** The game mode's name (default: the format's first active mode). */
+    /** The court surface's name (default: the format's first active mode). */
     mode?: string
     maxEntries?: number
     fee?: number

@@ -22,7 +22,7 @@ function formatSize(label: string) {
 }
 
 /**
- * Cover art without an upload: the game mode's artwork with the format in big
+ * Cover art without an upload: the court surface's artwork with the format in big
  * poster type and the mode above it, so a grid of tournaments reads at a glance
  * (Clay doubles, Grass singles...).
  */

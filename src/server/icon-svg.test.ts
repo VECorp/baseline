@@ -1,6 +1,6 @@
 import sharp from "sharp"
 import type { IconType } from "react-icons"
-import { SiLeagueoflegends } from "react-icons/si"
+import { LuTrophy } from "react-icons/lu"
 import { describe, expect, it } from "vitest"
 
 import { BADGES } from "@/lib/players/badges"
@@ -28,7 +28,7 @@ async function coverage(Icon: IconType, size = 96) {
 }
 
 const ICONS = [
-  ["League of Legends", SiLeagueoflegends] as const,
+  ["Trophy", LuTrophy] as const,
   ...Object.entries(BADGES).map(([key, { Icon }]) => [`${key} badge`, Icon] as const),
 ]
 

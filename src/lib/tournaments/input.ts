@@ -41,9 +41,9 @@ export const tournamentInputSchema = z
   .object({
     name: z.string().trim().min(3, "Give it a name").max(80),
     formatId: z.uuid({ error: "Pick a format" }),
-    /** Required when the format has game modes; empty otherwise. */
+    /** Required when the format has court surfaces; empty otherwise. */
     modeId: z
-      .union([z.uuid({ error: "Pick a game mode" }), z.literal("")])
+      .union([z.uuid({ error: "Pick a court surface" }), z.literal("")])
       .nullish()
       .transform((v) => v || null),
     description: z

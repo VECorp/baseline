@@ -101,7 +101,7 @@ function ResultForm({
   const [type, setType] = useState<ResultType>(
     match.resultType === "walkover" || !match.resultType ? "played" : match.resultType
   )
-  // Games won by each side in the series.
+  // Sets won by each side in the match.
   const [games, setGames] = useState<[string, string]>(
     match.score ? [String(match.score.a), String(match.score.b)] : ["", ""]
   )
@@ -240,7 +240,7 @@ function ResultForm({
 
             {type === "played" ? (
               <FieldSet>
-                <FieldLegend variant="label">Games won</FieldLegend>
+                <FieldLegend variant="label">Sets won</FieldLegend>
                 <div className="grid grid-cols-2 gap-3">
                   {[a, b].map((entry, i) => (
                     <Field key={i}>

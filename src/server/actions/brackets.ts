@@ -94,7 +94,7 @@ export const dismissFlag = tournamentAction(
   }
 )
 
-/** Games won by each side in a best-of series. */
+/** Sets won by each side in a best-of match. */
 const scoreSchema = z.object({
   mode: z.literal("series"),
   a: z.number().int().min(0).max(99),

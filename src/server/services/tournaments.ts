@@ -91,7 +91,7 @@ async function buildRules(tx: Executor, input: TournamentInput): Promise<Tournam
       .from(skillLevels)
       .where(eq(skillLevels.gameId, row.gameId))
       .orderBy(asc(skillLevels.rank)),
-    // The game modes played in this format.
+    // The court surfaces played in this format.
     tx
       .select({ id: gameModes.id, name: gameModes.name, active: gameModes.active })
       .from(gameModes)
@@ -103,15 +103,15 @@ async function buildRules(tx: Executor, input: TournamentInput): Promise<Tournam
   ])
   const mode = input.modeId ? modes.find((m) => m.id === input.modeId) : undefined
   if (input.modeId && !mode) {
-    throw new ActionError(`That game mode isn't played in ${row.formatName}.`, { modeId: ["Pick a game mode"] })
+    throw new ActionError(`That court surface isn't played in ${row.formatName}.`, { modeId: ["Pick a court surface"] })
   }
   if (mode && !mode.active) {
-    throw new ActionError(`${mode.name} is no longer offered. Pick another game mode.`, {
-      modeId: ["Pick a game mode"],
+    throw new ActionError(`${mode.name} is no longer offered. Pick another court surface.`, {
+      modeId: ["Pick a court surface"],
     })
   }
   if (!mode && modes.some((m) => m.active)) {
-    throw new ActionError("Pick a game mode.", { modeId: ["Pick a game mode"] })
+    throw new ActionError("Pick a court surface.", { modeId: ["Pick a court surface"] })
   }
   return {
     gameId: row.gameId,
@@ -225,12 +225,12 @@ export async function updateTournament(tx: Executor, id: string, input: Tourname
   const entryFeeCents = Math.round(input.entryFee * 100)
   if (hasRegistrations) {
     if (input.formatId !== current.formatId) {
-      throw new ActionError("Players have registered, so the format and game mode can't change.", {
+      throw new ActionError("Players have registered, so the format and court surface can't change.", {
         formatId: ["Locked: players registered"],
       })
     }
     if (input.modeId !== current.modeId) {
-      throw new ActionError("Players have registered, so the format and game mode can't change.", {
+      throw new ActionError("Players have registered, so the format and court surface can't change.", {
         modeId: ["Locked: players registered"],
       })
     }

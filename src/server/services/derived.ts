@@ -82,7 +82,7 @@ export async function rebuildDivisionDerived(tx: Executor, divisionId: string, n
   for (const m of matchRows) {
     if (!m.resultWinnerEntryId || !m.resultParticipants || m.resultParticipants.length !== 2 || !m.resultType) continue
     const [p0, p1] = m.resultParticipants
-    // Games won by each side of the series, oriented to the result's participants.
+    // Sets won by each side of the match, oriented to the result's participants.
     const totals = m.score ? [m.score.a, m.score.b] : null
     for (const [index, entryId] of [p0, p1].entries()) {
       const opponent = index === 0 ? p1 : p0

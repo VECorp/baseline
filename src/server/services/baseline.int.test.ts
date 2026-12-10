@@ -1,4 +1,4 @@
-// What every Baseline database starts with: the settings row, League of Legends
+// What every Baseline database starts with: the settings row, tennis
 // and Baseline's official host. Every tournament belongs to a host, and a canceled
 // tournament records who canceled it.
 import { eq, sql } from "drizzle-orm"
@@ -37,7 +37,7 @@ describe("the baseline", () => {
     expect(first.officialHostId).toBe(official[0].id)
   })
 
-  it("sets League of Legends up once, and leaves an admin's changes alone", async () => {
+  it("sets tennis up once, and leaves an admin's changes alone", async () => {
     const { gameId } = await ensureBaseline()
     const counts = async () =>
       Promise.all([
@@ -45,11 +45,11 @@ describe("the baseline", () => {
         db.$count(gameModes, eq(gameModes.gameId, gameId)),
         db.$count(skillLevels, eq(skillLevels.gameId, gameId)),
       ])
-    expect(await counts()).toEqual([4, 2, 8])
+    expect(await counts()).toEqual([2, 3, 6])
     await db.update(games).set({ minAge: 16 }).where(eq(games.id, gameId))
     await db.delete(gameModes).where(eq(gameModes.name, "Hard"))
     await ensureBaseline()
-    expect(await counts()).toEqual([4, 1, 8])
+    expect(await counts()).toEqual([2, 2, 6])
     const [game] = await db.select().from(games)
     expect(game.minAge).toBe(16)
   })
@@ -66,7 +66,7 @@ describe("hosts and tournaments", () => {
   it("puts a tournament under the official host unless it's another host's", async () => {
     const game = await seedGame()
     const owner = await createPlayer(game)
-    const host = await createHost({ name: "Rift Rookies", owners: [owner] })
+    const host = await createHost({ name: "Court Rookies", owners: [owner] })
     const [official, community] = await Promise.all([
       createTournamentFor(game, { format: "Singles" }),
       createTournamentFor(game, { format: "Singles", host, checkInRequired: true }),

@@ -1,4 +1,4 @@
-// Every tournament is online: its join details are shown only to players who
+// Every tournament says where to play: those details are shown only to players who
 // are in. And the people who run a host's tournaments hear when a bracket is drafted.
 import { render } from "@react-email/components"
 import { eq } from "drizzle-orm"
@@ -29,7 +29,7 @@ import { notifyHostBracketsDrafted } from "./notifications"
 import { sendConfirmation } from "./payments"
 
 const TZ = "America/New_York"
-const DISCORD = "Join https://discord.gg/rift-runners and say hi in #lobby."
+const VENUE = "Riverside Park, courts 3 and 4. Check in with the host 10 minutes before."
 const signIn = (p: TestPlayer) => actAs({ id: p.id, name: p.fullName, email: p.email })
 
 let game: TestGame
@@ -39,7 +39,7 @@ beforeEach(async () => {
   await resetDatabase()
   game = await seedGame()
   owner = await createPlayer(game, { name: "Olive Owner" })
-  host = await createHost({ name: "Rift Runners", owners: [owner], verified: true })
+  host = await createHost({ name: "Court Runners", owners: [owner], verified: true })
   vi.mocked(sendEmailSafely).mockClear()
 })
 
@@ -47,14 +47,14 @@ beforeEach(async () => {
 async function onlineForm(): Promise<TournamentFormInput> {
   const t = await createTournamentFor(game, { format: "Singles", mode: "Hard", host })
   const { values } = (await getTournamentFormValues(await managedByAdmin(t.id), TZ))!
-  return { ...values, name: "Online ARAM Night", venueDetails: DISCORD }
+  return { ...values, name: "Weeknight Singles", venueDetails: VENUE }
 }
 
-describe("online tournaments", () => {
-  it("need join details", () => {
+describe("tournament venue details", () => {
+  it("need venue details", () => {
     const parse = (extra: Partial<TournamentFormInput>) =>
       tournamentInputSchema.safeParse({
-        name: "Rift Night",
+        name: "Court Night",
         formatId: crypto.randomUUID(),
         modeId: "",
         startsAt: "2031-01-04T18:00",
@@ -71,20 +71,20 @@ describe("online tournaments", () => {
     const issues = (r: ReturnType<typeof parse>) => (r.success ? [] : r.error.issues.map((i) => i.path.join(".")))
     expect(issues(parse({}))).toEqual(["venueDetails"])
     expect(issues(parse({ venueDetails: "   " }))).toEqual(["venueDetails"])
-    expect(parse({ venueDetails: DISCORD }).success).toBe(true)
+    expect(parse({ venueDetails: VENUE }).success).toBe(true)
   })
 
-  it("are stored with their join details, which the host can change", async () => {
+  it("are stored with their venue details, which the host can change", async () => {
     signIn(owner)
     const created = await createTournament({ hostId: host.id, tournament: await onlineForm() })
     expect(created.ok).toBe(true)
     const id = (created as { data: { id: string } }).data.id
     const [row] = await db.select().from(tournaments).where(eq(tournaments.id, id))
-    expect(row.venueDetails).toBe(DISCORD)
+    expect(row.venueDetails).toBe(VENUE)
 
     const { values } = (await getTournamentFormValues(await managedByAdmin(id), TZ))!
-    expect(values.venueDetails).toBe(DISCORD)
-    const moved = "Lobby moved: https://discord.gg/rift-runners-2"
+    expect(values.venueDetails).toBe(VENUE)
+    const moved = "Moved to courts 5 and 6, same time."
     expect((await updateTournament({ tournamentId: id, tournament: { ...values, venueDetails: moved } })).ok).toBe(
       true
     )
@@ -92,7 +92,7 @@ describe("online tournaments", () => {
     expect(after.venueDetails).toBe(moved)
   })
 
-  it("can't lose their join details, even by hand", async () => {
+  it("can't lose their venue details, even by hand", async () => {
     const t = await createTournamentFor(game, { format: "Singles", mode: "Hard", host })
     await expect(
       db
@@ -102,7 +102,7 @@ describe("online tournaments", () => {
     ).rejects.toThrow()
   })
 
-  it("show join details only to players who are in, and send them with the confirmation", async () => {
+  it("show venue details only to players who are in, and send them with the confirmation", async () => {
     signIn(owner)
     const created = await createTournament({ hostId: host.id, tournament: await onlineForm() })
     const id = (created as { data: { id: string } }).data.id
@@ -112,10 +112,10 @@ describe("online tournaments", () => {
 
     expect(await getJoinDetails(inPlayer.id, id)).toBeNull()
     const registrationId = await registerFree(t, inPlayer)
-    expect(await getJoinDetails(inPlayer.id, id)).toBe(DISCORD)
+    expect(await getJoinDetails(inPlayer.id, id)).toBe(VENUE)
     expect(await getJoinDetails(outsider.id, id)).toBeNull()
     // Never part of what the public tournament page gets.
-    expect(JSON.stringify(await getTournamentBySlug(t.slug))).not.toContain("discord.gg")
+    expect(JSON.stringify(await getTournamentBySlug(t.slug))).not.toContain("Riverside Park")
 
     await sendConfirmation(registrationId)
     const email = vi
@@ -123,8 +123,8 @@ describe("online tournaments", () => {
       .mock.calls.map(([message]) => message)
       .find((m) => m.to === inPlayer.email)
     const text = await render(email!.react, { plainText: true })
-    expect(text).toContain("How to join")
-    expect(text).toContain("https://discord.gg/rift-runners")
+    expect(text).toContain("Where to play")
+    expect(text).toContain("Riverside Park, courts 3 and 4")
 
     await db.update(registrations).set({ status: "refunded" }).where(eq(registrations.id, registrationId))
     expect(await getJoinDetails(inPlayer.id, id)).toBeNull()

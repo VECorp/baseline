@@ -16,8 +16,8 @@ import type { MatchmakingConfig } from "@/lib/game/config"
 import { id, timestamps } from "./columns"
 
 /**
- * The game Baseline runs tournaments in: League of Legends, the only row. Its
- * formats, game modes, ranks and roles live in the tables below, so admins can
+ * The game Baseline runs tournaments in: Tennis, the only row. Its
+ * formats, court surfaces, ratings and hands live in the tables below, so admins can
  * tune them without a deploy.
  */
 export const games = pgTable(
@@ -62,7 +62,7 @@ export const gameFormats = pgTable(
 )
 
 /**
- * Ways to play beyond team size: Summoner's Rift or ARAM. A tournament in a
+ * Ways to play beyond team size: the court surface (Hard, Clay or Grass). A tournament in a
  * format that has modes picks one.
  */
 export const gameModes = pgTable(
@@ -82,7 +82,7 @@ export const gameModes = pgTable(
   (t) => [uniqueIndex("game_modes_game_name_idx").on(t.gameId, sql`lower(${t.name})`)]
 )
 
-/** The formats each mode is played in, e.g. Summoner's Rift only in 5v5. Same game as the mode. */
+/** The formats each mode is played in, e.g. Grass only in Singles. Same game as the mode. */
 export const gameModeFormats = pgTable(
   "game_mode_formats",
   {
@@ -96,7 +96,7 @@ export const gameModeFormats = pgTable(
   (t) => [primaryKey({ columns: [t.modeId, t.formatId] }), index().on(t.formatId)]
 )
 
-/** Ordered ranked tiers (rank 0 = lowest), e.g. Iron to Master+. */
+/** Ordered NTRP ratings (rank 0 = lowest), e.g. 2.5 to 5.0+. */
 export const skillLevels = pgTable(
   "skill_levels",
   {

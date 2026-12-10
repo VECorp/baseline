@@ -13,20 +13,20 @@ describe("validateScore", () => {
     expect(validateScore(series(3, 0), 0, "played")).toBeNull()
   })
 
-  it("needs the winner to win more games, and a series can't end level", () => {
-    expect(validateScore(series(2, 1), 1, "played")).toMatch(/more games/)
+  it("needs the winner to win more sets, and a series can't end level", () => {
+    expect(validateScore(series(2, 1), 1, "played")).toMatch(/more sets/)
     expect(validateScore(series(1, 1), 0, "played")).toMatch(/level/)
     expect(validateScore(series(0, 0), 0, "played")).toMatch(/level/)
   })
 
-  it("only takes whole numbers of games", () => {
+  it("only takes whole numbers of sets", () => {
     expect(validateScore(series(-1, 2), 1, "played")).toMatch(/whole numbers/)
     expect(validateScore(series(1.5, 2), 1, "played")).toMatch(/whole numbers/)
     expect(validateScore(series(Number.NaN, 2), 1, "played")).toMatch(/whole numbers/)
   })
 
-  it("needs the games won for a played match", () => {
-    expect(validateScore(undefined, 0, "played")).toBe("Enter the games won")
+  it("needs the sets won for a played match", () => {
+    expect(validateScore(undefined, 0, "played")).toBe("Enter the sets won")
   })
 
   it("lets walkovers, forfeits and DQs skip the score, or take any well-formed one", () => {

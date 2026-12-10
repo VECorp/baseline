@@ -78,7 +78,7 @@ export function GameStatsPanel({
           <StatsGrid stats={stats} />
           {stats.gamesWon !== null && stats.gamesLost !== null ? (
             <p className="border-t px-4 py-2.5 text-sm text-muted-foreground">
-              {pluralize(stats.gamesWon, "game")} won · {stats.gamesLost} lost
+              {pluralize(stats.gamesWon, "set")} won · {stats.gamesLost} lost
             </p>
           ) : null}
         </>

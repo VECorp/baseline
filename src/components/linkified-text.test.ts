@@ -17,7 +17,7 @@ describe("finding links in typed text", () => {
   })
 
   it("leaves text without links alone, and never links other schemes", () => {
-    expect(splitLinks("Lobby: ARAM-42, password hoops")).toEqual([{ text: "Lobby: ARAM-42, password hoops" }])
+    expect(splitLinks("Court: 4B-42, bring balls")).toEqual([{ text: "Court: 4B-42, bring balls" }])
     expect(splitLinks("javascript:alert(1)")).toEqual([{ text: "javascript:alert(1)" }])
   })
 

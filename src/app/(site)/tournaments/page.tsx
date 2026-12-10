@@ -72,7 +72,7 @@ async function TournamentList({ searchParams }: { searchParams: PageProps<"/tour
   const params = await searchParams
   const view: PublicTournamentView = params.view === "past" ? "past" : "upcoming"
   const game = await getGame()
-  // Filters are slugs of the game mode and format, e.g. ?mode=clay&format=doubles.
+  // Filters are slugs of the court surface and format, e.g. ?mode=clay&format=doubles.
   const mode = game.modes.find((m) => m.slug === params.mode)
   // Only the formats the chosen mode is played in.
   const formats = mode ? game.formats.filter((f) => mode.formatIds.includes(f.id)) : game.formats

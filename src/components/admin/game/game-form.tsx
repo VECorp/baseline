@@ -50,7 +50,7 @@ export function GameForm({ defaultValues }: { defaultValues: GameFormInput }) {
     }
   }
 
-  /** A removed format can't stay selected in any game mode. */
+  /** A removed format can't stay selected in any court surface. */
   function forgetFormat(key: string) {
     form.getValues("modes").forEach((mode, index) => {
       if (mode.formatKeys.includes(key)) {
@@ -376,7 +376,7 @@ function ModesSection({ control }: { control: GameControl }) {
         </ul>
       ) : (
         <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-          No game modes. Tournaments just pick a format.
+          No court surfaces. Tournaments just pick a format.
         </p>
       )}
       <Button

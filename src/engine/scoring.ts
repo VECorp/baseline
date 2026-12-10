@@ -1,5 +1,5 @@
 /**
- * Score validation. A score is games won in a best-of series, oriented to the
+ * Score validation. A score is sets won in a best-of match, oriented to the
  * result's participants: `a` belongs to participants[0].
  */
 import type { ResultType, Score } from "./types"
@@ -14,11 +14,11 @@ const isCount = (n: unknown): n is number => typeof n === "number" && Number.isI
  * well-formed score, if one is given at all.
  */
 export function validateScore(score: Score | undefined, winnerIndex: 0 | 1, type: ResultType): string | null {
-  if (!score) return type === "played" ? "Enter the games won" : null
-  if (score.mode !== "series") return "Scores are games won in a series"
-  if (!isCount(score.a) || !isCount(score.b)) return "Games won must be whole numbers of 0 or more"
+  if (!score) return type === "played" ? "Enter the sets won" : null
+  if (score.mode !== "series") return "Scores are sets won in a match (series)"
+  if (!isCount(score.a) || !isCount(score.b)) return "Sets won must be whole numbers of 0 or more"
   if (type !== "played") return null
-  if (score.a === score.b) return "A series can't end level"
+  if (score.a === score.b) return "A match can't end level"
   const winnerAhead = winnerIndex === 0 ? score.a > score.b : score.b > score.a
-  return winnerAhead ? null : "The winner must win more games"
+  return winnerAhead ? null : "The winner must win more sets"
 }

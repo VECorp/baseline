@@ -39,7 +39,7 @@ export const cancelKind = pgEnum("cancel_kind", ["host", "admin", "no_show"])
 export type TournamentRules = {
   gameName: string
   formatName: string
-  /** The game mode, e.g. "Summoner's Rift". Absent when the format has no modes. */
+  /** The court surface, e.g. "Clay". Absent when the format has no modes. */
   modeName?: string
   teamSize: number
   allowSolo: boolean
@@ -65,7 +65,7 @@ export const tournaments = pgTable(
     formatId: uuid()
       .notNull()
       .references(() => gameFormats.id, { onDelete: "restrict" }),
-    /** Required when the format has game modes (see gameModes), otherwise null. */
+    /** Required when the format has court surfaces (see gameModes), otherwise null. */
     modeId: uuid().references(() => gameModes.id, { onDelete: "restrict" }),
     description: text(),
     /** Cover art; without one, pages draw generated art. */

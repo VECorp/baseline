@@ -80,7 +80,7 @@ export type HomeMode = {
   formats: { slug: string; name: string }[]
 }
 
-/** The game modes on offer, with what's coming up in each, for the home page. */
+/** The court surfaces on offer, with what's coming up in each, for the home page. */
 export async function getHomeModes(): Promise<HomeMode[]> {
   const [game, counts] = await Promise.all([
     getGame(),

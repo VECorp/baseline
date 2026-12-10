@@ -8,7 +8,7 @@ import type { GameInput } from "@/lib/game/game-input"
 import { GAME, TENNIS } from "@/lib/game/tennis"
 import { ActionError, NOT_FOUND } from "@/server/errors"
 
-/** The game's id, adding League of Legends the first time it's needed (see ensureBaseline). */
+/** The game's id, adding Tennis the first time it's needed (see ensureBaseline). */
 export async function ensureGame(tx: Executor): Promise<string> {
   const find = () => tx.select({ id: games.id }).from(games).where(eq(games.slug, GAME.slug)).limit(1)
   const [existing] = await find()
@@ -25,7 +25,7 @@ export async function ensureGame(tx: Executor): Promise<string> {
 }
 
 /**
- * Saves the game's settings with its formats, game modes and ranks. Formats
+ * Saves the game's settings with its formats, court surfaces and ratings. Formats
  * and modes used by tournaments are deactivated instead of deleted; ranks
  * players hold can't be removed.
  */
@@ -163,9 +163,9 @@ async function syncSkillLevels(tx: Executor, gameId: string, levels: GameInput["
       )
       .groupBy(playerGames.skillLevelId)
     if (usage.length) {
-      const label = removed.find((l) => l.id === usage[0].skillLevelId)?.label ?? "that rank"
+      const label = removed.find((l) => l.id === usage[0].skillLevelId)?.label ?? "that rating"
       const players = usage[0].players === 1 ? "1 player has" : `${usage[0].players} players have`
-      throw new ActionError(`${players} the rank "${label}". Rename it instead, or move them to another rank first.`)
+      throw new ActionError(`${players} the rating "${label}". Rename it instead, or move them to another rating first.`)
     }
     await tx.delete(skillLevels).where(
       inArray(

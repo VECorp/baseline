@@ -23,9 +23,9 @@ describe("dateParts", () => {
 describe("joinList", () => {
   it("joins with commas and a final conjunction", () => {
     expect(joinList([])).toBe("")
-    expect(joinList(["1v1"])).toBe("1v1")
-    expect(joinList(["ARAM", "Summoner's Rift"], "or")).toBe("ARAM or Summoner's Rift")
-    expect(joinList(["1v1", "2v2", "3v3", "5v5"])).toBe("1v1, 2v2, 3v3 and 5v5")
+    expect(joinList(["Singles"])).toBe("Singles")
+    expect(joinList(["Clay", "Grass"], "or")).toBe("Clay or Grass")
+    expect(joinList(["Hard", "Clay", "Grass"])).toBe("Hard, Clay and Grass")
   })
 })
 

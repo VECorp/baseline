@@ -8,7 +8,7 @@ import { manageHostPath, manageTournamentPath } from "./paths"
 
 describe("host handles", () => {
   it("are lowercase words joined by single hyphens", () => {
-    expect(hostHandleSchema.parse("  Rift-Rivals ")).toBe("rift-rivals")
+    expect(hostHandleSchema.parse("  Court-Rivals ")).toBe("court-rivals")
     expect(hostHandleSchema.parse("club42")).toBe("club42")
     for (const bad of ["ab", "a".repeat(31), "-rift", "rift-", "two--hyphens", "under_score", "spa ce", "émile"]) {
       expect(hostHandleSchema.safeParse(bad).success, bad).toBe(false)
@@ -32,7 +32,7 @@ describe("host handles", () => {
   })
 
   it("are suggested from the host's name", () => {
-    expect(suggestHostHandle("Rift Rivals!")).toBe("rift-rivals")
+    expect(suggestHostHandle("Court Rivals!")).toBe("court-rivals")
     expect(suggestHostHandle("Rock & Roll Ping Pong Club of the Greater Atlanta Area")).toBe(
       "rock-and-roll-ping-pong-club-o"
     )
@@ -44,9 +44,9 @@ describe("host handles", () => {
 
 describe("workspace links", () => {
   it("point into the host's workspace", () => {
-    expect(manageHostPath("rift-rivals")).toBe("/manage/rift-rivals")
-    expect(manageHostPath("rift-rivals", "tournaments/new")).toBe("/manage/rift-rivals/tournaments/new")
-    expect(manageTournamentPath("rift-rivals", "t1")).toBe("/manage/rift-rivals/tournaments/t1")
-    expect(manageTournamentPath("rift-rivals", "t1", "prizes")).toBe("/manage/rift-rivals/tournaments/t1/prizes")
+    expect(manageHostPath("court-rivals")).toBe("/manage/court-rivals")
+    expect(manageHostPath("court-rivals", "tournaments/new")).toBe("/manage/court-rivals/tournaments/new")
+    expect(manageTournamentPath("court-rivals", "t1")).toBe("/manage/court-rivals/tournaments/t1")
+    expect(manageTournamentPath("court-rivals", "t1", "prizes")).toBe("/manage/court-rivals/tournaments/t1/prizes")
   })
 })

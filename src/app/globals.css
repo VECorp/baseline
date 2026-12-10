@@ -301,7 +301,7 @@
 }
 
 /*
- * Interactive tiles (tournament covers, game modes, player cards) lift and glow on
+ * Interactive tiles (tournament covers, court surfaces, player cards) lift and glow on
  * hover and keyboard focus. The glow takes --glow (any color), else the brand.
  */
 @utility lift {

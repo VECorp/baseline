@@ -33,12 +33,12 @@ export type GameStats = {
   bestFinish: { placeFrom: number; placeTo: number } | null
   /** The run at the end of their counted matches, e.g. 3 wins in a row. */
   streak: { won: boolean; length: number } | null
-  /** Games won and lost across their series, when scores were entered. */
+  /** Sets won and lost across their matches, when scores were entered. */
   gamesWon: number | null
   gamesLost: number | null
 }
 
-/** A player's League of Legends numbers on Baseline, or null before their first tournament. */
+/** A player's Tennis numbers on Baseline, or null before their first tournament. */
 export async function getGameStats(userId: string): Promise<GameStats | null> {
   await io()
   const [played, [entered], finishes] = await Promise.all([
@@ -89,7 +89,7 @@ export type TournamentHistoryRow = {
   slug: string
   name: string
   startsAt: Date
-  /** How it was played, e.g. "5v5 · Summoner's Rift". */
+  /** How it was played, e.g. "Doubles · Clay". */
   format: string
   finish: { placeFrom: number; placeTo: number } | null
   /** False while their bracket is still being played. */
@@ -97,7 +97,7 @@ export type TournamentHistoryRow = {
   winningsCents: number
 }
 
-/** "5v5 · Summoner's Rift", or just "1v1" for a tournament without a game mode. */
+/** "Doubles · Clay", or just "Singles" for a tournament without a court surface. */
 const formatLabel = (formatName: string, modeName: string | null) =>
   modeName ? `${formatName} · ${modeName}` : formatName
 
@@ -169,11 +169,11 @@ export type MatchHistoryRow = {
   completedAt: Date
   tournamentName: string
   tournamentSlug: string
-  /** How the tournament was played, e.g. "5v5 · Summoner's Rift". */
+  /** How the tournament was played, e.g. "Doubles · Clay". */
   format: string
   won: boolean
   resultType: ResultType
-  /** Games won from this player's side, e.g. "2-1". */
+  /** Sets won from this player's side, e.g. "2-1". */
   score: string | null
   opponentName: string
   /** Set when the opponent is a single player (links to their profile). */

@@ -36,7 +36,7 @@ function SideRow({
   const entry = side.entryId ? entries[side.entryId] : null
   const won = Boolean(entry && match.winnerEntryId === entry.id && match.status === "completed")
   const lost = Boolean(entry && match.status === "completed" && match.winnerEntryId && match.winnerEntryId !== entry.id)
-  // Games won in the series.
+  // Sets won in the match.
   const score = match.scoreText?.[index]
 
   return (

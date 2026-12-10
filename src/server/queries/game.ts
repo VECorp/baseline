@@ -11,7 +11,7 @@ import { slugify } from "@/lib/slug"
 import { UPCOMING_STATUSES } from "@/server/queries/tournaments"
 import { requireAdmin } from "@/server/session"
 
-/** League of Legends as players see it: active formats and modes, ranks and roles. */
+/** Tennis as players see it: active formats and court surfaces, ratings and hands. */
 export type Game = {
   id: string
   slug: string
@@ -23,7 +23,7 @@ export type Game = {
   skillLevels: { id: string; label: string; rank: number }[]
   /** Active formats. `slug` identifies one in page URLs; `upcoming` counts its open or live tournaments. */
   formats: { id: string; slug: string; name: string; teamSize: number; upcoming: number }[]
-  /** Active game modes, with the active formats each is played in. */
+  /** Active court surfaces, with the active formats each is played in. */
   modes: { id: string; slug: string; name: string; description: string | null; formatIds: string[] }[]
   /** Open or live tournaments. */
   upcoming: number
@@ -33,7 +33,7 @@ export type Game = {
 export async function getGameId(): Promise<string> {
   await io()
   const [row] = await db.select({ id: games.id }).from(games).where(eq(games.slug, GAME.slug)).limit(1)
-  if (!row) throw new Error("League of Legends is missing: run pnpm db:seed")
+  if (!row) throw new Error("Tennis is missing: run pnpm db:seed")
   return row.id
 }
 
@@ -44,7 +44,7 @@ export async function getGame(): Promise<Game> {
     .from(games)
     .where(eq(games.slug, GAME.slug))
     .limit(1)
-  if (!game) throw new Error("League of Legends is missing: run pnpm db:seed")
+  if (!game) throw new Error("Tennis is missing: run pnpm db:seed")
   const [levels, formats, modes, modeFormats, upcoming] = await Promise.all([
     db
       .select({ id: skillLevels.id, label: skillLevels.label, rank: skillLevels.rank })
@@ -103,7 +103,7 @@ export async function getGameFormValues(): Promise<GameFormInput & { id: string 
   await io()
   await requireAdmin()
   const [game] = await db.select().from(games).where(eq(games.slug, GAME.slug)).limit(1)
-  if (!game) throw new Error("League of Legends is missing: run pnpm db:seed")
+  if (!game) throw new Error("Tennis is missing: run pnpm db:seed")
   const [formats, modes, modeFormats, levels] = await Promise.all([
     db.select().from(gameFormats).where(eq(gameFormats.gameId, game.id)).orderBy(asc(gameFormats.sortOrder)),
     db.select().from(gameModes).where(eq(gameModes.gameId, game.id)).orderBy(asc(gameModes.sortOrder)),

@@ -31,7 +31,7 @@ import { requireAdmin } from "@/server/session"
 export type GameOptions = {
   name: string
   formats: { id: string; name: string; teamSize: number; active: boolean }[]
-  /** Game modes, each with the formats it's played in. */
+  /** Court surfaces, each with the formats it's played in. */
   modes: { id: string; name: string; description: string | null; active: boolean; formatIds: string[] }[]
 }
 
@@ -338,7 +338,7 @@ export const PUBLIC_TOURNAMENTS_PAGE_SIZE = 24
 /**
  * One page of public tournaments, with how many there are in all. Upcoming =
  * published or live, soonest first; past = completed or canceled, latest first.
- * Optionally only one format and/or game mode.
+ * Optionally only one format and/or court surface.
  */
 export async function listPublicTournaments({
   view,

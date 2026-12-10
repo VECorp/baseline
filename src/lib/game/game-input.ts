@@ -6,7 +6,7 @@ import { matchmakingConfigSchema } from "./config"
 
 export const formatInputSchema = z.object({
   id: z.string().uuid().optional(),
-  /** Lets game modes in the same form refer to this format before it's saved. Saved formats use their id. */
+  /** Lets court surfaces in the same form refer to this format before it's saved. Saved formats use their id. */
   key: z.string().min(1).max(64),
   name: z.string().trim().min(1, "Name the format").max(30),
   teamSize: z.coerce.number().int().min(1, "At least 1 player").max(20, "At most 20 players"),
@@ -17,7 +17,7 @@ export const formatInputSchema = z.object({
 
 export const modeInputSchema = z.object({
   id: z.string().uuid().optional(),
-  name: z.string().trim().min(1, "Name the mode").max(30),
+  name: z.string().trim().min(1, "Name the court surface").max(30),
   description: z
     .string()
     .trim()
@@ -67,7 +67,7 @@ export const gameInputSchema = z
     game.modes.forEach((mode, index) => {
       const key = mode.name.toLowerCase()
       if (modeNames.has(key))
-        ctx.addIssue({ code: "custom", path: ["modes", index, "name"], message: "Mode names must be unique" })
+        ctx.addIssue({ code: "custom", path: ["modes", index, "name"], message: "Court surface names must be unique" })
       modeNames.add(key)
       if (mode.formatKeys.some((formatKey) => !formatKeys.has(formatKey))) {
         ctx.addIssue({ code: "custom", path: ["modes", index, "formatKeys"], message: "Pick formats from this list" })

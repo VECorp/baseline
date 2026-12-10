@@ -1,7 +1,7 @@
 import { GameArt } from "@/components/art/game-art"
 import { cn } from "@/lib/utils"
 
-/** A tournament's format ("5v5") on a small square of its game mode's art, for lists. */
+/** A tournament's format ("5v5") on a small square of its court surface's art, for lists. */
 export function FormatSwatch({
   formatName,
   modeName,

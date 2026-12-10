@@ -38,7 +38,7 @@ export async function createTournament(
     name: string
     /** As the format picker lists it, e.g. "1v1" or "5v5 (teams of 5)". */
     format: string
-    /** Default: the format's first game mode, which the form picks by itself. */
+    /** Default: the format's first court surface, which the form picks by itself. */
     mode?: string
     maxEntries?: string
     fee?: string

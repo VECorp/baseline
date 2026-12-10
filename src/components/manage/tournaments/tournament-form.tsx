@@ -60,7 +60,7 @@ export function TournamentForm({
   target: { tournamentId: string } | { hostId: string; hostHandle: string }
   defaultValues: TournamentFormInput
   game: GameOptions
-  /** Players have registered: format, game mode and fee can't change. */
+  /** Players have registered: format, court surface and fee can't change. */
   locked?: boolean
   fees: FeesMode
   /** A Baseline admin is editing (they can turn payments on in Settings). */
@@ -330,7 +330,7 @@ function Section({ title, description, children }: { title: string; description?
   )
 }
 
-/** Pick a game mode. Modes this format isn't played in stay visible but disabled, saying where they are played. */
+/** Pick a court surface. Modes this format isn't played in stay visible but disabled, saying where they are played. */
 function ModeField({
   control,
   game,
@@ -352,7 +352,7 @@ function ModeField({
         const playable = modes.filter((m) => m.formatIds.includes(formatId))
         return (
           <Field data-invalid={fieldState.invalid}>
-            <FieldLabel id="modeId-label">Game mode</FieldLabel>
+            <FieldLabel id="modeId-label">Court surface</FieldLabel>
             <RadioGroup
               value={field.value ?? ""}
               onValueChange={(value) => field.onChange(value)}
@@ -380,7 +380,7 @@ function ModeField({
             {locked ? (
               <FieldDescription>Locked because players have registered.</FieldDescription>
             ) : formatId && !playable.length ? (
-              <FieldDescription>This format has no game modes.</FieldDescription>
+              <FieldDescription>This format has no court surfaces.</FieldDescription>
             ) : null}
             <FieldError errors={[fieldState.error]} />
           </Field>

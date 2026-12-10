@@ -26,7 +26,7 @@ describe("stream links", () => {
 
   it("is optional on a tournament and tidied when given", () => {
     const base = {
-      name: "Friday Night ARAM",
+      name: "Friday Night Doubles",
       formatId: "0a1b2c3d-0000-4000-8000-000000000000",
       startsAt: "2030-01-02T20:00",
       registrationDeadline: "2030-01-01T20:00",
