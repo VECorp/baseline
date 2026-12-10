@@ -46,7 +46,10 @@ test("a new player waits for approval, then registers and pays once an admin app
 
   // An admin finds them in the waiting list and approves them.
   await admin.goto(`/admin/users?filter=pending&q=${encodeURIComponent(email)}`)
-  await admin.getByRole("link", { name: new RegExp(name) }).first().click()
+  await admin
+    .getByRole("link", { name: new RegExp(name) })
+    .first()
+    .click()
   await admin.waitForURL(/\/admin\/users\/[^/?]+$/)
   await admin.getByRole("button", { name: "Approve player" }).click()
   await expect(admin.getByText(`${name} is approved`)).toBeVisible()

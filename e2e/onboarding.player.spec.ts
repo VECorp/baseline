@@ -43,10 +43,9 @@ test("a new player signs up, builds their card and confirms their email", async 
 
   // The tennis details were saved.
   await page.goto("/me/profile", { waitUntil: "networkidle" })
-  await expect(page.getByRole("group", { name: "Backhand" }).getByRole("button", { name: "One-handed" })).toHaveAttribute(
-    "aria-pressed",
-    "true"
-  )
+  await expect(
+    page.getByRole("group", { name: "Backhand" }).getByRole("button", { name: "One-handed" })
+  ).toHaveAttribute("aria-pressed", "true")
 
   // The confirmation link from the welcome email verifies the address.
   const mail = await latestEmail(email, /Confirm your email/)
