@@ -11,6 +11,7 @@ import { deletePublicFile } from "@/lib/storage"
 import { ActionError, adminAction, superAdminAction } from "@/server/action"
 import { isHandleTaken } from "@/server/services/profile"
 import { BAN_LENGTHS, type BanLength } from "@/lib/players/ban"
+import { approvePlayer, revokeApproval } from "@/server/services/approvals"
 import { banAccount, decideAppeal, liftBan } from "@/server/services/bans"
 
 export const adminUpdateBasics = adminAction(
@@ -40,7 +41,24 @@ export const adminUpdateBasics = adminAction(
   }
 )
 
-/** Corrects a player's rank. A locked rank can't be changed back by the player. */
+/** Approves a new player's card, so they can sign up for tournaments. */
+export const adminApprovePlayer = adminAction(
+  z.object({ userId: z.string().min(1) }),
+  async ({ userId }, { user: admin }) => {
+    await approvePlayer(userId, admin.id)
+    refresh()
+    return { approved: true }
+  }
+)
+
+/** Takes a player's approval back. They keep the tournaments they're already in but can't sign up for more. */
+export const adminRevokeApproval = adminAction(z.object({ userId: z.string().min(1) }), async ({ userId }) => {
+  await revokeApproval(userId)
+  refresh()
+  return { approved: false }
+})
+
+/** Corrects a player's rating. A locked rank can't be changed back by the player. */
 export const adminSetRank = adminAction(
   z.object({ userId: z.string().min(1), skillLevelId: z.uuid(), locked: z.boolean() }),
   async ({ userId, skillLevelId, locked }) => {
@@ -49,13 +67,13 @@ export const adminSetRank = adminAction(
       .from(skillLevels)
       .where(eq(skillLevels.id, skillLevelId))
       .limit(1)
-    if (!level) throw new ActionError("That rank doesn't exist anymore. Please refresh and try again.")
+    if (!level) throw new ActionError("That rating doesn't exist anymore. Please refresh and try again.")
     const updated = await db
       .update(playerGames)
       .set({ skillLevelId, skillSetByAdmin: locked })
       .where(and(eq(playerGames.userId, userId), eq(playerGames.gameId, level.gameId)))
       .returning({ userId: playerGames.userId })
-    if (!updated.length) throw new ActionError("This player hasn't added their rank yet.")
+    if (!updated.length) throw new ActionError("This player hasn't added their rating yet.")
     refresh()
     return { skillLevelId }
   }

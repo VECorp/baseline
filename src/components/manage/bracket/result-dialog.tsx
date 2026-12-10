@@ -53,7 +53,7 @@ export function ResultDialog({
   divisionId: string
   revision: number
   timezone: string
-  /** Setting times and lobbies runs the tournament; scorekeepers only enter results. */
+  /** Setting times and courts runs the tournament; scorekeepers only enter results. */
   canSchedule: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -183,7 +183,7 @@ function ResultForm({
             <TabsTrigger value="result" disabled={!ready}>
               Result
             </TabsTrigger>
-            <TabsTrigger value="schedule">Time & lobby</TabsTrigger>
+            <TabsTrigger value="schedule">Time & court</TabsTrigger>
           </TabsList>
         ) : null}
         <TabsContent value="result" className="pt-3">
@@ -307,12 +307,12 @@ function ResultForm({
                   <Input id="when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="court">Lobby</FieldLabel>
+                  <FieldLabel htmlFor="court">Court</FieldLabel>
                   <Input
                     id="court"
                     value={court}
                     onChange={(e) => setCourt(e.target.value)}
-                    placeholder="Lobby 1"
+                    placeholder="Court 1"
                     maxLength={40}
                   />
                 </Field>
@@ -321,7 +321,7 @@ function ResultForm({
             <DialogFooter className="mt-5">
               <Button onClick={saveSchedule} disabled={pending}>
                 {pending ? <Spinner data-icon="inline-start" /> : null}
-                Save time & lobby
+                Save time & court
               </Button>
             </DialogFooter>
           </TabsContent>

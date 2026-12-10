@@ -14,7 +14,7 @@ const optionalText = (max: number) =>
     .nullish()
     .transform((v) => v || null)
 
-/** Where a stream can be: a Discord channel or Twitch. */
+/** Where a stream can be: a Twitch stream or Discord channel. */
 const STREAM_HOSTS = ["discord.gg", "discord.com", "twitch.tv"]
 
 /** The kind of stream a link points at, or null if it isn't an https Discord or Twitch link. */
@@ -54,8 +54,8 @@ export const tournamentInputSchema = z
       .transform((v) => v || null),
     startsAt: z.string().regex(LOCAL_DATETIME_RE, "Pick the date and start time"),
     registrationDeadline: z.string().regex(LOCAL_DATETIME_RE, "Pick the registration deadline"),
-    /** How to join, e.g. a Discord invite and the lobby name. Only registered players see it. */
-    onlineDetails: z.string().trim().min(1, "Tell players how to join").max(1000, "At most 1000 characters"),
+    /** Where to play, e.g. the courts and a check-in time. Only registered players see it. */
+    venueDetails: z.string().trim().min(1, "Tell players where to play").max(1000, "At most 1000 characters"),
     /** Where everyone can watch it: a Discord channel or Twitch link. Shown to everyone. */
     streamUrl: z
       .string()

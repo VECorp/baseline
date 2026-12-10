@@ -1,6 +1,6 @@
 /**
  * URL-safe slug: "Ping Pong Doubles!" -> "ping-pong-doubles". Apostrophes join
- * a word rather than split it: "Summoner's Rift" -> "summoners-rift".
+ * a word rather than split it: "Women's Open" -> "womens-open".
  */
 export function slugify(value: string, maxLength = 60) {
   return value

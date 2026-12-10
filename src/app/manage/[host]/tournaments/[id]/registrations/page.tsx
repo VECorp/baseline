@@ -12,7 +12,6 @@ import { InvitePlayersDialog } from "@/components/manage/registrations/invite-pl
 import { RefundDialog } from "@/components/manage/registrations/refund-dialog"
 import { RemoveEntryButton } from "@/components/manage/registrations/remove-entry-button"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { OpggLink } from "@/components/player/opgg-link"
 import { PlayerAvatar } from "@/components/player/player-avatar"
 import { TableSkeleton } from "@/components/skeletons"
 import { Badge } from "@/components/ui/badge"
@@ -169,7 +168,7 @@ async function Registrations({
               <TableRow>
                 <TableHead>Player</TableHead>
                 {tournament.rules.teamSize > 1 ? <TableHead className="hidden md:table-cell">Team</TableHead> : null}
-                <TableHead className="hidden md:table-cell">Rank</TableHead>
+                <TableHead className="hidden md:table-cell">Rating</TableHead>
                 {showPaid ? <TableHead className="hidden sm:table-cell">Paid</TableHead> : null}
                 <TableHead className="hidden lg:table-cell">Registered</TableHead>
                 <TableHead>Status</TableHead>
@@ -197,20 +196,6 @@ async function Registrations({
                           {row.name}
                         </Link>
                         {row.email ? <span className="truncate text-xs text-muted-foreground">{row.email}</span> : null}
-                        {/* The host invites each player to the lobby by Riot ID. */}
-                        {row.riotId ? (
-                          <CopyText
-                            value={row.riotId}
-                            label="Riot ID"
-                            copiedMessage={`${row.name}'s Riot ID copied`}
-                            className="text-xs text-muted-foreground"
-                          />
-                        ) : (
-                          <span className="text-xs text-muted-foreground">No Riot ID yet</span>
-                        )}
-                        {row.riotId ? (
-                          <OpggLink riotId={row.riotId} platform={row.riotPlatform} className="text-xs" />
-                        ) : null}
                       </span>
                     </div>
                   </TableCell>

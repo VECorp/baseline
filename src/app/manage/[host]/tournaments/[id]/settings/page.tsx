@@ -61,7 +61,7 @@ async function TournamentSettings({
         <Alert>
           <LuLock aria-hidden />
           <AlertDescription>
-            Brackets are live. Only the description, join details and prizes can change now.
+            Brackets are live. Only the description, court details and prizes can change now.
           </AlertDescription>
         </Alert>
       ) : null}

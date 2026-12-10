@@ -1,12 +1,12 @@
 // Demo community for local development: players with generated (non-real)
-// avatars, profiles and League of Legends details. Run with `pnpm db:seed --demo`.
+// avatars, profiles and tennis details. Run with `pnpm db:seed --demo`.
 // Never in production.
 import { hashPassword } from "better-auth/crypto"
 import { and, asc, eq, isNull, like } from "drizzle-orm"
 
 import { db } from "@/lib/db"
 import { account, playerProfiles, playerGames, skillLevels, games, user } from "@/lib/db/schema"
-import { GAME } from "@/lib/game/league-of-legends"
+import { BACKHANDS, GAME } from "@/lib/game/tennis"
 import { CARD_THEMES } from "@/lib/players/profile-input"
 import { putPublicFile } from "@/lib/storage"
 import { demoAvatarWebp, hashSeed } from "./lib/demo-avatar"
@@ -15,10 +15,12 @@ export const DEMO_PASSWORD = "demo-password"
 /** A ready-made super admin for local development only (never created against a hosted database). */
 export const LOCAL_ADMIN = { name: "Alex Admin", email: "admin@baseline.local", password: "admin-password-1" }
 export const DEMO_DOMAIN = "demo.baseline.local"
-/** Percent of the demo community in each ranked tier, Iron to Master+: mostly Silver to Platinum. */
-const TIER_ODDS = [4, 12, 22, 24, 18, 11, 6, 3]
-/** League of Legends came out in 2009. */
-const RELEASE_YEAR = 2009
+/** Percent of the demo community at each NTRP rating, 2.5 to 5.0+: mostly 3.0 to 4.0. */
+const TIER_ODDS = [10, 26, 28, 20, 12, 4]
+/** Nobody here started before 1980. */
+const RELEASE_YEAR = 1980
+/** The last few demo players are still waiting for approval, so the admin queue has something in it. */
+const PENDING_DEMO_PLAYERS = 3
 
 const FIRST = [
   "Jordan",
@@ -226,6 +228,7 @@ export async function seedDemo() {
         bio: rand() < 0.7 ? pick(BIOS) : null,
         cardTheme: pick(CARD_THEMES),
         completedAt: new Date(),
+        approvedAt: i >= FIRST.length - PENDING_DEMO_PLAYERS ? null : new Date(),
       })
     })
     created++
@@ -234,12 +237,9 @@ export async function seedDemo() {
   await seedDemoGameDetails()
 }
 
-/** A demo player's Riot ID, from their name: "Ethan Mensah" plays as "EthanMensah#NA1". */
-const demoRiotId = (fullName: string) => `${fullName.replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 16)}#NA1`
-
 /**
- * Every demo player has their League of Legends details: a Riot ID, a ranked
- * tier, a role and the year they started. Runs for players who already exist
+ * Every demo player has their tennis details: an NTRP rating, the hand they
+ * play with, a backhand and the year they started. Runs for players who already exist
  * too, so one missing them (e.g. after an older database was migrated) catches up.
  */
 async function seedDemoGameDetails() {
@@ -248,7 +248,7 @@ async function seedDemoGameDetails() {
     .from(games)
     .where(eq(games.slug, GAME.slug))
     .limit(1)
-  if (!game) throw new Error("League of Legends is missing: ensureBaseline() runs before the demo")
+  if (!game) throw new Error("Tennis is missing: ensureBaseline() runs before the demo")
   const tiers = await db
     .select({ id: skillLevels.id })
     .from(skillLevels)
@@ -271,8 +271,8 @@ async function seedDemoGameDetails() {
   for (const player of players) {
     const rand = rng(hashSeed(`${player.email}:${GAME.slug}`))
     const age = thisYear - Number(player.birthDate.slice(0, 4))
-    // Nobody here started before they were 12.
-    const years = Math.min(thisYear - RELEASE_YEAR, Math.max(0, age - 12), Math.floor(rand() * 12))
+    // Nobody here started before they were 6.
+    const years = Math.min(thisYear - RELEASE_YEAR, Math.max(0, age - 6), Math.floor(rand() * 12))
     let roll = rand() * 100
     let tier = TIER_ODDS.findIndex((odds) => (roll -= odds) < 0)
     if (tier < 0) tier = TIER_ODDS.length - 1
@@ -282,27 +282,13 @@ async function seedDemoGameDetails() {
     await db.insert(playerGames).values({
       userId: player.userId,
       gameId: game.id,
-      riotId: demoRiotId(player.fullName),
       debutYear: thisYear - years,
       skillLevelId: tiers[tier].id,
       position: game.positions.length ? game.positions[Math.floor(rand() * game.positions.length)] : null,
+      backhand: BACKHANDS[Math.floor(rand() * BACKHANDS.length)],
     })
     added++
   }
-  if (added) console.log(`+ League of Legends details for ${added} demo players`)
+  if (added) console.log(`+ tennis details for ${added} demo players`)
 
-  // Demo players from before Riot IDs get theirs.
-  const missing = await db
-    .select({ userId: user.id, fullName: playerProfiles.fullName })
-    .from(user)
-    .innerJoin(playerProfiles, eq(playerProfiles.userId, user.id))
-    .innerJoin(playerGames, eq(playerGames.userId, user.id))
-    .where(and(like(user.email, `%@${DEMO_DOMAIN}`), isNull(playerGames.riotId)))
-  for (const player of missing) {
-    await db
-      .update(playerGames)
-      .set({ riotId: demoRiotId(player.fullName) })
-      .where(eq(playerGames.userId, player.userId))
-  }
-  if (missing.length) console.log(`+ Riot IDs for ${missing.length} demo players`)
 }

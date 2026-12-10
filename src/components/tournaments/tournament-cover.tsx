@@ -24,7 +24,7 @@ function formatSize(label: string) {
 /**
  * Cover art without an upload: the game mode's artwork with the format in big
  * poster type and the mode above it, so a grid of tournaments reads at a glance
- * (ARAM 2v2, Summoner's Rift 5v5...).
+ * (Clay doubles, Grass singles...).
  */
 function GeneratedCover({ tournament: t }: { tournament: CoverTournament }) {
   const { formatName, modeName } = t.rules

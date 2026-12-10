@@ -1,18 +1,15 @@
 import type { CardTheme } from "./profile-input"
-import type { RiotSummary } from "@/lib/riot/summary"
 
-/** The player's League of Legends details. */
+/** The player's tennis details. */
 export type CardGame = {
-  /** Ranked tier, e.g. "Gold". */
+  /** NTRP rating, e.g. "3.5". */
   rank: string
-  /** Main role, e.g. "Jungle". */
+  /** The hand they play with, e.g. "Left-handed". */
   role: string | null
+  /** "One-handed" or "Two-handed". */
+  backhand: string | null
   /** The year they started playing. */
   debutYear: number
-  /** "GameName#TAG", for adding them in the League client. */
-  riotId: string | null
-  /** Their real rank, record and champions from Riot, once fetched. */
-  riot: RiotSummary | null
 }
 
 export type CardStats = {
@@ -51,8 +48,10 @@ export type PlayerCardData = {
   bio: string | null
   age: number
   hometown: string | null
-  /** Null until they've added their rank (an unfinished profile). */
+  /** Null until they've added their rating (an unfinished profile). */
   game: CardGame | null
+  /** An admin approved them; until then the card says they're waiting for approval. */
+  approved: boolean
   /** Date of the player's first tournament on Baseline, if any. */
   platformDebut: Date | null
   stats: CardStats

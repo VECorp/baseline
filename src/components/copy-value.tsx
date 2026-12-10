@@ -42,7 +42,7 @@ export function CopyValue({
   )
 }
 
-/** A short value shown as text (a Riot ID), with a small button that copies it. */
+/** A short value shown as text (a payment code), with a small button that copies it. */
 export function CopyText({
   value,
   label,
@@ -50,7 +50,7 @@ export function CopyText({
   className,
 }: {
   value: string
-  /** What it is, for screen readers: "Riot ID". */
+  /** What it is, for screen readers: "Payment code". */
   label: string
   copiedMessage: string
   className?: string

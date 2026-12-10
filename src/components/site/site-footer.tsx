@@ -36,7 +36,7 @@ export function SiteFooter() {
           <div>
             <Wordmark className="block text-2xl" />
             <p className="mt-1 max-w-xs text-sm text-pretty text-muted-foreground">
-              League of Legends tournaments, online. Queue up with your friends, climb the bracket and play for real
+              A local tennis league. Sign up solo or with a partner, climb the bracket and play for real
               prize money.
             </p>
           </div>
@@ -44,12 +44,6 @@ export function SiteFooter() {
         <FooterLinks title="Explore" links={MAIN_NAV.map(({ href, label }) => ({ href, label }))} />
         <FooterLinks title="You" links={YOU} />
       </div>
-      {/* Riot's required notice for sites that use its game assets (the mode emblems). */}
-      <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-pretty text-muted-foreground sm:px-6">
-        Baseline isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or anyone
-        officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties
-        are trademarks or registered trademarks of Riot Games, Inc.
-      </p>
     </footer>
   )
 }

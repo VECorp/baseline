@@ -68,7 +68,7 @@ function tournamentInput(formatId: string, modeId: string | null): TournamentInp
     description: null,
     startsAt: utcToLocalInput(new Date(now + 7 * DAY), TZ),
     registrationDeadline: utcToLocalInput(new Date(now + 6 * DAY), TZ),
-    onlineDetails: "Discord: discord.gg/baseline, lobby Rift Night",
+    venueDetails: "Discord: discord.gg/baseline, lobby Rift Night",
     streamUrl: null,
     maxEntries: 8,
     entryFee: 10,
@@ -119,7 +119,7 @@ describe("the game", () => {
     const game = await getGame()
     const formatName = (id: string) => game.formats.find((f) => f.id === id)!.name
 
-    expect(game).toMatchObject({ id: seeded.id, slug: "league-of-legends", name: "League of Legends", minAge: 13 })
+    expect(game).toMatchObject({ id: seeded.id, slug: "tennis", name: "Tennis", minAge: 13 })
     expect(game.formats.map((f) => [f.name, f.slug, f.teamSize])).toEqual([
       ["1v1", "1v1", 1],
       ["2v2", "2v2", 2],
@@ -246,10 +246,10 @@ describe("the game", () => {
       "Players have registered, so the format and game mode can't change."
     )
     // Everything else can still be edited.
-    const unchanged = tournamentInputSchema.parse({ ...form.values, onlineDetails: "Lobby moved to Baseline #2" })
+    const unchanged = tournamentInputSchema.parse({ ...form.values, venueDetails: "Lobby moved to Baseline #2" })
     await db.transaction((tx) => updateTournament(tx, t.id, unchanged, TZ, new Date()))
     const [after] = await db.select().from(tournaments).where(eq(tournaments.id, t.id))
-    expect(after).toMatchObject({ onlineDetails: "Lobby moved to Baseline #2", modeId: mode("Summoner's Rift") })
+    expect(after).toMatchObject({ venueDetails: "Lobby moved to Baseline #2", modeId: mode("Summoner's Rift") })
   })
 
   it("edits modes: remaps formats, adds a mode for a brand-new format, retires a used mode", async () => {

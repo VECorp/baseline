@@ -11,7 +11,7 @@ export function BracketPublishedEmail({
   name: string
   tournamentName: string
   divisionName: string | null
-  /** e.g. { opponent: "Maya Chen", label: "QF 2", when: "Sat · 10:30 AM", court: "Lobby 1" }, or null for a bye. */
+  /** e.g. { opponent: "Maya Chen", label: "QF 2", when: "Sat · 10:30 AM", court: "Court 1" }, or null for a bye. */
   firstMatch: { opponent: string | null; label: string; when: string | null; court: string | null } | null
   url: string
   appUrl: string
@@ -27,7 +27,7 @@ export function BracketPublishedEmail({
           rows={[
             { label: "First match", value: `${firstMatch.label} vs ${firstMatch.opponent}` },
             ...(firstMatch.when ? [{ label: "When", value: firstMatch.when }] : []),
-            ...(firstMatch.court ? [{ label: "Lobby", value: firstMatch.court }] : []),
+            ...(firstMatch.court ? [{ label: "Court", value: firstMatch.court }] : []),
           ]}
         />
       ) : firstMatch ? (

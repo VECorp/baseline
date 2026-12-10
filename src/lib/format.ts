@@ -37,7 +37,7 @@ export function pluralize(count: number, singular: string, plural = `${singular}
   return `${count} ${count === 1 ? singular : plural}`
 }
 
-/** "1v1, 2v2 and 3v3" (or "ARAM or Summoner's Rift" with "or"). */
+/** "Singles and Doubles" (or "Hard or Clay" with "or"). */
 export function joinList(items: readonly string[], conjunction: "and" | "or" = "and") {
   if (items.length <= 2) return items.join(` ${conjunction} `)
   return `${items.slice(0, -1).join(", ")} ${conjunction} ${items.at(-1)}`

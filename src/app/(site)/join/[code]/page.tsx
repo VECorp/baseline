@@ -1,7 +1,7 @@
 import type { Metadata, Route } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { LuCalendar, LuGlobe, LuUserPlus } from "react-icons/lu"
+import { LuCalendar, LuMapPin, LuUserPlus } from "react-icons/lu"
 
 import { ButtonLink } from "@/components/button-link"
 import { PlayerAvatar } from "@/components/player/player-avatar"
@@ -126,7 +126,7 @@ async function JoinTeam({ params }: { params: PageProps<"/join/[code]">["params"
           <LuCalendar className="size-4" aria-hidden /> {formatDateTime(tournament.startsAt, timezone)}
         </p>
         <p className="flex items-center gap-2 text-muted-foreground">
-          <LuGlobe className="size-4" aria-hidden /> Online
+          <LuMapPin className="size-4" aria-hidden /> In person
         </p>
       </div>
 

@@ -91,7 +91,7 @@ export function EmailLayout({
             <Link href={appUrl} style={{ color: colors.muted, textDecoration: "underline" }}>
               Baseline
             </Link>
-            , the home of online League of Legends tournaments.
+            , your local tennis league.
           </Text>
         </Container>
       </Body>

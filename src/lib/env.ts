@@ -30,17 +30,6 @@ const schema = z
     /** "Continue with Google" shows up when both are set (see README: Google sign-in). */
     GOOGLE_CLIENT_ID: optional,
     GOOGLE_CLIENT_SECRET: optional,
-    /** Riot's API (developer.riotgames.com): real ranks, win rates and top champions. Off without it. */
-    RIOT_API_KEY: optional,
-    /**
-     * Where Riot's API is, instead of api.riotgames.com: the E2E tests' fake Riot. Requests go to
-     * {RIOT_API_URL}/{host}/{path}, e.g. /na1.api.riotgames.com/lol/... Refused in production.
-     */
-    RIOT_API_URL: z
-      .url()
-      .transform((v) => v.replace(/\/+$/, ""))
-      .optional()
-      .or(z.literal("").transform(() => undefined)),
   })
   .superRefine((env, ctx) => {
     if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
@@ -51,13 +40,6 @@ const schema = z
       })
     }
     if (isProduction) {
-      if (env.RIOT_API_URL) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["RIOT_API_URL"],
-          message: "A fake Riot API is not allowed in production",
-        })
-      }
       if (env.PAYMENTS_PROVIDER === "mock") {
         ctx.addIssue({
           code: "custom",
@@ -91,8 +73,5 @@ export const emailEnabled = Boolean(env.RESEND_API_KEY || env.SMTP_URL)
 
 /** Whether "Continue with Google" is set up. Without it the button is hidden and sign-in works as before. */
 export const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
-
-/** Whether Riot's API is set up. Without it, ranks are the ones players pick and nothing is fetched. */
-export const riotEnabled = Boolean(env.RIOT_API_KEY)
 
 export { isProduction }

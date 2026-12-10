@@ -23,7 +23,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Tournaments",
-  description: "Upcoming League of Legends tournaments online: Summoner's Rift, ARAM and more, from 1v1 to 5v5.",
+  description: "Upcoming local tennis tournaments: singles and doubles on hard, clay and grass.",
 }
 
 export default function TournamentsPage({ searchParams }: PageProps<"/tournaments">) {
@@ -35,7 +35,7 @@ export default function TournamentsPage({ searchParams }: PageProps<"/tournament
         kicker={<HeroChip tone="brand">Compete</HeroChip>}
         title="Tournaments"
       >
-        <p className="max-w-xl text-pretty">Find your next bracket. Register online and you&apos;re in.</p>
+        <p className="max-w-xl text-pretty">Find your next bracket. Sign up and you&apos;re in.</p>
       </Hero>
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8">
         <Suspense
@@ -72,7 +72,7 @@ async function TournamentList({ searchParams }: { searchParams: PageProps<"/tour
   const params = await searchParams
   const view: PublicTournamentView = params.view === "past" ? "past" : "upcoming"
   const game = await getGame()
-  // Filters are slugs of the game mode and format, e.g. ?mode=aram&format=2v2.
+  // Filters are slugs of the game mode and format, e.g. ?mode=clay&format=doubles.
   const mode = game.modes.find((m) => m.slug === params.mode)
   // Only the formats the chosen mode is played in.
   const formats = mode ? game.formats.filter((f) => mode.formatIds.includes(f.id)) : game.formats
@@ -90,7 +90,7 @@ async function TournamentList({ searchParams }: { searchParams: PageProps<"/tour
     <div>
       <div className="mb-6 flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <FilterChipRow label="Filter by game mode" className="pb-1">
+          <FilterChipRow label="Filter by court surface" className="pb-1">
             <FilterChip href={href({ view })} active={!mode}>
               All modes
             </FilterChip>

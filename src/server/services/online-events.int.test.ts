@@ -47,7 +47,7 @@ beforeEach(async () => {
 async function onlineForm(): Promise<TournamentFormInput> {
   const t = await createTournamentFor(game, { format: "1v1", mode: "ARAM", host })
   const { values } = (await getTournamentFormValues(await managedByAdmin(t.id), TZ))!
-  return { ...values, name: "Online ARAM Night", onlineDetails: DISCORD }
+  return { ...values, name: "Online ARAM Night", venueDetails: DISCORD }
 }
 
 describe("online tournaments", () => {
@@ -59,7 +59,7 @@ describe("online tournaments", () => {
         modeId: "",
         startsAt: "2031-01-04T18:00",
         registrationDeadline: "2031-01-03T20:00",
-        onlineDetails: "",
+        venueDetails: "",
         maxEntries: 8,
         entryFee: 0,
         payoutKind: "fixed",
@@ -69,9 +69,9 @@ describe("online tournaments", () => {
         ...extra,
       })
     const issues = (r: ReturnType<typeof parse>) => (r.success ? [] : r.error.issues.map((i) => i.path.join(".")))
-    expect(issues(parse({}))).toEqual(["onlineDetails"])
-    expect(issues(parse({ onlineDetails: "   " }))).toEqual(["onlineDetails"])
-    expect(parse({ onlineDetails: DISCORD }).success).toBe(true)
+    expect(issues(parse({}))).toEqual(["venueDetails"])
+    expect(issues(parse({ venueDetails: "   " }))).toEqual(["venueDetails"])
+    expect(parse({ venueDetails: DISCORD }).success).toBe(true)
   })
 
   it("are stored with their join details, which the host can change", async () => {
@@ -80,16 +80,16 @@ describe("online tournaments", () => {
     expect(created.ok).toBe(true)
     const id = (created as { data: { id: string } }).data.id
     const [row] = await db.select().from(tournaments).where(eq(tournaments.id, id))
-    expect(row.onlineDetails).toBe(DISCORD)
+    expect(row.venueDetails).toBe(DISCORD)
 
     const { values } = (await getTournamentFormValues(await managedByAdmin(id), TZ))!
-    expect(values.onlineDetails).toBe(DISCORD)
+    expect(values.venueDetails).toBe(DISCORD)
     const moved = "Lobby moved: https://discord.gg/rift-runners-2"
-    expect((await updateTournament({ tournamentId: id, tournament: { ...values, onlineDetails: moved } })).ok).toBe(
+    expect((await updateTournament({ tournamentId: id, tournament: { ...values, venueDetails: moved } })).ok).toBe(
       true
     )
     const [after] = await db.select().from(tournaments).where(eq(tournaments.id, id))
-    expect(after.onlineDetails).toBe(moved)
+    expect(after.venueDetails).toBe(moved)
   })
 
   it("can't lose their join details, even by hand", async () => {
@@ -97,7 +97,7 @@ describe("online tournaments", () => {
     await expect(
       db
         .update(tournaments)
-        .set({ onlineDetails: null as unknown as string })
+        .set({ venueDetails: null as unknown as string })
         .where(eq(tournaments.id, t.id))
     ).rejects.toThrow()
   })

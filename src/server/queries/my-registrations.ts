@@ -115,11 +115,11 @@ export async function listMyTournaments(userId: string): Promise<MyTournamentRow
   }))
 }
 
-/** How to join a tournament, for a player who's in (confirmed). Null for everyone else. */
+/** Where to play a tournament, for a player who's in (confirmed). Null for everyone else. */
 export async function getJoinDetails(userId: string, tournamentId: string) {
   await io()
   const [row] = await db
-    .select({ details: tournaments.onlineDetails })
+    .select({ details: tournaments.venueDetails })
     .from(tournaments)
     .innerJoin(
       registrations,

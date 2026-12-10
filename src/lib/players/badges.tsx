@@ -15,11 +15,11 @@ import {
 /** Achievements shown on player cards. Earned automatically from results. */
 export const BADGES = {
   debut: { label: "Debut", description: "Played a first Baseline tournament", Icon: LuSparkles },
-  "first-win": { label: "First Blood", description: "Won a first match", Icon: LuFlag },
+  "first-win": { label: "First Serve", description: "Won a first match", Icon: LuFlag },
   podium: { label: "Podium", description: "Finished in the top 3", Icon: LuMedal },
   champion: { label: "Champion", description: "Won a tournament", Icon: LuTrophy },
   dynasty: { label: "Dynasty", description: "Won 3 or more tournaments", Icon: LuCrown },
-  "streak-5": { label: "Pentakill", description: "Won 5 matches in a row", Icon: LuFlame },
+  "streak-5": { label: "On Fire", description: "Won 5 matches in a row", Icon: LuFlame },
   flex: { label: "Flex Player", description: "Competed in 3 different formats", Icon: LuLayers },
   "in-the-money": { label: "In the Money", description: "Won prize money", Icon: LuBanknote },
   veteran: { label: "Veteran", description: "Played 10 tournaments", Icon: LuShield },

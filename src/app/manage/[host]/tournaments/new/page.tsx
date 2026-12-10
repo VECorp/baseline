@@ -64,7 +64,7 @@ async function NewTournament({ params }: { params: PageProps<"/manage/[host]/tou
           description: "",
           startsAt: utcToLocalInput(saturday, timezone),
           registrationDeadline: utcToLocalInput(deadline, timezone),
-          onlineDetails: "",
+          venueDetails: "",
           streamUrl: "",
           maxEntries: 16,
           entryFee: paid ? 10 : 0,

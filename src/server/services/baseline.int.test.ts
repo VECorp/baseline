@@ -15,7 +15,7 @@ import {
   games,
   tournaments,
 } from "@/lib/db/schema"
-import { GAME } from "@/lib/game/league-of-legends"
+import { GAME } from "@/lib/game/tennis"
 import { resetDatabase } from "@/test/db"
 import { createHost, createPlayer, createTournamentFor, seedGame } from "@/test/fixtures"
 import { ensureBaseline, officialHostId } from "./baseline"

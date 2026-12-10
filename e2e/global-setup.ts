@@ -3,7 +3,6 @@ import { mkdirSync } from "node:fs"
 
 import { chromium, type FullConfig } from "@playwright/test"
 
-import { startFakeRiot } from "./fake-riot-server"
 import { ADMIN, ADMIN_STATE } from "./helpers"
 
 /**
@@ -12,8 +11,6 @@ import { ADMIN, ADMIN_STATE } from "./helpers"
  */
 export default async function globalSetup(config: FullConfig) {
   const baseURL = config.projects[0].use.baseURL!
-  // The dev server asks this instead of Riot (RIOT_API_URL in playwright.config.ts).
-  const stopFakeRiot = await startFakeRiot()
   execSync("pnpm db:seed --demo", { stdio: "inherit" })
 
   const signUp = await fetch(`${baseURL}/api/auth/sign-up/email`, {
@@ -35,5 +32,4 @@ export default async function globalSetup(config: FullConfig) {
   await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"))
   await page.context().storageState({ path: ADMIN_STATE })
   await browser.close()
-  return stopFakeRiot
 }

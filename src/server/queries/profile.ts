@@ -1,18 +1,19 @@
 import "server-only"
 
-import { and, eq, inArray } from "drizzle-orm"
+import { eq, inArray } from "drizzle-orm"
 import { io } from "next/cache"
 
 import { db } from "@/lib/db"
-import { account, playerProfiles, playerGames, riotProfiles, skillLevels } from "@/lib/db/schema"
+import { account, playerProfiles, playerGames, skillLevels } from "@/lib/db/schema"
 import type { CardTheme } from "@/lib/players/profile-input"
-import type { RiotSummary } from "@/lib/riot/summary"
 
 export type ProfileSummary = {
   handle: string
   fullName: string
   photoUrl: string | null
   completed: boolean
+  /** An admin approved them, so they can sign up for tournaments. */
+  approved: boolean
 }
 
 export async function getProfileSummary(userId: string): Promise<ProfileSummary | null> {
@@ -23,72 +24,52 @@ export async function getProfileSummary(userId: string): Promise<ProfileSummary 
       fullName: playerProfiles.fullName,
       photoUrl: playerProfiles.photoUrl,
       completedAt: playerProfiles.completedAt,
+      approvedAt: playerProfiles.approvedAt,
     })
     .from(playerProfiles)
     .where(eq(playerProfiles.userId, userId))
     .limit(1)
   if (!row) return null
-  return { handle: row.handle, fullName: row.fullName, photoUrl: row.photoUrl, completed: row.completedAt !== null }
+  return {
+    handle: row.handle,
+    fullName: row.fullName,
+    photoUrl: row.photoUrl,
+    completed: row.completedAt !== null,
+    approved: row.approvedAt !== null,
+  }
 }
 
-/** A player's League of Legends details: their Riot ID, rank, main role and when they started. */
+/** A player's tennis details: their rating, the hand they play with, their backhand and when they started. */
 export type GameProfile = {
-  /** "GameName#TAG". Null for players who joined before Baseline asked for it. */
-  riotId: string | null
   skillLevelId: string
-  /** The rank's name, e.g. "Gold". */
+  /** The rating's name, e.g. "3.5". */
   skillLabel: string
-  /** An admin set the rank; the player can no longer change it. */
+  /** An admin set the rating; the player can no longer change it. */
   skillSetByAdmin: boolean
-  /** Main role, e.g. "Jungle". */
+  /** The hand they play with, e.g. "Left-handed". */
   position: string | null
+  /** "One-handed" or "Two-handed". */
+  backhand: string | null
   debutYear: number
-  /** What Riot's API says about their account; null until it's been fetched (or Riot doesn't know it). */
-  riot: RiotSummary | null
 }
 
-/** Each player's League of Legends details, for those who've added them. */
+/** Each player's tennis details, for those who've added them. */
 export async function getGameProfiles(userIds: string[]): Promise<Map<string, GameProfile>> {
   if (!userIds.length) return new Map()
   const rows = await db
     .select({
       userId: playerGames.userId,
-      riotId: playerGames.riotId,
       skillLevelId: playerGames.skillLevelId,
       skillLabel: skillLevels.label,
       skillSetByAdmin: playerGames.skillSetByAdmin,
       position: playerGames.position,
+      backhand: playerGames.backhand,
       debutYear: playerGames.debutYear,
-      riot: riotProfiles,
     })
     .from(playerGames)
     .innerJoin(skillLevels, eq(skillLevels.id, playerGames.skillLevelId))
-    // Only what was fetched for the Riot ID they have now.
-    .leftJoin(
-      riotProfiles,
-      and(eq(riotProfiles.userId, playerGames.userId), eq(riotProfiles.riotId, playerGames.riotId))
-    )
     .where(inArray(playerGames.userId, userIds))
-  return new Map(rows.map(({ userId, riot, ...game }) => [userId, { ...game, riot: riotSummary(riot) }]))
-}
-
-function riotSummary(row: typeof riotProfiles.$inferSelect | null): RiotSummary | null {
-  if (!row?.puuid) return null
-  return {
-    platform: row.platform,
-    solo:
-      row.soloTier && row.soloLp !== null && row.soloWins !== null && row.soloLosses !== null
-        ? {
-            tier: row.soloTier,
-            division: row.soloDivision,
-            lp: row.soloLp,
-            wins: row.soloWins,
-            losses: row.soloLosses,
-          }
-        : null,
-    champions: row.topChampions,
-    ddragonVersion: row.ddragonVersion,
-  }
+  return new Map(rows.map(({ userId, ...game }) => [userId, game]))
 }
 
 export type MyProfile = {
@@ -102,7 +83,9 @@ export type MyProfile = {
   bio: string | null
   cardTheme: CardTheme
   completedAt: Date | null
-  /** Null until they've added their rank and role. */
+  /** When an admin approved them (they can then sign up for tournaments); null while they wait. */
+  approvedAt: Date | null
+  /** Null until they've added their rating and playing style. */
   game: GameProfile | null
 }
 
@@ -123,6 +106,7 @@ export async function getMyProfile(userId: string): Promise<MyProfile | null> {
     bio: profile.bio,
     cardTheme: profile.cardTheme,
     completedAt: profile.completedAt,
+    approvedAt: profile.approvedAt,
     game: games.get(userId) ?? null,
   }
 }

@@ -190,7 +190,7 @@ async function HeadToHead({ params }: { params: PageProps<"/players/[handle]/vs/
   )
 }
 
-/** The two players side by side: their rank and role, ranking and numbers. */
+/** The two players side by side: their rating and playing hand, ranking and numbers. */
 function TaleOfTheTape({
   names,
   cards,
@@ -201,8 +201,8 @@ function TaleOfTheTape({
   ranks: [PlayerRank | undefined, PlayerRank | undefined]
 }) {
   const rows: { label: string; values: [string, string] }[] = [
-    { label: "Rank", values: [cards[0].game?.rank ?? "-", cards[1].game?.rank ?? "-"] },
-    { label: "Main role", values: [cards[0].game?.role ?? "-", cards[1].game?.role ?? "-"] },
+    { label: "Rating", values: [cards[0].game?.rank ?? "-", cards[1].game?.rank ?? "-"] },
+    { label: "Plays", values: [cards[0].game?.role ?? "-", cards[1].game?.role ?? "-"] },
     {
       label: "Playing since",
       values: [String(cards[0].game?.debutYear ?? "-"), String(cards[1].game?.debutYear ?? "-")],

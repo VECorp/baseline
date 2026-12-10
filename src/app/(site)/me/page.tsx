@@ -86,7 +86,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/me">["sea
           <div>
             <h2 className="font-medium">Finish setting up your profile</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Add your basics and your rank and role to unlock tournament registration and your player card.
+              Add your basics and your rating and playing hand to unlock tournament registration and your player card.
             </p>
           </div>
           <ButtonLink href="/onboarding" size="lg" className="shrink-0">

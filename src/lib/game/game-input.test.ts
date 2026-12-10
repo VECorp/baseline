@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import { gameInputSchema, type GameFormInput } from "./game-input"
-import { LEAGUE_OF_LEGENDS } from "./league-of-legends"
+import { TENNIS } from "./tennis"
 
-const league = LEAGUE_OF_LEGENDS
+const league = TENNIS
 
 function issues(input: GameFormInput) {
   const result = gameInputSchema.safeParse(input)

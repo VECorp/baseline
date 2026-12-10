@@ -5,7 +5,7 @@ import { count, eq, inArray } from "drizzle-orm"
 import type { Executor } from "@/lib/db"
 import { playerGames, skillLevels, gameFormats, gameModeFormats, gameModes, games, tournaments } from "@/lib/db/schema"
 import type { GameInput } from "@/lib/game/game-input"
-import { GAME, LEAGUE_OF_LEGENDS } from "@/lib/game/league-of-legends"
+import { GAME, TENNIS } from "@/lib/game/tennis"
 import { ActionError, NOT_FOUND } from "@/server/errors"
 
 /** The game's id, adding League of Legends the first time it's needed (see ensureBaseline). */
@@ -13,14 +13,14 @@ export async function ensureGame(tx: Executor): Promise<string> {
   const find = () => tx.select({ id: games.id }).from(games).where(eq(games.slug, GAME.slug)).limit(1)
   const [existing] = await find()
   if (existing) return existing.id
-  const { matchmaking, positions, minAge } = LEAGUE_OF_LEGENDS
+  const { matchmaking, positions, minAge } = TENNIS
   const [created] = await tx
     .insert(games)
     .values({ ...GAME, matchmaking, positions, minAge })
     .onConflictDoNothing()
     .returning({ id: games.id })
   if (!created) return (await find())[0].id
-  await saveGame(tx, created.id, LEAGUE_OF_LEGENDS)
+  await saveGame(tx, created.id, TENNIS)
   return created.id
 }
 

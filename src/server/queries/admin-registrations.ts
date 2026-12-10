@@ -8,7 +8,6 @@ import {
   hosts,
   payments,
   playerGames,
-  riotProfiles,
   playerProfiles,
   registrations,
   teams,
@@ -50,9 +49,7 @@ export type AdminRegistrationRow = {
   /** Their rank when they registered (look it up in the tournament's rules). */
   skillLevelId: string
   /** Their Riot ID now, to invite them to the lobby (null if they haven't added one). */
-  riotId: string | null
   /** Their League server from Riot (for their OP.GG link), once known. */
-  riotPlatform: string | null
   createdAt: Date
   holdExpiresAt: Date | null
 }
@@ -69,8 +66,6 @@ export async function listTournamentRegistrations(managed: ManagedTournament): P
       handle: playerProfiles.handle,
       photoUrl: playerProfiles.photoUrl,
       fullName: playerProfiles.fullName,
-      riotId: playerGames.riotId,
-      riotPlatform: riotProfiles.platform,
       status: registrations.status,
       mode: registrations.mode,
       source: registrations.source,
@@ -92,12 +87,6 @@ export async function listTournamentRegistrations(managed: ManagedTournament): P
     .from(registrations)
     .innerJoin(user, eq(user.id, registrations.userId))
     .leftJoin(playerProfiles, eq(playerProfiles.userId, registrations.userId))
-    // A player has one game row: their League of Legends account.
-    .leftJoin(playerGames, eq(playerGames.userId, registrations.userId))
-    .leftJoin(
-      riotProfiles,
-      and(eq(riotProfiles.userId, registrations.userId), eq(riotProfiles.riotId, playerGames.riotId))
-    )
     .leftJoin(teams, eq(teams.id, registrations.teamId))
     .leftJoin(payments, eq(payments.id, registrations.paymentId))
     .where(
@@ -138,8 +127,6 @@ export async function listTournamentRegistrations(managed: ManagedTournament): P
         : null,
     coveredByCaptain: Boolean(r.payerUserId && r.payerUserId !== r.userId),
     skillLevelId: r.snapshot.skillLevelId,
-    riotId: r.riotId,
-    riotPlatform: r.riotPlatform,
     createdAt: r.createdAt,
     holdExpiresAt: r.holdExpiresAt,
   }))

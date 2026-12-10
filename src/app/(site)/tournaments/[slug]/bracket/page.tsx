@@ -4,7 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { after } from "next/server"
 import { cache, Suspense } from "react"
-import { LuCalendar, LuChevronLeft, LuGitFork, LuGlobe } from "react-icons/lu"
+import { LuCalendar, LuChevronLeft, LuGitFork, LuMapPin } from "react-icons/lu"
 
 import { GameArt } from "@/components/art/game-art"
 import { BracketView } from "@/components/bracket/bracket-view"
@@ -101,7 +101,7 @@ async function PublicBracket({ params }: { params: PageProps<"/tournaments/[slug
               <LuCalendar className="size-3.5" aria-hidden /> {formatDateTime(t.startsAt, timezone)}
             </span>,
             <span key="where" className="flex items-center gap-1.5">
-              <LuGlobe className="size-3.5" aria-hidden /> Online
+              <LuMapPin className="size-3.5" aria-hidden /> In person
             </span>,
           ]}
         />

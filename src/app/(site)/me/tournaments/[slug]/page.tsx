@@ -8,7 +8,7 @@ import {
   LuCalendar,
   LuCircleCheck,
   LuClock,
-  LuGlobe,
+  LuMapPin,
   LuReceiptText,
   LuUsers,
 } from "react-icons/lu"
@@ -95,7 +95,7 @@ async function MyRegistration({ params }: { params: PageProps<"/me/tournaments/[
               <LuCalendar className="size-3.5" aria-hidden /> {formatDateTime(tournament.startsAt, timezone)}
             </span>
             <span className="flex items-center gap-1.5">
-              <LuGlobe className="size-3.5" aria-hidden /> Online
+              <LuMapPin className="size-3.5" aria-hidden /> In person
             </span>
           </span>
         }

@@ -58,26 +58,28 @@ function inviteCode() {
   return `${randomSuffix(5)}${randomSuffix(5)}`
 }
 
-/** The matchmaking fields frozen onto a registration (requires a complete profile with a League of Legends rank). */
+/** The matchmaking fields frozen onto a registration (requires a complete profile with a rating). */
 export async function profileSnapshotFor(tx: Executor, userId: string): Promise<ProfileSnapshot> {
   const [row] = await tx
     .select({
       fullName: playerProfiles.fullName,
       birthDate: playerProfiles.birthDate,
       completedAt: playerProfiles.completedAt,
+      approvedAt: playerProfiles.approvedAt,
       debutYear: playerGames.debutYear,
       skillLevelId: playerGames.skillLevelId,
       skillRank: skillLevels.rank,
     })
     .from(playerProfiles)
-    // A player has one game row: their League of Legends rank and when they started playing.
+    // A player has one game row: their rating and when they started playing.
     .leftJoin(playerGames, eq(playerGames.userId, playerProfiles.userId))
     .leftJoin(skillLevels, eq(skillLevels.id, playerGames.skillLevelId))
     .where(eq(playerProfiles.userId, userId))
     .limit(1)
-  if (!row?.completedAt) throw new ActionError("Finish your player profile (with a face photo) before registering.")
+  if (!row?.completedAt) throw new ActionError("Finish your player profile before registering.")
+  if (!row.approvedAt) throw new ActionError("An admin needs to approve your player card before you can register.")
   if (row.debutYear === null || row.skillLevelId === null || row.skillRank === null) {
-    throw new ActionError("Add your rank and the year you started playing to your profile before registering.")
+    throw new ActionError("Add your rating and the year you started playing to your profile before registering.")
   }
   return {
     fullName: row.fullName,
@@ -90,7 +92,7 @@ export async function profileSnapshotFor(tx: Executor, userId: string): Promise<
 
 /**
  * What a player needs before they can take a spot (or wait for one): a finished profile with
- * a rank and a Riot ID, and old enough. Returns the profile data frozen onto the registration.
+ * a rating that an admin approved, and old enough. Returns the profile data frozen onto the registration.
  */
 export async function assertCanRegister(
   tx: Executor,
@@ -99,14 +101,6 @@ export async function assertCanRegister(
   now: Date
 ) {
   const snapshot = await profileSnapshotFor(tx, userId)
-  // Hosts invite players to lobbies by Riot ID. (Hosts adding a player by hand can fill it in later.)
-  const [account] = await tx
-    .select({ riotId: playerGames.riotId })
-    .from(playerGames)
-    .where(eq(playerGames.userId, userId))
-    .limit(1)
-  if (!account?.riotId)
-    throw new ActionError("Add your Riot ID to your profile so the host can invite you to the lobby.")
   if (ageOn(snapshot.birthDate, now) < t.rules.minAge) {
     throw new ActionError(`${t.rules.gameName} tournaments are ${t.rules.minAge}+.`)
   }

@@ -11,9 +11,9 @@ import type { HostRoleName } from "@/lib/hosts/input"
 
 /** Sign in as its owner (demo password) to try the host workspace. */
 export const DEMO_HOST = {
-  handle: "late-night-rift",
-  name: "Late Night Rift",
-  bio: "Friendly ARAM nights and weekend 5v5s for players who queue after the kids are asleep. Free to enter, always.",
+  handle: "late-night-tennis",
+  name: "Late Night Tennis",
+  bio: "Friendly weeknight singles and weekend doubles for players who fit tennis in after work. Free to enter, always.",
   team: [
     { email: "jordan.rivera@demo.baseline.local", role: "owner" },
     { email: "andre.silva@demo.baseline.local", role: "cohost" },

@@ -3,14 +3,15 @@ import { describe, expect, it } from "vitest"
 import { artFor, GAME_ART, seededRandom } from "./art"
 
 describe("artFor", () => {
-  it("draws each built-in mode's own map", () => {
-    expect(artFor({ modeName: "Summoner's Rift", formatName: "5v5" }).pattern).toBe("rift")
-    expect(artFor({ modeName: "ARAM", formatName: "2v2" }).pattern).toBe("abyss")
-    expect(artFor({ modeName: "aram " }).pattern).toBe("abyss")
+  it("draws each built-in surface as a court", () => {
+    expect(artFor({ modeName: "Hard", formatName: "Singles" }).pattern).toBe("court")
+    expect(artFor({ modeName: "Clay", formatName: "Doubles" }).pattern).toBe("court")
+    expect(artFor({ modeName: "clay " }).pattern).toBe("court")
   })
 
-  it("gives the two built-in modes different colors", () => {
-    expect(artFor({ modeName: "ARAM" }).palette).not.toEqual(artFor({ modeName: "Summoner's Rift" }).palette)
+  it("gives the built-in surfaces different colors", () => {
+    expect(artFor({ modeName: "Clay" }).palette).not.toEqual(artFor({ modeName: "Grass" }).palette)
+    expect(artFor({ modeName: "Hard" }).palette).not.toEqual(artFor({ modeName: "Grass" }).palette)
   })
 
   it("uses the game's look when there's nothing to go on", () => {
@@ -19,12 +20,12 @@ describe("artFor", () => {
   })
 
   it("gives other modes a stable look of their own", () => {
-    const first = artFor({ modeName: "Arena", formatName: "2v2" })
-    expect(artFor({ modeName: "Arena", formatName: "2v2" })).toEqual(first)
-    expect(["hex", "runes", "shards"]).toContain(first.pattern)
+    const first = artFor({ modeName: "Indoor", formatName: "Doubles" })
+    expect(artFor({ modeName: "Indoor", formatName: "Doubles" })).toEqual(first)
+    expect(["mesh", "rings", "stripes"]).toContain(first.pattern)
     const looks = new Set(
-      ["Arena", "URF", "One for All", "Baseline Blitz", "Ultimate Spellbook"].map((modeName) =>
-        JSON.stringify(artFor({ modeName, formatName: "5v5" }))
+      ["Indoor", "Carpet", "Sand", "Baseline Blitz", "Rooftop"].map((modeName) =>
+        JSON.stringify(artFor({ modeName, formatName: "Singles" }))
       )
     )
     expect(looks.size).toBeGreaterThan(1)

@@ -7,7 +7,6 @@ import { LuLock } from "react-icons/lu"
 
 import { FormError, SubmitButton } from "@/components/forms/form-status"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
@@ -16,6 +15,7 @@ import {
   type GameProfileFormInput,
   type GameProfileInput,
 } from "@/lib/players/profile-input"
+import { BACKHANDS } from "@/lib/game/tennis"
 import { saveGameProfile } from "@/server/actions/profile"
 
 const PRESSED = "px-3.5 data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground"
@@ -26,38 +26,32 @@ function focusFirstOption(ref: (instance: { focus: () => void } | null) => void)
     ref(group && { focus: () => group.querySelector<HTMLElement>("button")?.focus() })
 }
 
-/** Who sets the player's rank, and how the rank picker explains it. */
-export type GameRankProps = {
-  /** Who sets their rank: them, an admin (locked), or Riot (their Solo/Duo rank, locked). */
-  rankSource?: "player" | "admin" | "riot"
-  /** Their Solo/Duo rank as Riot words it, e.g. "Emerald III", when it comes from Riot. */
-  riotRank?: string | null
-  /** Riot's API is set up, so a Solo/Duo rank will replace the one they pick. */
-  riotEnabled?: boolean
+/** Whether the player can change their rating. */
+export type GameRatingProps = {
+  /** An admin set the rating, so the player can't change it. */
+  ratingLocked?: boolean
 }
 
-/** The player's League of Legends details: rank, main role and the year they started playing. */
+/** The player's tennis details: rating, hand, backhand and the year they started playing. */
 export function GameForm({
-  ranks,
-  roles,
+  ratings,
+  hands,
   defaultValues,
-  rankSource = "player",
-  riotRank = null,
-  riotEnabled = false,
+  ratingLocked = false,
   birthYear,
   currentYear,
   onSaved,
   submitLabel = "Save",
 }: {
-  /** Ranked tiers, lowest first. */
-  ranks: { id: string; label: string }[]
-  roles: string[]
+  /** NTRP ratings, lowest first. */
+  ratings: { id: string; label: string }[]
+  hands: string[]
   defaultValues: GameProfileFormInput
   birthYear: number
   currentYear: number
   onSaved: () => void
   submitLabel?: string
-} & GameRankProps) {
+} & GameRatingProps) {
   const [error, setError] = useState<string | null>(null)
   const form = useForm<GameProfileFormInput, unknown, GameProfileInput>({
     resolver: zodResolver(gameProfileSchema),
@@ -65,9 +59,9 @@ export function GameForm({
   })
   const firstYear = Math.max(birthYear, FIRST_DEBUT_YEAR)
   const years = Array.from({ length: Math.max(currentYear - firstYear + 1, 1) }, (_, i) => currentYear - i)
-  // A role admins have since retired stays on offer to players who already have it.
-  const savedRole = defaultValues.position
-  const roleOptions = savedRole && !roles.includes(savedRole) ? [...roles, savedRole] : roles
+  // A hand admins have since retired stays on offer to players who already have it.
+  const savedHand = defaultValues.position
+  const handOptions = savedHand && !hands.includes(savedHand) ? [...hands, savedHand] : hands
 
   async function onSubmit(input: GameProfileInput) {
     setError(null)
@@ -88,39 +82,14 @@ export function GameForm({
         <FormError message={error} />
         <Controller
           control={form.control}
-          name="riotId"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="riotId">Riot ID</FieldLabel>
-              <Input
-                {...field}
-                id="riotId"
-                className="sm:max-w-80"
-                placeholder="GameName#TAG"
-                autoComplete="off"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-invalid={fieldState.invalid}
-              />
-              <FieldDescription>
-                Hosts use it to invite you to the lobby. Find it in your League client.
-              </FieldDescription>
-              <FieldError errors={[fieldState.error]} />
-            </Field>
-          )}
-        />
-        <Controller
-          control={form.control}
           name="skillLevelId"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel className="flex items-center gap-1.5">
-                Rank
-                {rankSource !== "player" ? (
+                NTRP rating
+                {ratingLocked ? (
                   <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
-                    <LuLock className="size-3" aria-hidden />{" "}
-                    {rankSource === "admin" ? "Set by an admin" : `From Riot: ${riotRank ?? "Solo/Duo"}`}
+                    <LuLock className="size-3" aria-hidden /> Set by an admin
                   </span>
                 ) : null}
               </FieldLabel>
@@ -131,21 +100,18 @@ export function GameForm({
                 variant="outline"
                 spacing={2}
                 className="flex-wrap"
-                disabled={rankSource !== "player"}
-                aria-label="Rank"
+                disabled={ratingLocked}
+                aria-label="NTRP rating"
               >
-                {ranks.map((rank) => (
-                  <ToggleGroupItem key={rank.id} value={rank.id} className={PRESSED}>
-                    {rank.label}
+                {ratings.map((rating) => (
+                  <ToggleGroupItem key={rating.id} value={rating.id} className={PRESSED}>
+                    {rating.label}
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
               <FieldDescription>
-                {rankSource === "riot"
-                  ? "Your Solo/Duo rank, straight from Riot. It updates by itself. Brackets are balanced with it."
-                  : riotEnabled && rankSource === "player"
-                    ? "Your highest solo queue rank. Once you save, your Solo/Duo rank from Riot replaces it if you have one."
-                    : "Your highest solo queue rank this season or last. Brackets are balanced with it."}
+                Your self-rated level, from 2.5 (learning rallies) to 5.0+ (tournament player). Brackets are balanced
+                with it.
               </FieldDescription>
               <FieldError errors={[fieldState.error]} />
             </Field>
@@ -156,7 +122,7 @@ export function GameForm({
           name="position"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel>Main role</FieldLabel>
+              <FieldLabel>Plays</FieldLabel>
               <ToggleGroup
                 ref={focusFirstOption(field.ref)}
                 value={field.value ? [field.value] : []}
@@ -164,11 +130,36 @@ export function GameForm({
                 variant="outline"
                 spacing={2}
                 className="flex-wrap"
-                aria-label="Main role"
+                aria-label="Plays"
               >
-                {roleOptions.map((role) => (
-                  <ToggleGroupItem key={role} value={role} className={PRESSED}>
-                    {role}
+                {handOptions.map((hand) => (
+                  <ToggleGroupItem key={hand} value={hand} className={PRESSED}>
+                    {hand}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        <Controller
+          control={form.control}
+          name="backhand"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel>Backhand</FieldLabel>
+              <ToggleGroup
+                ref={focusFirstOption(field.ref)}
+                value={field.value ? [field.value] : []}
+                onValueChange={(next) => next[0] && field.onChange(next[0])}
+                variant="outline"
+                spacing={2}
+                className="flex-wrap"
+                aria-label="Backhand"
+              >
+                {BACKHANDS.map((backhand) => (
+                  <ToggleGroupItem key={backhand} value={backhand} className={PRESSED}>
+                    {backhand}
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>

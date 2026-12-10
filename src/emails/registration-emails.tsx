@@ -10,7 +10,7 @@ type TournamentInfo = {
   name: string
   url: string
   when: string
-  /** The game, format and mode, e.g. "League of Legends · 5v5 · Summoner's Rift". */
+  /** The game, format and mode, e.g. "Tennis · Doubles · Clay". */
   event: string
 }
 
@@ -28,9 +28,9 @@ export function RegistrationConfirmedEmail({
   /** e.g. "$20.00" or "$60.00 for 3 spots"; null for free / covered seats. */
   paid: string | null
   team: { name: string; inviteUrl: string | null; teamSize: number } | null
-  /** How to join (e.g. a Discord link and the lobby), from the organizers. */
+  /** Where to play (e.g. the courts and a check-in time), from the organizers. */
   joinDetails: string
-  /** Where the latest join details always are. */
+  /** Where the latest court details always are. */
   myRegistrationUrl: string
   appUrl: string
 }) {
@@ -49,7 +49,7 @@ export function RegistrationConfirmedEmail({
       />
       <Divider />
       <P>
-        <strong>How to join</strong>
+        <strong>Where to play</strong>
         <br />
         <span style={{ whiteSpace: "pre-line" }}>{joinDetails}</span>
       </P>
@@ -130,7 +130,7 @@ export function RefundEmail({
       </P>
       {reason ? <P>Note from the organizers: {reason}</P> : null}
       {!byHand ? (
-        <Muted>Online refunds usually show up within 5-10 business days, depending on your bank.</Muted>
+        <Muted>Refunds to your card usually show up within 5-10 business days, depending on your bank.</Muted>
       ) : byHand.state === "owed" ? (
         <Muted>We&apos;ll email you again once it&apos;s sent.</Muted>
       ) : null}

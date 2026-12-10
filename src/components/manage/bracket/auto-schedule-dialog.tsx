@@ -36,7 +36,7 @@ export function AutoScheduleDialog({
   const [start, setStart] = useState("")
   const [minutes, setMinutes] = useState("30")
   const [courts, setCourts] = useState("2")
-  const [label, setLabel] = useState("Lobby")
+  const [label, setLabel] = useState("Court")
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -76,7 +76,7 @@ export function AutoScheduleDialog({
         <DialogHeader>
           <DialogTitle>Schedule matches</DialogTitle>
           <DialogDescription>
-            Fills your lobbies round by round. Each round starts when the previous one is done. You can adjust any match
+            Fills your courts round by round. Each round starts when the previous one is done. You can adjust any match
             afterwards.
           </DialogDescription>
         </DialogHeader>
@@ -100,7 +100,7 @@ export function AutoScheduleDialog({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="as-courts">Lobbies</FieldLabel>
+              <FieldLabel htmlFor="as-courts">Courts</FieldLabel>
               <Input
                 id="as-courts"
                 type="number"
@@ -116,7 +116,7 @@ export function AutoScheduleDialog({
               <Input id="as-label" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={20} />
             </Field>
           </div>
-          <FieldDescription>Matches will show as e.g. &ldquo;{label || "Lobby"} 1&rdquo;.</FieldDescription>
+          <FieldDescription>Matches will show as e.g. &ldquo;{label || "Court"} 1&rdquo;.</FieldDescription>
         </FieldGroup>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>

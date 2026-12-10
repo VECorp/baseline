@@ -73,8 +73,8 @@ export const tournaments = pgTable(
     coverKey: text(),
     status: tournamentStatus().notNull().default("draft"),
     startsAt: timestamptz().notNull(),
-    /** How to join (e.g. a Discord link or lobby name), shown only to registered players. */
-    onlineDetails: text().notNull(),
+    /** Where to play (e.g. the courts and a check-in time), shown only to registered players. */
+    venueDetails: text().notNull(),
     /** Where it's streamed (a Discord channel or Twitch), shown to everyone. */
     streamUrl: text(),
     /** Players for 1v1 formats, teams for team formats. */

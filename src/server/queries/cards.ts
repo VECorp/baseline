@@ -18,7 +18,7 @@ export const EMPTY_STATS: CardStats = {
 export function buildCardData(
   profile: Pick<
     MyProfile,
-    "handle" | "fullName" | "nickname" | "photoUrl" | "cardTheme" | "bio" | "birthDate" | "hometown" | "game"
+    "handle" | "fullName" | "nickname" | "photoUrl" | "cardTheme" | "bio" | "birthDate" | "hometown" | "game" | "approvedAt"
   >,
   asOf: Date,
   extras: Partial<Pick<PlayerCardData, "stats" | "badges" | "platformDebut">> = {}
@@ -34,8 +34,9 @@ export function buildCardData(
     age: ageOn(profile.birthDate, asOf),
     hometown: profile.hometown,
     game: game
-      ? { rank: game.skillLabel, role: game.position, debutYear: game.debutYear, riotId: game.riotId, riot: game.riot }
+      ? { rank: game.skillLabel, role: game.position, backhand: game.backhand, debutYear: game.debutYear }
       : null,
+    approved: profile.approvedAt !== null,
     platformDebut: extras.platformDebut ?? null,
     stats: extras.stats ?? EMPTY_STATS,
     badges: extras.badges ?? [],

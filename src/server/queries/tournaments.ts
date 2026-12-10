@@ -186,7 +186,7 @@ export async function getTournamentFormValues(managed: ManagedTournament, timeZo
     description: t.description ?? "",
     startsAt: utcToLocalInput(t.startsAt, timeZone),
     registrationDeadline: utcToLocalInput(t.registrationDeadline, timeZone),
-    onlineDetails: t.onlineDetails,
+    venueDetails: t.venueDetails,
     streamUrl: t.streamUrl ?? "",
     maxEntries: t.maxEntries,
     entryFee: t.entryFeeCents / 100,
@@ -443,7 +443,7 @@ export async function getManagedTournament(managed: ManagedTournament) {
 export async function getManagedJoinDetails(managed: ManagedTournament) {
   await io()
   const [row] = await db
-    .select({ details: tournaments.onlineDetails })
+    .select({ details: tournaments.venueDetails })
     .from(tournaments)
     .where(eq(tournaments.id, managed.id))
     .limit(1)

@@ -30,7 +30,7 @@ export async function suggestAvailableHandle(tx: Executor, fullName: string) {
   return `${base}-${Date.now().toString(36)}`
 }
 
-/** Marks the profile complete once it has basics and their League of Legends details (a photo is optional). */
+/** Marks the profile complete once it has basics and their tennis details (a photo is optional). */
 export async function markProfileCompleteIfReady(tx: Executor, userId: string) {
   const [profile] = await tx
     .select({ userId: playerProfiles.userId })

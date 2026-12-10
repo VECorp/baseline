@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { LEAGUE_OF_LEGENDS } from "../src/lib/game/league-of-legends"
+import { TENNIS } from "../src/lib/game/tennis"
 import { ADMIN_STATE, createTournament, runId, seriousViolations } from "./helpers"
 
 test.use({ storageState: ADMIN_STATE })
@@ -15,7 +15,7 @@ test("an admin tunes the game: a mode's description saves, and a rank players ho
   // The dev database is shared, so the description goes back to the game's default afterwards
   // (not to whatever is there now, so a run that failed halfway can't leave its edit behind for good).
   const description = page.getByLabel("Description (optional)").first()
-  const before = LEAGUE_OF_LEGENDS.modes[0].description!
+  const before = TENNIS.modes[0].description!
   const edited = `E2E ${runId()}`
   await description.fill(edited)
   await page.getByRole("button", { name: "Save changes" }).click()

@@ -1,7 +1,7 @@
 import type { Metadata, Route } from "next"
 import { notFound, redirect } from "next/navigation"
 import { Suspense, type ReactNode } from "react"
-import { LuCalendar, LuCircleAlert, LuGlobe } from "react-icons/lu"
+import { LuCalendar, LuCircleAlert, LuMapPin } from "react-icons/lu"
 
 import { VerifyEmailBanner } from "@/components/me/verify-email-banner"
 import { RegistrationForm } from "@/components/registration/registration-form"
@@ -73,24 +73,24 @@ async function Register({
     blocker = (
       <Blocker
         title="Finish your player profile first"
-        body="Brackets are built from your profile, so we need your basics and your rank."
+        body="Brackets are built from your profile, so we need your basics and your rating."
         action={<ButtonLink href="/onboarding">Finish profile</ButtonLink>}
       />
     )
   } else if (!profile.game) {
     blocker = (
       <Blocker
-        title="Add your rank to your profile"
-        body="We need your rank and the year you started playing to seed you fairly."
+        title="Add your rating to your profile"
+        body="We need your rating and the year you started playing to seed you fairly."
         action={<ButtonLink href="/me/profile">Update profile</ButtonLink>}
       />
     )
-  } else if (!profile.game.riotId) {
+  } else if (!profile.approvedAt) {
     blocker = (
       <Blocker
-        title="Add your Riot ID to your profile"
-        body="The host invites everyone to the lobby by Riot ID, so we need yours before you register."
-        action={<ButtonLink href="/me/profile">Update profile</ButtonLink>}
+        title="Waiting for approval"
+        body="An admin needs to approve your player card before you can sign up for tournaments. We'll email you when it's done."
+        action={<ButtonLink href="/me">View your card</ButtonLink>}
       />
     )
   } else if (tooYoung) {
@@ -114,7 +114,7 @@ async function Register({
             <LuCalendar className="size-4" aria-hidden /> {formatDateTime(tournament.startsAt, timezone)}
           </span>
           <span className="flex items-center gap-1.5">
-            <LuGlobe className="size-4" aria-hidden /> Online
+            <LuMapPin className="size-4" aria-hidden /> In person
           </span>
         </p>
       </div>

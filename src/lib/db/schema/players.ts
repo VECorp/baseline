@@ -3,7 +3,6 @@ import {
   boolean,
   date,
   integer,
-  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -39,8 +38,12 @@ export const playerProfiles = pgTable(
     nickname: text(),
     bio: text(),
     cardTheme: cardTheme().notNull().default("classic"),
-    /** Set once basics, photo and their League of Legends details are complete. */
+    /** Set once basics, photo and their tennis details are complete. */
     completedAt: timestamptz(),
+    /** An admin approved this player; until then they have a card but can't sign up for tournaments. */
+    approvedAt: timestamptz(),
+    /** The admin who approved them. Null when approved automatically (e.g. an admin's own card). */
+    approvedBy: text().references(() => user.id, { onDelete: "set null" }),
     ...timestamps,
   },
   (t) => [uniqueIndex("player_profiles_handle_idx").on(sql`lower(${t.handle})`)]
@@ -62,58 +65,14 @@ export const playerGames = pgTable(
       .references(() => skillLevels.id, { onDelete: "restrict" }),
     /** An admin corrected the skill level; the player can no longer change it. */
     skillSetByAdmin: boolean().notNull().default(false),
-    /** Main role, e.g. "Jungle". */
+    /** Which hand they play with, e.g. "Right-handed" (one of the game's `positions`). */
     position: text(),
-    /**
-     * Their Riot ID, "GameName#TAG", so hosts can invite them to lobbies. One Baseline
-     * player per Riot ID. Null for players who joined before it was asked for.
-     */
-    riotId: text(),
+    /** "One-handed" or "Two-handed" (see BACKHANDS). */
+    backhand: text(),
     ...timestamps,
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.gameId] }),
     index().on(t.gameId),
-    uniqueIndex("player_games_riot_id_idx").on(sql`lower(${t.riotId})`),
   ]
 )
-
-/** One of a player's most-played champions, by mastery (from Riot). */
-export type RiotChampion = {
-  /** Riot's numeric champion ID. */
-  id: number
-  /** Data Dragon key, for the icon, e.g. "MonkeyKing". */
-  key: string
-  /** Display name, e.g. "Wukong". */
-  name: string
-  points: number
-  level: number
-}
-
-/**
- * What Riot's API says about a player's account (see src/server/riot): refreshed
- * when they save their Riot ID, when their profile is viewed and it's stale, and
- * daily. Their Solo/Duo rank, when they have one, sets their Baseline rank.
- */
-export const riotProfiles = pgTable("riot_profiles", {
-  userId: text()
-    .primaryKey()
-    .references(() => user.id, { onDelete: "cascade" }),
-  /** The Riot ID this was fetched for; a different one on player_games means it's out of date. */
-  riotId: text().notNull(),
-  /** Null when Riot has no account with that Riot ID. */
-  puuid: text(),
-  /** Their League server, e.g. "na1" or "kr". */
-  platform: text(),
-  /** Solo/Duo: "EMERALD", "III", LP and this season's ranked games. Null when unranked. */
-  soloTier: text(),
-  soloDivision: text(),
-  soloLp: integer(),
-  soloWins: integer(),
-  soloLosses: integer(),
-  /** Their top champions by mastery, most first. */
-  topChampions: jsonb().$type<RiotChampion[]>().notNull().default([]),
-  /** Champion icons come from this Data Dragon version. */
-  ddragonVersion: text(),
-  syncedAt: timestamptz().notNull(),
-})

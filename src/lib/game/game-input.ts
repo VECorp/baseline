@@ -1,4 +1,4 @@
-// Validation for the game settings admins edit (formats, modes, ranks, roles),
+// Validation for the game settings admins edit (formats, court surfaces, ratings, hands),
 // shared by the admin form and the server.
 import { z } from "zod"
 
@@ -31,7 +31,7 @@ export const modeInputSchema = z.object({
 
 export const skillLevelInputSchema = z.object({
   id: z.string().uuid().optional(),
-  label: z.string().trim().min(1, "Name the rank").max(30),
+  label: z.string().trim().min(1, "Name the rating").max(30),
 })
 
 export const gameInputSchema = z
@@ -39,9 +39,9 @@ export const gameInputSchema = z
     minAge: z.coerce.number().int().min(13, "Baseline accounts are 13+").max(99),
     formats: z.array(formatInputSchema).min(1, "Add at least one format").max(12),
     modes: z.array(modeInputSchema).max(12),
-    skillLevels: z.array(skillLevelInputSchema).min(2, "Add at least two ranks").max(10),
+    skillLevels: z.array(skillLevelInputSchema).min(2, "Add at least two ratings").max(10),
     matchmaking: matchmakingConfigSchema,
-    /** Roles players pick from on their card, e.g. Top or Jungle. */
+    /** Playing hands players pick from on their card, e.g. Right-handed. */
     positions: z.array(z.string().trim().min(1).max(40)).max(20),
   })
   .superRefine((game, ctx) => {
@@ -77,7 +77,7 @@ export const gameInputSchema = z
     game.skillLevels.forEach((level, index) => {
       const key = level.label.toLowerCase()
       if (levelNames.has(key))
-        ctx.addIssue({ code: "custom", path: ["skillLevels", index, "label"], message: "Ranks must be unique" })
+        ctx.addIssue({ code: "custom", path: ["skillLevels", index, "label"], message: "Ratings must be unique" })
       levelNames.add(key)
     })
   })

@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import type { CSSProperties } from "react"
-import { LuArrowRight, LuBadgeCheck, LuGlobe, LuTrophy, LuUsers } from "react-icons/lu"
+import { LuArrowRight, LuBadgeCheck, LuMapPin, LuTrophy, LuUsers } from "react-icons/lu"
 
 import { GameArt } from "@/components/art/game-art"
 import { buttonVariants } from "@/components/ui/button"
@@ -48,7 +48,7 @@ function championLabel(t: TournamentSummary) {
   return t.champions.length > 1 ? `${t.champions.length} champions` : null
 }
 
-/** "by Rift Rivals" with its verified mark. */
+/** "by Riverside Tennis Club" with its verified mark. */
 function HostByline({ host, className }: { host: TournamentSummary["host"]; className?: string }) {
   return (
     <span className={cn("flex min-w-0 items-center gap-1 truncate", className)}>
@@ -152,7 +152,7 @@ export function TournamentCard({
           >
             {t.name}
           </span>
-          <span className="truncate text-sm text-muted-foreground">{formatLabel(t.rules)} · Online</span>
+          <span className="truncate text-sm text-muted-foreground">{formatLabel(t.rules)} · In person</span>
           <HostByline host={t.host} className="mt-auto pt-1 text-xs text-muted-foreground" />
         </span>
       </span>
@@ -231,8 +231,8 @@ export function FeaturedTournamentCard({
         <span className="absolute inset-x-0 top-0 flex flex-wrap items-start gap-1.5 p-4 sm:p-5">
           <StatusChip state={t.state} />
           <span className="chip-glass">
-            <LuGlobe className="size-3.5" aria-hidden />
-            Online
+            <LuMapPin className="size-3.5" aria-hidden />
+            In person
           </span>
         </span>
         <span className="max-w-xl font-display text-[2rem] leading-[1] font-bold text-balance uppercase [text-shadow:0_2px_24px_rgb(0_0_0/0.5)] sm:text-[2.75rem]">

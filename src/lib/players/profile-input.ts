@@ -1,7 +1,7 @@
 // Validation for the player profile, shared by onboarding/profile forms and the server.
 import { z } from "zod"
 
-import { riotIdSchema } from "./riot-id"
+import { BACKHANDS } from "@/lib/game/tennis"
 
 export const MIN_ACCOUNT_AGE = 13
 
@@ -73,18 +73,18 @@ export const basicsSchema = z.object({
 export type BasicsInput = z.infer<typeof basicsSchema>
 export type BasicsFormInput = z.input<typeof basicsSchema>
 
-/** League of Legends came out in 2009, so nobody started playing before then. */
-export const FIRST_DEBUT_YEAR = 2009
+/** Nobody alive started playing tennis before this. */
+export const FIRST_DEBUT_YEAR = 1950
 
-/** A player's League of Legends details: Riot ID, rank, main role and the year they started playing. */
+/** A player's tennis details: NTRP rating, hand, backhand and the year they started playing. */
 export const gameProfileSchema = z.object({
-  riotId: riotIdSchema,
-  skillLevelId: z.uuid({ error: "Pick your rank" }),
-  position: z.string({ error: "Pick your main role" }).trim().min(1, "Pick your main role").max(40),
+  skillLevelId: z.uuid({ error: "Pick your rating" }),
+  position: z.string({ error: "Pick the hand you play with" }).trim().min(1, "Pick the hand you play with").max(40),
+  backhand: z.enum(BACKHANDS, { error: "Pick your backhand" }),
   debutYear: z.coerce
     .number({ error: "Pick a year" })
     .int()
-    .min(FIRST_DEBUT_YEAR, `League of Legends came out in ${FIRST_DEBUT_YEAR}`)
+    .min(FIRST_DEBUT_YEAR, `Pick a year from ${FIRST_DEBUT_YEAR} on`)
     .max(new Date().getFullYear(), "That's in the future"),
 })
 export type GameProfileInput = z.infer<typeof gameProfileSchema>

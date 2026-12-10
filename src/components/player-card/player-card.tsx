@@ -21,7 +21,7 @@ function monthYear(date: Date) {
 const HOT_STREAK = 3
 
 /**
- * A player's online card: a banner in their theme with their role and rank,
+ * A player's card: a banner in their theme with their playing hand and rating,
  * their photo, record, form and badges. It lays itself out by its own width
  * (container queries): compact in a phone grid, full in the directory, and with
  * their experience, age and bio from 19rem up (profile, editor). Inside a link
@@ -78,7 +78,7 @@ export function PlayerCard({
           {game ? (
             <span className="shrink-0 truncate bg-(--pc-accent) tag-chamfer py-1 text-[0.6rem] leading-none font-bold tracking-[0.08em] text-(--pc-accent-fg) uppercase @min-[13.5rem]:text-[0.66rem]">
               {game.rank}
-              <span className="sr-only"> rank</span>
+              <span className="sr-only"> rating</span>
             </span>
           ) : null}
         </div>

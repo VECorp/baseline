@@ -16,9 +16,9 @@ const fontDisplay = Chakra_Petch({ subsets: ["latin"], weight: ["600", "700"], v
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
-  title: { default: "Baseline · League of Legends tournaments", template: "%s · Baseline" },
+  title: { default: "Baseline · Local tennis league", template: "%s · Baseline" },
   description:
-    "Baseline runs online League of Legends tournaments: grab a spot solo or with your team, build your player card, follow live brackets and win prize money.",
+    "Baseline is a local tennis league: build your player card, sign up solo or with a partner, follow live brackets and play for prize money.",
   applicationName: "Baseline",
   openGraph: { siteName: "Baseline", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },

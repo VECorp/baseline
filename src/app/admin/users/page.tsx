@@ -68,7 +68,7 @@ async function UsersTable({ searchParams }: { searchParams: PageProps<"/admin/us
             <TableHeader>
               <TableRow>
                 <TableHead>Player</TableHead>
-                <TableHead className="hidden md:table-cell">Rank</TableHead>
+                <TableHead className="hidden md:table-cell">Rating</TableHead>
                 <TableHead className="hidden sm:table-cell">Profile</TableHead>
                 <TableHead className="hidden lg:table-cell">Joined</TableHead>
               </TableRow>

@@ -2,7 +2,7 @@ import { Fragment } from "react"
 
 import { cn } from "@/lib/utils"
 
-// Web addresses in text people typed (e.g. "Discord: https://discord.gg/abc"),
+// Web addresses in text people typed (e.g. "Stream: https://twitch.tv/abc"),
 // up to the first space. Trailing punctuation stays text.
 const URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"]+[^\s<>".,;:!?)\]}'’”]/gi
 

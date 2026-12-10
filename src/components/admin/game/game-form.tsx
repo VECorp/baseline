@@ -31,11 +31,11 @@ const newFormatKey = () => `new-format-${++newFormatCount}`
 const IMPORTANCE = ["Ignored", "Minor", "Some", "Important", "Very important", "Critical"]
 
 const ATTRIBUTE_HELP: Record<AttributeKey, string> = {
-  skill: "The rank players pick on their profile (admins can correct it).",
+  skill: "The NTRP rating players pick on their profile (admins can correct it).",
   experience: "Years since the player's debut year. Early years count most.",
 }
 
-/** League of Legends' settings: who can play, formats, game modes, ranks, matchmaking and roles. */
+/** Tennis settings: who can play, formats, court surfaces, ratings, matchmaking and playing hands. */
 export function GameForm({ defaultValues }: { defaultValues: GameFormInput }) {
   const [error, setError] = useState<string | null>(null)
   const form = useForm<GameFormInput, unknown, GameInput>({
@@ -101,7 +101,7 @@ export function GameForm({ defaultValues }: { defaultValues: GameFormInput }) {
 
       <Section
         title="Matchmaking"
-        description="How much rank and experience count when seeding brackets and balancing teams. Real match results blend in automatically as players compete."
+        description="How much rating and experience count when seeding brackets and balancing teams. Real match results blend in automatically as players compete."
       >
         <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {ATTRIBUTE_KEYS.map((key) => (
@@ -134,7 +134,7 @@ export function GameForm({ defaultValues }: { defaultValues: GameFormInput }) {
         </div>
       </Section>
 
-      <Section title="Roles" description="Players pick one on their profile and player card.">
+      <Section title="Playing hands" description="Players pick one on their profile and player card.">
         <Controller
           control={control}
           name="positions"
@@ -143,7 +143,7 @@ export function GameForm({ defaultValues }: { defaultValues: GameFormInput }) {
               id="positions"
               value={field.value}
               onChange={field.onChange}
-              placeholder="e.g. Jungle, then press Enter"
+              placeholder="e.g. Right-handed, then press Enter"
             />
           )}
         />
@@ -277,8 +277,8 @@ function ModesSection({ control }: { control: GameControl }) {
 
   return (
     <Section
-      title="Game modes"
-      description="Optional. Maps or rule sets, like Summoner's Rift or ARAM. Each tournament picks one of the modes its format is played in."
+      title="Court surfaces"
+      description="Optional. Court surfaces, like Hard, Clay or Grass. Each tournament picks one of the surfaces its format is played on."
     >
       {fields.length ? (
         <ul className="flex flex-col gap-3">
@@ -295,7 +295,7 @@ function ModesSection({ control }: { control: GameControl }) {
                         <Input
                           id={`mode-name-${index}`}
                           {...field}
-                          placeholder="e.g. Summoner's Rift"
+                          placeholder="e.g. Clay"
                           maxLength={30}
                           aria-invalid={fieldState.invalid}
                         />
@@ -424,7 +424,7 @@ function RanksSection({ control }: { control: GameControl }) {
   const { fields, append, remove, move } = useFieldArray({ control, name: "skillLevels" })
   return (
     <Section
-      title="Ranks"
+      title="Ratings"
       description="Lowest to highest. Players pick theirs on their profile; admins can correct it later."
     >
       <ol className="flex flex-col gap-2">
@@ -438,7 +438,7 @@ function RanksSection({ control }: { control: GameControl }) {
               name={`skillLevels.${index}.label`}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid} className="flex-1">
-                  <Input {...field} aria-label={`Rank ${index + 1}`} aria-invalid={fieldState.invalid} />
+                  <Input {...field} aria-label={`Rating ${index + 1}`} aria-invalid={fieldState.invalid} />
                   <FieldError errors={[fieldState.error]} />
                 </Field>
               )}
@@ -470,7 +470,7 @@ function RanksSection({ control }: { control: GameControl }) {
               className="text-muted-foreground hover:text-destructive"
               onClick={() => remove(index)}
               disabled={fields.length <= 2}
-              aria-label="Remove rank"
+              aria-label="Remove rating"
             >
               <LuTrash2 aria-hidden />
             </Button>
@@ -478,7 +478,7 @@ function RanksSection({ control }: { control: GameControl }) {
         ))}
       </ol>
       <Button type="button" variant="outline" className="mt-3" onClick={() => append({ label: "" })}>
-        <LuPlus aria-hidden /> Add rank
+        <LuPlus aria-hidden /> Add rating
       </Button>
     </Section>
   )

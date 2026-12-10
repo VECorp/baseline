@@ -33,7 +33,7 @@ import { createTournament } from "@/server/services/tournaments"
 const TZ = "America/New_York"
 const DAY = 24 * 60 * 60 * 1000
 
-/** League of Legends (every test database has it) with its ranks, formats and modes. */
+/** Tennis (every test database has it) with its ratings, formats and court surfaces. */
 export async function seedGame() {
   const { gameId } = await ensureBaseline()
   const [game] = await db.select().from(games).where(eq(games.id, gameId))
@@ -50,8 +50,8 @@ export type TestGame = Awaited<ReturnType<typeof seedGame>>
 let counter = 0
 
 /**
- * A player with a finished profile: rank `skill` (0 = Iron), playing since `debutYear`, and a
- * Riot ID of their own unless `riotId` says otherwise (null: one who hasn't added it).
+ * A player with a finished profile: rating `skill` (0 = NTRP 2.5), playing since `debutYear`; approved by an admin
+ * unless `approved` is false (a new player still waiting).
  */
 export async function createPlayer(
   game: TestGame,
@@ -60,8 +60,8 @@ export async function createPlayer(
     skill = 1,
     debutYear = 2018,
     birthDate = "1995-05-05",
-    riotId,
-  }: { name?: string; skill?: number; debutYear?: number; birthDate?: string; riotId?: string | null } = {}
+    approved = true,
+  }: { name?: string; skill?: number; debutYear?: number; birthDate?: string; approved?: boolean } = {}
 ) {
   counter++
   const fullName = name ?? `Player ${counter}`
@@ -75,11 +75,12 @@ export async function createPlayer(
     fullName,
     birthDate,
     completedAt: new Date(),
+    approvedAt: approved ? new Date() : null,
   })
   await db.insert(playerGames).values({
     userId: id,
     gameId: game.id,
-    riotId: riotId === undefined ? `Player${counter}#T${id.slice(-4)}` : riotId,
+    backhand: "Two-handed",
     debutYear,
     skillLevelId: game.levels[Math.min(skill, game.levels.length - 1)].id,
   })
@@ -155,7 +156,7 @@ export async function createTournamentFor(
         description: null,
         startsAt: utcToLocalInput(start, TZ),
         registrationDeadline: utcToLocalInput(new Date(start.getTime() - DAY), TZ),
-        onlineDetails: "Join the test Discord and look for the lobby",
+        venueDetails: "Join the test Discord and look for the lobby",
         streamUrl: null,
         maxEntries,
         entryFee: fee ?? (host ? 0 : 10),

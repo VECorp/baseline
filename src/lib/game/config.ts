@@ -6,7 +6,7 @@ export const ATTRIBUTE_KEYS = ["skill", "experience"] as const
 export type AttributeKey = (typeof ATTRIBUTE_KEYS)[number]
 
 export const ATTRIBUTE_LABELS: Record<AttributeKey, string> = {
-  skill: "Rank",
+  skill: "Rating",
   experience: "Experience",
 }
 

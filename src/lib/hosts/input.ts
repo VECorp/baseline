@@ -30,7 +30,7 @@ export const RESERVED_HOST_HANDLES: ReadonlySet<string> = new Set([
 export const HOST_HANDLE_MIN = 3
 export const HOST_HANDLE_MAX = 30
 
-/** Lowercase words joined by single hyphens, e.g. "rift-rivals". */
+/** Lowercase words joined by single hyphens, e.g. "riverside-tennis". */
 const HOST_HANDLE_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 /** A host's handle: its public page, /hosts/{handle}, and its workspace, /manage/{handle}. */
@@ -43,7 +43,7 @@ export const hostHandleSchema = z
   .regex(HOST_HANDLE_RE, "Letters, numbers and single hyphens only")
   .refine((handle) => !RESERVED_HOST_HANDLES.has(handle), "That handle is reserved")
 
-/** A handle to start from, made from the host's name ("Rift Rivals!" -> "rift-rivals"). */
+/** A handle to start from, made from the host's name ("Riverside Tennis!" -> "riverside-tennis"). */
 export function suggestHostHandle(name: string) {
   return slugify(name, HOST_HANDLE_MAX)
 }

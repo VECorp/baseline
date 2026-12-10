@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import type { GameProfileFormInput } from "@/lib/players/profile-input"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
 
@@ -9,8 +10,7 @@ import { FormSkeleton } from "@/components/skeletons"
 import { getGame } from "@/server/queries/game"
 import { getMyProfile, getSignInMethods } from "@/server/queries/profile"
 import { requireUser } from "@/server/session"
-import { emailEnabled, googleEnabled, riotEnabled } from "@/lib/env"
-import { rankSourceFor } from "@/lib/riot/summary"
+import { emailEnabled, googleEnabled } from "@/lib/env"
 
 export const metadata: Metadata = { title: "Edit profile" }
 
@@ -42,16 +42,15 @@ async function ProfileEditorLoader() {
           phone: profile.phone ?? "",
           hometown: profile.hometown ?? "",
         }}
-        ranks={game.skillLevels}
-        roles={game.positions}
+        ratings={game.skillLevels}
+        hands={game.positions}
         gameValues={{
-          riotId: profile.game?.riotId ?? "",
           skillLevelId: profile.game?.skillLevelId ?? "",
           position: profile.game?.position ?? "",
+          backhand: (profile.game?.backhand ?? "") as GameProfileFormInput["backhand"],
           debutYear: profile.game?.debutYear ?? ("" as unknown as number),
         }}
-        {...rankSourceFor(profile.game)}
-        riotEnabled={riotEnabled}
+        ratingLocked={profile.game?.skillSetByAdmin ?? false}
         birthYear={Number(profile.birthDate.slice(0, 4))}
         currentYear={new Date().getFullYear()}
       />

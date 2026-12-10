@@ -1,7 +1,7 @@
 import type { Metadata, Route } from "next"
 import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
-import { LuCalendar, LuCalendarPlus, LuCircleCheck, LuGlobe } from "react-icons/lu"
+import { LuCalendar, LuCalendarPlus, LuCircleCheck, LuMapPin } from "react-icons/lu"
 
 import { ButtonLink } from "@/components/button-link"
 import { InviteLink } from "@/components/registration/invite-link"
@@ -79,9 +79,9 @@ async function Success({
           <dd>{formatDateTime(tournament.startsAt, timezone)}</dd>
         </div>
         <div className="flex items-center gap-2">
-          <LuGlobe className="size-4 text-muted-foreground" aria-hidden />
+          <LuMapPin className="size-4 text-muted-foreground" aria-hidden />
           <dt className="sr-only">Where</dt>
-          <dd>Online</dd>
+          <dd>In person</dd>
         </div>
       </dl>
       {joinDetails ? <JoinDetails details={joinDetails} /> : null}

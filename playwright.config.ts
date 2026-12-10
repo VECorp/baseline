@@ -1,7 +1,5 @@
 import { defineConfig, devices } from "@playwright/test"
 
-import { FAKE_RIOT_PORT } from "./e2e/fake-riot-server"
-
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${process.env.PORT ?? 3600}`
 
 /**
@@ -37,9 +35,6 @@ export default defineConfig({
       DEV_MEMORY_MAX: "10G",
       GOOGLE_CLIENT_ID: "e2e-google-client-id",
       GOOGLE_CLIENT_SECRET: "e2e-google-secret",
-      // Riot is the fake in e2e/fake-riot-server.ts (started by global-setup.ts), never the real one.
-      RIOT_API_KEY: "e2e-riot-key",
-      RIOT_API_URL: `http://localhost:${FAKE_RIOT_PORT}`,
     },
     url: baseURL,
     reuseExistingServer: true,

@@ -1,6 +1,6 @@
 /**
- * Seeds the baseline: settings, League of Legends (with its starting formats,
- * game modes, ranks and roles) and Baseline's official host. Safe to run
+ * Seeds the baseline: settings, tennis (with its starting formats,
+ * court surfaces, ratings and hands) and Baseline's official host. Safe to run
  * repeatedly: it only adds what's missing, so admins' changes under Admin >
  * Game are left alone.
  *
@@ -10,7 +10,7 @@
 import "./load-env"
 
 import { pool } from "@/lib/db"
-import { GAME } from "@/lib/game/league-of-legends"
+import { GAME } from "@/lib/game/tennis"
 import { ensureBaseline } from "@/server/services/baseline"
 
 async function main() {

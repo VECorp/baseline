@@ -35,12 +35,12 @@ export function DirectoryFilters({ ranks, roles }: { ranks: { id: string; label:
       </InputGroup>
       <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <NativeSelect
-          aria-label="Rank"
+          aria-label="Rating"
           value={params.get("rank") ?? ""}
           onChange={(e) => update({ rank: e.target.value || null })}
           className="w-full sm:w-auto"
         >
-          <NativeSelectOption value="">Any rank</NativeSelectOption>
+          <NativeSelectOption value="">Any rating</NativeSelectOption>
           {ranks.map((rank) => (
             <NativeSelectOption key={rank.id} value={rank.id}>
               {rank.label}
@@ -48,12 +48,12 @@ export function DirectoryFilters({ ranks, roles }: { ranks: { id: string; label:
           ))}
         </NativeSelect>
         <NativeSelect
-          aria-label="Role"
+          aria-label="Plays"
           value={params.get("role") ?? ""}
           onChange={(e) => update({ role: e.target.value || null })}
           className="w-full sm:w-auto"
         >
-          <NativeSelectOption value="">Any role</NativeSelectOption>
+          <NativeSelectOption value="">Any hand</NativeSelectOption>
           {roles.map((role) => (
             <NativeSelectOption key={role} value={role}>
               {role}

@@ -83,7 +83,7 @@ export function HeroChip({
 
 /**
  * Key facts on a dark strip with cut corners, like a game HUD's readout: "4 formats ·
- * 28 upcoming · ARAM". Items are separated by small brand-color diamonds.
+ * 28 upcoming · Clay". Items are separated by small brand-color diamonds.
  */
 export function HeroTicker({ items, className }: { items: ReactNode[]; className?: string }) {
   return (

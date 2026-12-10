@@ -77,7 +77,7 @@ function banner(admin: boolean) {
   console.log(`
   \x1b[1mBaseline is running at ${APP}\x1b[0m
 ${admin ? "  Admin    admin@baseline.local / admin-password-1\n" : ""}  Player   ethan.mensah@demo.baseline.local / demo-password
-  Host     jordan.rivera@demo.baseline.local / demo-password (owns Late Night Rift)
+  Host     jordan.rivera@demo.baseline.local / demo-password (owns Late Night Tennis)
   Email    http://localhost:3612 (everything the app sends lands here)
 
   Press Ctrl+C to stop.
@@ -152,7 +152,7 @@ async function main() {
   await db.connect()
   const { rows } = await db.query<{ n: number }>("select count(*)::int as n from games")
   if (rows[0].n === 0) {
-    say("First run: adding League of Legends, demo players and tournaments...")
+    say("First run: adding tennis, demo players and tournaments...")
     quietly("pnpm", ["db:seed", "--demo"], "Couldn't add the demo data (pnpm db:seed --demo).")
   }
   const admin = await db.query(`select 1 from "user" where email = 'admin@baseline.local'`)

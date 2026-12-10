@@ -161,7 +161,7 @@ export function DivisionPanel({
                 ? "Publish the bracket to start entering results."
                 : "Results can be entered once the bracket is published."
               : canRun
-                ? "Click a match to enter or correct its result, or set its time and lobby."
+                ? "Click a match to enter or correct its result, or set its time and court."
                 : "Click a match to enter or correct its result."}
           </p>
           <BracketView

@@ -29,7 +29,6 @@ import {
 import { getPublicPlayer } from "@/server/queries/players"
 import { getPlayerRanks } from "@/server/queries/rankings"
 import { getAppTimezone } from "@/server/queries/settings"
-import { refreshRiotProfileIfStale } from "@/server/services/riot"
 
 /** One lookup per request, shared by the metadata and the page. */
 const loadPlayer = cache((handle: string) => getPublicPlayer(handle))
@@ -82,8 +81,6 @@ async function PlayerProfile({
   const [{ handle }, query] = await Promise.all([params, searchParams])
   const [player, timezone] = await Promise.all([loadPlayer(handle), getAppTimezone()])
   if (!player) notFound()
-  // Their rank and champions from Riot, fresh for the next visit if they're getting old.
-  after(() => refreshRiotProfileIfStale(player.userId))
   const allMatches = query.matches === "all"
   const [gameStats, tournaments, matchHistory, opponents, teammates, ranks] = await Promise.all([
     getGameStats(player.userId),
@@ -99,7 +96,7 @@ async function PlayerProfile({
   const best = gameStats?.bestFinish
 
   const sections: SectionNavItem[] = [
-    { id: "game", label: "League of Legends" },
+    { id: "game", label: "Tennis" },
     ...(matchHistory.total ? [{ id: "matches", label: "Matches" }] : []),
     ...(tournaments.length ? [{ id: "tournaments", label: "Tournaments" }] : []),
     { id: "h2h", label: "Head-to-head" },
@@ -127,7 +124,7 @@ async function PlayerProfile({
         <div className="flex min-w-0 flex-col gap-12">
           <section id="game" aria-labelledby="game-heading" className="scroll-mt-28">
             <h2 id="game-heading" className="section-title text-[1.75rem]">
-              League of Legends
+              Tennis
             </h2>
             <div className="mt-4">
               <GameStatsPanel game={card.game} stats={gameStats} rank={ranks.get(player.userId)} thisYear={thisYear} />

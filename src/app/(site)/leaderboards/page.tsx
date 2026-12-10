@@ -35,7 +35,7 @@ import { getAppTimezone } from "@/server/queries/settings"
 export const metadata: Metadata = {
   title: "Leaderboards",
   description:
-    "League of Legends rankings, plus the most wins, best win percentages, most titles and biggest winnings on Baseline.",
+    "Tennis rankings, plus the most wins, best win percentages, most titles and biggest winnings on Baseline.",
 }
 
 /** Ranking points come first (and are the default); the rest are stat boards. */

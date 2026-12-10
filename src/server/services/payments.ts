@@ -826,7 +826,7 @@ export async function sendConfirmation(registrationId: string) {
     kind: "registration",
     title: `You're in: ${row.t.name}`,
     body: [
-      `You're registered${row.teamName ? ` with Team ${row.teamName}` : ""}. ${when}. How to join is on your registration.`,
+      `You're registered${row.teamName ? ` with Team ${row.teamName}` : ""}. ${when}. Where to play is on your registration.`,
       waived ? "The organizers waived your entry fee." : null,
     ]
       .filter(Boolean)
@@ -845,7 +845,7 @@ export async function sendConfirmation(registrationId: string) {
           when,
           event: `${row.t.rules.gameName} · ${formatLabel(row.t.rules)}`,
         },
-        joinDetails: row.t.onlineDetails,
+        joinDetails: row.t.venueDetails,
         myRegistrationUrl: `${env.APP_URL}/me/tournaments/${row.t.slug}`,
         team: row.teamName
           ? {

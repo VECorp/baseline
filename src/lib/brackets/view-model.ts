@@ -42,7 +42,7 @@ export type MatchView = {
   /** How it ended when it wasn't played out: "Walkover", "Forfeit" or "DQ". */
   resultNote: string | null
   scheduledAt: string | null
-  /** Which lobby it's played in, e.g. "Lobby 1" (stored as the match's court). */
+  /** Which court it's played on, e.g. "Court 1" (stored as the match's court). */
   court: string | null
 }
 

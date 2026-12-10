@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { LuCalendar, LuExternalLink, LuGlobe } from "react-icons/lu"
+import { LuCalendar, LuExternalLink, LuMapPin } from "react-icons/lu"
 
 import { ButtonLink } from "@/components/button-link"
 import { PublishButton } from "@/components/manage/tournaments/publish-button"
@@ -68,7 +68,7 @@ async function TournamentHeader({ params }: { params: LayoutProps<"/manage/[host
               <LuCalendar className="size-3.5" aria-hidden /> {formatDateTime(tournament.startsAt, timezone)}
             </span>
             <span className="flex items-center gap-1.5">
-              <LuGlobe className="size-3.5" aria-hidden /> Online
+              <LuMapPin className="size-3.5" aria-hidden /> In person
             </span>
           </span>
         }

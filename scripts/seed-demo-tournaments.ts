@@ -1,11 +1,11 @@
 // Demo tournaments for local development, created through the real services
 // (registration, bracket generation, publishing, results) so brackets,
 // placements, payouts, stats and ratings are all consistent. Every one is a
-// League of Legends tournament played online. Dates are relative to today:
+// tennis tournament played at local courts. Dates are relative to today:
 // some finished, one live, one drafted, a few open.
 import { randomUUID } from "node:crypto"
 
-import { and, asc, eq, inArray, isNull, like } from "drizzle-orm"
+import { and, asc, eq, inArray, isNotNull, isNull, like } from "drizzle-orm"
 
 import { ADMIN_ROLES } from "@/lib/roles"
 import { resolve, type MatchKey, type Score } from "@/engine"
@@ -20,6 +20,7 @@ import {
   payments,
   payouts,
   playerGames,
+  playerProfiles,
   registrations,
   gameFormats,
   gameModes,
@@ -56,7 +57,7 @@ type DemoTournament = {
   time: string
   /** Registration closes this many days before the start. */
   closesBefore: number
-  /** How to join: the Discord, where to check in and where lobbies go up. */
+  /** Where to play: the courts and when to check in. */
   join: string
   /** Run by this demo host (scripts/seed-demo-hosts.ts) rather than Baseline; its events are free. */
   host?: string
@@ -74,23 +75,21 @@ type DemoTournament = {
   featured?: boolean
 }
 
-const BASELINE_DISCORD = "https://discord.gg/baseline-lol"
-const baselineJoin = (channel: string) =>
-  `Join the Baseline Discord at ${BASELINE_DISCORD} and check in at #${channel} 15 minutes before the start. Lobby names and passwords go up there.`
+const baselineJoin = (courts: string) =>
+  `${courts}. Check in with the organizer 15 minutes before the start; bring two cans of balls.`
 const HOST_JOIN =
-  "Join the Late Night Rift Discord at https://discord.gg/late-night-rift and check in at #tonight by the start time. We post lobby names there."
+  "Late Night Tennis at the Riverside Park lit courts 3 and 4. Be there 10 minutes before the start; we play under the lights."
 
 const DEMO_TOURNAMENTS: DemoTournament[] = [
   {
-    name: "Howling Abyss 1v1 Cup",
-    format: "1v1",
-    mode: "ARAM",
+    name: "Spring Hard Court Open",
+    format: "Singles",
+    mode: "Hard",
     day: -70,
-    time: "19:00",
+    time: "09:00",
     closesBefore: 1,
-    join: baselineJoin("abyss-cup"),
-    description:
-      "1v1 on Howling Abyss with random champions. First blood, first tower or 100 CS takes the game. Best of three.",
+    join: baselineJoin("Central Park Tennis Center, courts 1 to 4"),
+    description: "The league's opening singles event on hard courts. Best of three sets.",
     fee: 10,
     payoutKind: "percent",
     payoutPlaces: [50, 30, 20],
@@ -100,14 +99,14 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     stage: { kind: "completed", paid: true },
   },
   {
-    name: "Duo Queue Clash",
-    format: "2v2",
-    mode: "ARAM",
+    name: "Clay Doubles Classic",
+    format: "Doubles",
+    mode: "Clay",
     day: -49,
-    time: "19:30",
+    time: "10:00",
     closesBefore: 2,
-    join: baselineJoin("duo-clash"),
-    description: "Duos on Howling Abyss, best of three. Bring your duo or sign up solo and we'll pair you up.",
+    join: baselineJoin("Riverside Clay Club, courts 5 to 8"),
+    description: "Doubles on clay, best of three sets. Bring your partner or sign up solo and we'll pair you up.",
     fee: 10,
     payoutKind: "percent",
     payoutPlaces: [60, 40],
@@ -117,49 +116,48 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     stage: { kind: "completed", paid: true },
   },
   {
-    name: "Rift Rumble Spring",
-    format: "5v5",
-    mode: "Summoner's Rift",
+    name: "Grass Court Invitational",
+    format: "Singles",
+    mode: "Grass",
     day: -28,
     time: "13:00",
     closesBefore: 3,
-    join: baselineJoin("rift-rumble"),
-    description:
-      "The full game on Summoner's Rift with tournament draft. Best of three. Register your team of five, or sign up solo and we'll build balanced teams.",
+    join: baselineJoin("Meadowbrook Lawn Tennis Club, centre court"),
+    description: "Fast, low-bouncing singles on grass. Best of three sets, third place playoff included.",
     fee: 15,
     payoutKind: "fixed",
     payoutPlaces: [250, 100, 50],
     thirdPlaceMatch: true,
     maxEntries: 8,
-    players: 30,
+    players: 8,
     stage: { kind: "completed", paid: false },
   },
   {
-    name: "Trios Brawl",
-    format: "3v3",
-    mode: "ARAM",
+    name: "Summer Doubles Shootout",
+    format: "Doubles",
+    mode: "Hard",
     day: -14,
-    time: "20:00",
+    time: "17:00",
     closesBefore: 2,
-    join: baselineJoin("trios-brawl"),
-    description: "Teams of three on Howling Abyss, best of three. Sign up solo and we'll build balanced trios.",
+    join: baselineJoin("Central Park Tennis Center, courts 1 to 4"),
+    description: "Evening doubles on hard courts, best of three sets. Sign up solo and we'll pair you up.",
     fee: 10,
     payoutKind: "fixed",
     payoutPlaces: [90, 45],
     thirdPlaceMatch: false,
     maxEntries: 8,
-    players: 18,
+    players: 12,
     stage: { kind: "completed", paid: false },
   },
   {
-    name: "Thursday ARAM Night",
-    format: "1v1",
-    mode: "ARAM",
+    name: "Thursday Night Ladder",
+    format: "Singles",
+    mode: "Hard",
     day: 0,
     time: "",
     closesBefore: 1,
-    join: baselineJoin("thursday-aram"),
-    description: "Weekly 1v1 ARAM night. First blood or first tower takes the game, best of three.",
+    join: baselineJoin("Central Park Tennis Center, courts 1 to 4"),
+    description: "Weekly singles night under the lights, best of three sets.",
     fee: 10,
     payoutKind: "percent",
     payoutPlaces: [60, 30, 10],
@@ -169,14 +167,14 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     stage: { kind: "live", played: 4 },
   },
   {
-    name: "Solo Lane Showdown",
-    format: "1v1",
-    mode: "ARAM",
+    name: "City Singles Championship",
+    format: "Singles",
+    mode: "Clay",
     day: 2,
-    time: "19:00",
+    time: "09:00",
     closesBefore: 3,
-    join: baselineJoin("solo-lane"),
-    description: "The big 1v1: up to 32 players, best of three, final best of five.",
+    join: baselineJoin("Riverside Clay Club, courts 5 to 8"),
+    description: "The big singles event: up to 32 players, best of three sets, final best of five.",
     fee: 15,
     payoutKind: "fixed",
     payoutPlaces: [150, 75],
@@ -186,15 +184,14 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     stage: { kind: "drafted" },
   },
   {
-    name: "ARAM 2v2 Showdown",
-    format: "2v2",
-    mode: "ARAM",
+    name: "Weekend Doubles Open",
+    format: "Doubles",
+    mode: "Hard",
     day: 6,
-    time: "19:00",
+    time: "10:00",
     closesBefore: 1,
-    join: baselineJoin("aram-2v2"),
-    description:
-      "Duos on Howling Abyss, best of one until the final. Bring your duo partner or sign up solo and we'll pair you up.",
+    join: baselineJoin("Central Park Tennis Center, courts 1 to 4"),
+    description: "Doubles on hard courts, one set until the final. Bring your partner or sign up solo.",
     fee: 10,
     payoutKind: "percent",
     payoutPlaces: [60, 30],
@@ -204,33 +201,32 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     stage: { kind: "open" },
   },
   {
-    name: "Rift Rumble 5v5",
-    format: "5v5",
-    mode: "Summoner's Rift",
+    name: "Wimbledon Week Grass Cup",
+    format: "Singles",
+    mode: "Grass",
     day: 13,
     time: "13:00",
     closesBefore: 2,
-    join: baselineJoin("rift-rumble"),
-    description:
-      "The full game on Summoner's Rift with tournament draft. Best of one, final best of three. Register your team of five, or sign up solo and we'll build balanced teams.",
+    join: baselineJoin("Meadowbrook Lawn Tennis Club, centre court"),
+    description: "Singles on grass, best of three sets. Strawberries are not included.",
     fee: 15,
     payoutKind: "fixed",
     payoutPlaces: [250, 100],
     thirdPlaceMatch: false,
     maxEntries: 8,
-    players: 13,
+    players: 9,
     stage: { kind: "open" },
     featured: true,
   },
   {
-    name: "Trios ARAM Cup",
-    format: "3v3",
-    mode: "ARAM",
+    name: "Clay Season Doubles Cup",
+    format: "Doubles",
+    mode: "Clay",
     day: 9,
-    time: "20:00",
+    time: "10:00",
     closesBefore: 2,
-    join: baselineJoin("trios-cup"),
-    description: "Three a side on Howling Abyss, best of three. Bring a trio or sign up solo.",
+    join: baselineJoin("Riverside Clay Club, courts 5 to 8"),
+    description: "Doubles on clay, best of three sets. Bring a partner or sign up solo.",
     fee: 10,
     payoutKind: "fixed",
     payoutPlaces: [90, 45],
@@ -241,61 +237,60 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     featured: true,
   },
   {
-    name: "Late Night 3v3 Brawl",
-    host: "late-night-rift",
-    format: "3v3",
-    mode: "ARAM",
+    name: "Late Night Doubles",
+    host: "late-night-tennis",
+    format: "Doubles",
+    mode: "Hard",
     day: -40,
-    time: "22:00",
+    time: "20:00",
     closesBefore: 1,
     join: HOST_JOIN,
-    description: "Trios on Howling Abyss, best of three. Free to enter: Late Night Rift covers the prizes.",
+    description: "Doubles under the lights, best of three sets. Free to enter: Late Night Tennis covers the prizes.",
     fee: 0,
     payoutKind: "fixed",
     payoutPlaces: [60, 30],
-    prizeNote: "RP cards for the winning trio",
+    prizeNote: "A can of new balls for each winner",
     thirdPlaceMatch: false,
     maxEntries: 8,
-    players: 21,
+    players: 12,
     stage: { kind: "completed", paid: true },
   },
   {
-    name: "Late Night ARAM 1v1",
-    host: "late-night-rift",
-    format: "1v1",
-    mode: "ARAM",
+    name: "Late Night Singles",
+    host: "late-night-tennis",
+    format: "Singles",
+    mode: "Hard",
     day: 4,
-    time: "22:00",
+    time: "20:00",
     closesBefore: 1,
     join: HOST_JOIN,
-    description: "1v1 on Howling Abyss, first blood or first tower takes it. Best of three, from home.",
+    description: "Singles under the lights, best of three sets.",
     fee: 0,
     payoutKind: "fixed",
     payoutPlaces: [25],
-    prizeNote: "A $25 gift card for the winner",
+    prizeNote: "A $25 sports shop gift card for the winner",
     thirdPlaceMatch: false,
     maxEntries: 16,
     players: 9,
     stage: { kind: "open" },
   },
   {
-    name: "Late Night Rift 5v5",
-    host: "late-night-rift",
-    format: "5v5",
-    mode: "Summoner's Rift",
+    name: "Late Night Doubles Social",
+    host: "late-night-tennis",
+    format: "Doubles",
+    mode: "Hard",
     day: 8,
-    time: "21:00",
+    time: "19:30",
     closesBefore: 2,
     join: HOST_JOIN,
-    description:
-      "Summoner's Rift, blind pick, best of one. Bring a team of five or sign up solo and we'll build teams.",
+    description: "A relaxed doubles social, one set per match. Bring a partner or sign up solo and we'll pair you up.",
     fee: 0,
     payoutKind: "fixed",
     payoutPlaces: [],
     prizeNote: "Bragging rights and a spot in next month's league",
     thirdPlaceMatch: false,
     maxEntries: 8,
-    players: 14,
+    players: 10,
     stage: { kind: "open" },
   },
 ]
@@ -340,17 +335,18 @@ function makeScore(winner: 0 | 1, rand: () => number): Score {
   return winner === 0 ? { mode: "series", a: 2, b: lost } : { mode: "series", a: lost, b: 2 }
 }
 
-/** Demo players with their League of Legends details. */
+/** Approved demo players with their tennis details. */
 async function demoPlayers() {
   return db
     .select({ userId: user.id })
     .from(user)
     .innerJoin(playerGames, eq(playerGames.userId, user.id))
-    .where(like(user.email, `%@${DEMO_DOMAIN}`))
+    .innerJoin(playerProfiles, eq(playerProfiles.userId, user.id))
+    .where(and(like(user.email, `%@${DEMO_DOMAIN}`), isNotNull(playerProfiles.approvedAt)))
     .orderBy(asc(user.email))
 }
 
-/** A confirmed online registration at `at`, paid through the mock provider if it costs anything. */
+/** A confirmed registration at `at`, paid through the mock provider if it costs anything. */
 async function registerPlayer(tx: Executor, t: { id: string; feeCents: number }, userId: string, at: Date) {
   const snapshot = await profileSnapshotFor(tx, userId)
   // Free tournaments take no payment.
@@ -496,7 +492,7 @@ export async function seedDemoTournaments() {
           description: demo.description,
           startsAt,
           registrationDeadline,
-          onlineDetails: demo.join,
+          venueDetails: demo.join,
           streamUrl: null,
           maxEntries: demo.maxEntries,
           entryFee: demo.fee,

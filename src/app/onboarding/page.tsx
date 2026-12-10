@@ -1,3 +1,4 @@
+import type { GameProfileFormInput } from "@/lib/players/profile-input"
 import { Suspense } from "react"
 
 import { BasicsStep, CardStep, GameStep, PhotoStep, StepProgress } from "@/components/onboarding/onboarding-steps"
@@ -8,8 +9,6 @@ import { getGame } from "@/server/queries/game"
 import { getMyProfile } from "@/server/queries/profile"
 import { suggestAvailableHandle } from "@/server/services/profile"
 import { requireUser } from "@/server/session"
-import { riotEnabled } from "@/lib/env"
-import { rankSourceFor } from "@/lib/riot/summary"
 
 export default function OnboardingPage({ searchParams }: PageProps<"/onboarding">) {
   return (
@@ -43,7 +42,7 @@ async function Onboarding({ searchParams }: { searchParams: PageProps<"/onboardi
   const now = new Date()
   const suggestedHandle = profile ? null : await suggestAvailableHandle(db, user.name)
 
-  // The furthest step the player can open: basics first, then their League of Legends details
+  // The furthest step the player can open: basics first, then their tennis details
   // (the photo is optional, so it never blocks the steps after it), then the card.
   const furthest = !profile ? 1 : !profile.game ? 3 : 4
   // Coming back without a step: the photo step first, until they've added one or moved past it.
@@ -82,16 +81,15 @@ async function Onboarding({ searchParams }: { searchParams: PageProps<"/onboardi
       {step === 3 && profile ? (
         <GameStep
           next={next}
-          ranks={game.skillLevels}
-          roles={game.positions}
-          {...rankSourceFor(profile.game)}
-          riotEnabled={riotEnabled}
+          ratings={game.skillLevels}
+          hands={game.positions}
+          ratingLocked={profile.game?.skillSetByAdmin ?? false}
           birthYear={Number(profile.birthDate.slice(0, 4))}
           currentYear={now.getFullYear()}
           defaultValues={{
-            riotId: profile.game?.riotId ?? "",
             skillLevelId: profile.game?.skillLevelId ?? "",
             position: profile.game?.position ?? "",
+            backhand: (profile.game?.backhand ?? "") as GameProfileFormInput["backhand"],
             debutYear: profile.game?.debutYear ?? ("" as unknown as number),
           }}
         />

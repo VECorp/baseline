@@ -22,7 +22,7 @@ import { getGame } from "@/server/queries/game"
 
 export const metadata: Metadata = {
   title: "Players",
-  description: "Browse everyone in the Baseline community: ranks, records, titles and player cards.",
+  description: "Browse everyone in the Baseline community: ratings, records, titles and player cards.",
 }
 
 const querySchema = z.object({

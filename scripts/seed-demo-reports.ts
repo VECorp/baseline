@@ -20,19 +20,19 @@ const DEMO_REPORTS: {
   dismissed?: { note: string; afterHours: number }
 }[] = [
   {
-    tournament: "Late Night 3v3 Brawl",
+    tournament: "Late Night Doubles",
     reason: "prize_not_delivered",
     details:
-      "The winners' RP cards never showed up. The host said they'd send them after the next ARAM night, and we haven't heard anything since.",
+      "The winners' cans of balls never showed up. The host said they'd bring them to the next ladder night, and we haven't heard anything since.",
     afterHours: 50,
   },
   {
-    tournament: "Trios Brawl",
+    tournament: "Summer Doubles Shootout",
     reason: "other",
-    details: "The semifinal lobby went up 40 minutes late, and nobody in the Discord said why.",
+    details: "The semifinal started 40 minutes late, and nobody at the courts said why.",
     afterHours: 20,
     dismissed: {
-      note: "A late start, but every series went ahead. Asked the admins to post delays in the Discord next time.",
+      note: "A late start, but every match went ahead. Asked the organizers to announce delays at check-in next time.",
       afterHours: 30,
     },
   },

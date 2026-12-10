@@ -119,7 +119,7 @@ export function TournamentForm({
       <Section title="Basics">
         <FieldGroup className="grid gap-5 md:grid-cols-2">
           <div className="md:col-span-2">
-            <TextField control={control} name="name" label="Tournament name" placeholder="e.g. Friday Night ARAM" />
+            <TextField control={control} name="name" label="Tournament name" placeholder="e.g. Friday Night Doubles" />
           </div>
           <Controller
             control={control}
@@ -166,7 +166,7 @@ export function TournamentForm({
         </FieldGroup>
       </Section>
 
-      <Section title="When & how to join" description="Times are in your community's time zone.">
+      <Section title="When & where" description="Times are in your community's time zone.">
         <FieldGroup className="grid gap-5 md:grid-cols-2">
           <TextField control={control} name="startsAt" label="Starts" type="datetime-local" />
           <TextField
@@ -184,16 +184,16 @@ export function TournamentForm({
               type="url"
               inputMode="url"
               placeholder="e.g. https://discord.gg/... or https://twitch.tv/..."
-              description="A Discord channel or Twitch stream where anyone can watch. Shown to everyone on the tournament page."
+              description="A Twitch stream or Discord channel where anyone can follow along. Shown to everyone on the tournament page."
             />
           </div>
           <div className="md:col-span-2">
             <TextareaField
               control={control}
-              name="onlineDetails"
-              label="How to join"
+              name="venueDetails"
+              label="Where to play"
               rows={3}
-              placeholder="e.g. Join our Discord at https://discord.gg/... and check in at #lobby 15 minutes before."
+              placeholder="e.g. Riverside Park courts 3 and 4, 123 Main St. Check in with the host 15 minutes before."
               description="Only registered players see this: on the tournament page, in their registration and in their confirmation email."
             />
           </div>
@@ -546,7 +546,7 @@ function PayoutSection({
           control={control}
           name="prizeNote"
           label="Other prizes (optional)"
-          placeholder="e.g. 1350 RP each + Discord role"
+          placeholder="e.g. a racket bag each + club membership"
           description="Anything else winners get, shown with the prizes."
         />
       </div>

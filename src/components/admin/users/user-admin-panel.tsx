@@ -80,7 +80,7 @@ export function UserProfilePanel({
   )
 }
 
-/** The player's League of Legends details, with the rank an admin can correct. */
+/** The player's tennis details, with the rating an admin can correct. */
 export function RankPanel({
   userId,
   game,
@@ -93,16 +93,16 @@ export function RankPanel({
   return (
     <Card className="[--card-spacing:--spacing(5)]">
       <CardHeader>
-        <CardTitle className="text-base font-semibold">League of Legends</CardTitle>
+        <CardTitle className="text-base font-semibold">Tennis</CardTitle>
         <CardDescription>
-          Correct a rank if it&apos;s clearly off. A locked rank can&apos;t be changed back by the player.
+          Correct a rating if it&apos;s clearly off. A locked rating can&apos;t be changed back by the player.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {game ? (
           <RankRow userId={userId} game={game} ranks={ranks} />
         ) : (
-          <p className="text-sm text-muted-foreground">This player hasn&apos;t added their rank yet.</p>
+          <p className="text-sm text-muted-foreground">This player hasn&apos;t added their rating yet.</p>
         )}
       </CardContent>
     </Card>
@@ -125,7 +125,7 @@ function RankRow({
   function save(locked: boolean) {
     startTransition(async () => {
       const result = await adminSetRank({ userId, skillLevelId: rank, locked })
-      if (result.ok) toast.success(locked ? "Rank set and locked" : "Rank unlocked")
+      if (result.ok) toast.success(locked ? "Rating set and locked" : "Rating unlocked")
       else toast.error(result.error)
     })
   }
@@ -142,13 +142,13 @@ function RankRow({
           ) : null}
         </p>
         <p className="truncate text-sm text-muted-foreground">
-          {[game.riotId ?? "No Riot ID yet", game.position, `Playing since ${game.debutYear}`]
+          {[game.position, game.backhand, `Playing since ${game.debutYear}`]
             .filter(Boolean)
             .join(" · ")}
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <NativeSelect value={rank} onChange={(e) => setRank(e.target.value)} aria-label="Rank" className="min-w-36">
+        <NativeSelect value={rank} onChange={(e) => setRank(e.target.value)} aria-label="Rating" className="min-w-36">
           {ranks.map((r) => (
             <NativeSelectOption key={r.id} value={r.id}>
               {r.label}

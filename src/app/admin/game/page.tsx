@@ -14,8 +14,8 @@ export default function AdminGamePage() {
   return (
     <>
       <PageHeader
-        title="League of Legends"
-        description="Formats, game modes, ranks and roles, and how brackets are built. Changes apply to new tournaments; running ones keep the settings they started with."
+        title="Tennis"
+        description="Formats, court surfaces, NTRP ratings and playing hands, and how brackets are built. Changes apply to new tournaments; running ones keep the settings they started with."
       />
       <Suspense fallback={<FormSkeleton sections={5} />}>
         <GameSettings />
@@ -26,6 +26,6 @@ export default function AdminGamePage() {
 
 async function GameSettings() {
   const { id, ...values } = await getGameFormValues()
-  // Remount after a save that changed anything, so new formats, modes and ranks pick up their saved ids.
+  // Remount after a save that changed anything, so new formats, surfaces and ratings pick up their saved ids.
   return <GameForm key={`${id}:${JSON.stringify(values)}`} defaultValues={values} />
 }

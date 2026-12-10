@@ -11,7 +11,7 @@ import {
   LuClock,
   LuGift,
   LuGitFork,
-  LuGlobe,
+  LuMapPin,
   LuTv,
   LuUsers,
 } from "react-icons/lu"
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: PageProps<"/tournaments/[slug
   if (!t) return { title: "Tournament not found" }
   return {
     title: t.name,
-    description: `${t.rules.gameName} ${formatLabel(t.rules)} online, hosted by ${t.host.name}. ${t.entryFeeCents ? `${formatMoney(t.entryFeeCents)} entry.` : "Free entry."}`,
+    description: `${t.rules.gameName} ${formatLabel(t.rules)} in person, hosted by ${t.host.name}. ${t.entryFeeCents ? `${formatMoney(t.entryFeeCents)} entry.` : "Free entry."}`,
   }
 }
 
@@ -127,7 +127,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
           <>
             <StatusChip state={t.state} />
             {t.rules.modeName ? (
-              // More tournaments in this game mode.
+              // More tournaments on this surface.
               <Link
                 href={`/tournaments?mode=${slugify(t.rules.modeName)}` as Route}
                 className="chip-glass transition-colors outline-none hover:bg-black/60 focus-visible:underline focus-visible:underline-offset-2"
@@ -152,8 +152,8 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
               <LuCalendar className="size-3.5 shrink-0" aria-hidden /> {formatDateTime(t.startsAt, timezone)}
             </span>,
             <span key="where" className="flex items-center gap-1.5">
-              <LuGlobe className="size-3.5 shrink-0" aria-hidden />
-              Online
+              <LuMapPin className="size-3.5 shrink-0" aria-hidden />
+              In person
             </span>,
           ]}
         />
@@ -183,11 +183,11 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-white hover:underline"
             >
-              <LuTv className="size-4" aria-hidden /> Watch live on{" "}
-              {streamKind(t.streamUrl) === "twitch" ? "Twitch" : "Discord"}
+              <LuTv className="size-4" aria-hidden /> Watch live
+              {streamKind(t.streamUrl) === "twitch" ? " on Twitch" : ""}
             </a>
           ) : null}
-          <span>Registered players get the join details</span>
+          <span>Registered players get the court details</span>
         </div>
       </Hero>
 
@@ -270,7 +270,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
           aria-label="Registration"
           className="relative order-first flex flex-col gap-4 overflow-hidden rounded-2xl border bg-card p-5 shadow-[0_24px_60px_-30px_var(--glow)] lg:sticky lg:top-32 lg:order-none"
         >
-          {/* The game mode's light along the ticket's top edge. */}
+          {/* The court surface's light along the ticket's top edge. */}
           <span
             aria-hidden
             className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-(--glow) via-brand to-(--glow)"

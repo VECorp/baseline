@@ -7,7 +7,7 @@ import { LuArrowRight } from "react-icons/lu"
 
 import { BasicsForm } from "@/components/profile/basics-form"
 import { CardForm } from "@/components/profile/card-form"
-import { GameForm, type GameRankProps } from "@/components/profile/game-form"
+import { GameForm, type GameRatingProps } from "@/components/profile/game-form"
 import { PhotoUploader } from "@/components/profile/photo-uploader"
 import { Button } from "@/components/ui/button"
 import type { PlayerCardData } from "@/lib/players/card"
@@ -104,18 +104,18 @@ export function GameStep({
   next,
   ...props
 }: {
-  ranks: { id: string; label: string }[]
-  roles: string[]
+  ratings: { id: string; label: string }[]
+  hands: string[]
   defaultValues: GameProfileFormInput
   birthYear: number
   currentYear: number
   next: string | null
-} & GameRankProps) {
+} & GameRatingProps) {
   const goTo = useGoTo(next)
   return (
     <StepShell
-      title="Your League of Legends"
-      description="Your rank, main role and how long you've played help us seed brackets and balance teams fairly."
+      title="Your tennis game"
+      description="Your rating, hand, backhand and how long you've played help us seed brackets and balance doubles teams fairly."
     >
       <GameForm {...props} submitLabel="Continue" onSaved={() => goTo("/onboarding?step=4")} />
     </StepShell>

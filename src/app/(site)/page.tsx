@@ -7,7 +7,7 @@ import {
   LuArrowRight,
   LuCalendar,
   LuCalendarClock,
-  LuGlobe,
+  LuMapPin,
   LuIdCard,
   LuStar,
   LuTicket,
@@ -17,7 +17,6 @@ import {
 } from "react-icons/lu"
 
 import { GameArt } from "@/components/art/game-art"
-import { emblemFor } from "@/components/art/mode-emblems"
 import { ButtonLink } from "@/components/button-link"
 import { PlayerCardLink } from "@/components/player-card/player-card-link"
 import { CardGridSkeleton } from "@/components/skeletons"
@@ -50,24 +49,24 @@ const STEPS = [
   {
     icon: LuIdCard,
     title: "Build your card",
-    body: "Add your photo, your rank and your main role. Your player card tracks every win, streak and title.",
+    body: "Add your photo, your NTRP rating and the hand you play with. Your player card tracks every win, streak and title.",
   },
   {
     icon: LuTicket,
     title: "Join a tournament",
-    body: "Pick a mode and a format and grab your spot. Sign up solo or bring your own team.",
+    body: "Pick a court surface and a format and grab your spot. Sign up solo or with a partner.",
   },
   {
     icon: LuTrophy,
     title: "Play and get paid",
-    body: "Fair brackets, lobby details when it's time to play, live results and prize money for the podium.",
+    body: "Fair brackets, court details when it's time to play, live results and prize money for the podium.",
   },
 ]
 
 export default function HomePage() {
   return (
     <>
-      <h1 className="sr-only">Baseline: online League of Legends tournaments for real prize money</h1>
+      <h1 className="sr-only">Baseline: a local tennis league with real prize money</h1>
       <Suspense fallback={<Skeleton className="h-[30rem] rounded-none sm:h-[34rem] lg:h-[36rem]" />}>
         <Spotlight />
       </Suspense>
@@ -79,14 +78,14 @@ export default function HomePage() {
           <div>
             <Badge variant="secondary" className="mb-5 gap-1.5">
               <span className="size-1.5 rounded-full bg-brand" aria-hidden />
-              League of Legends · Online · Real prize money
+              Tennis · In person · Real prize money
             </Badge>
             <h2 id="intro-heading" className="headline text-[2.1rem] leading-[0.98] sm:text-5xl lg:text-[3.25rem]">
               Climb the bracket. Defend your <span className="text-brand">baseline.</span>
             </h2>
             <p className="mt-5 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
-              Online League of Legends tournaments for every rank, from Iron to Master. We build fair brackets from your
-              rank and record. You bring the plays.
+              Local tennis tournaments for every level, from 2.5 to 5.0+. We build fair brackets from your
+              rating and record. You bring the game.
             </p>
             <div className="mt-8 flex flex-col gap-2.5 sm:flex-row">
               <ButtonLink href="/tournaments" size="lg" variant="brand" className="px-4">
@@ -129,7 +128,7 @@ export default function HomePage() {
         <SectionHeading
           id="modes-heading"
           title="Pick your mode"
-          description="Every tournament is played online. Choose a map, then a format."
+          description="Every tournament is played in person at local courts. Choose a surface, then a format."
         />
         <Suspense fallback={<CardGridSkeleton count={2} className="mt-6 gap-4" itemClassName="h-72 rounded-2xl" />}>
           <GameModes />
@@ -186,7 +185,7 @@ export default function HomePage() {
           <div className="flex flex-col items-start gap-5 px-6 py-12 sm:px-10 md:flex-row md:items-center md:justify-between md:py-14">
             <div className="max-w-xl">
               <h2 id="cta-heading" className="headline text-4xl leading-[0.95] sm:text-5xl">
-                Every champion needs a player card
+                Every player needs a player card
               </h2>
               <p className="mt-3 text-white/80">
                 It takes two minutes. Your record, streaks and titles fill in as you play.
@@ -269,8 +268,8 @@ function SpotlightSlide({
           </span>,
           <span key="format">{formatLabel(t.rules)}</span>,
           <span key="where" className="flex items-center gap-1.5">
-            <LuGlobe className="size-3.5 shrink-0" aria-hidden />
-            Online
+            <LuMapPin className="size-3.5 shrink-0" aria-hidden />
+            In person
           </span>,
         ]}
       />
@@ -380,10 +379,9 @@ function modeHref(mode: string, format?: string) {
   return `/tournaments?${search}` as Route
 }
 
-/** A game mode on its own art: what's coming up in it, and a way in by format. */
+/** A court surface on its own art: what's coming up in it, and a way in by format. */
 function ModeTile({ mode }: { mode: HomeMode }) {
   const { palette } = artFor({ modeName: mode.name })
-  const emblem = emblemFor(mode.name)
   return (
     <li
       className="group relative isolate flex min-h-72 lift flex-col justify-end overflow-hidden rounded-2xl bg-stage text-white has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50"
@@ -393,24 +391,8 @@ function ModeTile({ mode }: { mode: HomeMode }) {
         modeName={mode.name}
         variant="cover"
         seed={`mode-${mode.slug}`}
-        emblem={!emblem}
         className="-z-10 art-zoom"
       />
-      {emblem ? (
-        // The mode's emblem from the League client, big on the right like the client's mode select.
-        <div
-          aria-hidden
-          className="absolute top-[-6%] right-[-12%] -z-10 aspect-square h-[72%] lg:top-1/2 lg:right-[2%] lg:h-[95%] lg:-translate-y-1/2"
-        >
-          <Image
-            src={emblem}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 300px, 240px"
-            className="art-zoom object-contain opacity-90 drop-shadow-[0_0_48px_rgb(56_189_248/0.35)]"
-          />
-        </div>
-      ) : null}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/0" />
       <div className="flex flex-col items-start gap-3 p-5 sm:p-6">
         <span className="chip-glass">

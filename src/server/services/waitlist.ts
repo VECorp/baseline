@@ -235,7 +235,7 @@ async function sendLetters(tournamentId: string, letters: Letter[]) {
           registered,
           holdUntil,
           fee: formatMoney(t.entryFeeCents),
-          joinDetails: registered ? t.onlineDetails : null,
+          joinDetails: registered ? t.venueDetails : null,
           url: `${env.APP_URL}${path}`,
           appUrl: env.APP_URL,
         }),

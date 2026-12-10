@@ -1,56 +1,56 @@
 // Generated artwork for tournaments and pages that have no uploaded cover.
-// League of Legends is the only game, so art keys on how a tournament is played:
-// each game mode gets a palette and a line drawing of its map (Summoner's Rift's
-// three lanes, the Howling Abyss's one), and modes admins add later still get
-// a look of their own. Uploaded art always wins.
+// Tennis is the only game, so art keys on the court surface a tournament is
+// played on: each surface gets a palette and a line drawing of its court, and
+// surfaces admins add later still get a look of their own. Uploaded art always wins.
 
 /** Line drawings and tiles, drawn by src/components/art/game-art.tsx. */
-export type ArtPattern = "rift" | "abyss" | "hex" | "runes" | "shards"
+export type ArtPattern = "court" | "doubles" | "mesh" | "rings" | "stripes"
 
 /**
  * Six-digit hex colors (alpha is appended for glows). `deep` to `vivid` is the
  * gradient, darkest first; white text sits on the deep end. `accent` is the
- * second color (a glow, a mode name), `line` the map lines.
+ * second color (a glow, a surface name), `line` the court lines.
  */
 export type ArtPalette = { deep: string; mid: string; vivid: string; accent: string; line: string }
 
 export type ArtStyle = { palette: ArtPalette; pattern: ArtPattern }
 
 const PALETTES = {
-  // Summoner's Rift: jungle green with gold trim.
-  rift: { deep: "#03110c", mid: "#0b3b2b", vivid: "#13a37a", accent: "#e2c37d", line: "#e3fff3" },
-  // The Howling Abyss: ice and snow.
-  abyss: { deep: "#040c1a", mid: "#123a66", vivid: "#4aa8ee", accent: "#e8f5ff", line: "#eaf5ff" },
-  hextech: { deep: "#040810", mid: "#0a2342", vivid: "#0bc4b5", accent: "#c8aa6e", line: "#d8fffb" },
-  void: { deep: "#0b0614", mid: "#35125a", vivid: "#a63cff", accent: "#ff5fa8", line: "#f5e6ff" },
-  crimson: { deep: "#170406", mid: "#6e0b14", vivid: "#e0262f", accent: "#f6c445", line: "#ffe2e2" },
+  // Hard court: the blue of a hard court with a lime ball.
+  hard: { deep: "#040c1a", mid: "#0f3a6b", vivid: "#2f7fd6", accent: "#d4e84a", line: "#eaf3ff" },
+  // Clay: terracotta with white lines.
+  clay: { deep: "#1a0b05", mid: "#6e2f12", vivid: "#d2693a", accent: "#f6e7d4", line: "#fff1e6" },
+  // Grass: deep green with cream trim.
+  grass: { deep: "#03110c", mid: "#0b3b2b", vivid: "#2f9e5e", accent: "#e9e3b4", line: "#e3fff3" },
+  indoor: { deep: "#0b0614", mid: "#2c1a5a", vivid: "#6d5bd0", accent: "#d4e84a", line: "#f0ecff" },
+  dusk: { deep: "#170406", mid: "#5a1530", vivid: "#c24a6b", accent: "#f6c445", line: "#ffe6ee" },
   sun: { deep: "#1a0e05", mid: "#7a4410", vivid: "#f0a12b", accent: "#2fc4e8", line: "#fff1d6" },
-  arcane: { deep: "#090616", mid: "#27125f", vivid: "#7a4dff", accent: "#22d3ee", line: "#ece6ff" },
 } satisfies Record<string, ArtPalette>
 
-/** The built-in modes, by name, lowercase. */
+/** The built-in court surfaces, by name, lowercase. */
 const MODE_STYLES: Record<string, ArtStyle> = {
-  "summoner's rift": { palette: PALETTES.rift, pattern: "rift" },
-  aram: { palette: PALETTES.abyss, pattern: "abyss" },
+  hard: { palette: PALETTES.hard, pattern: "court" },
+  clay: { palette: PALETTES.clay, pattern: "court" },
+  grass: { palette: PALETTES.grass, pattern: "court" },
 }
 
-/** Modes admins add later (or no mode at all) pick from these, by name, so each keeps one look. */
-const OTHER_PALETTES = [PALETTES.hextech, PALETTES.void, PALETTES.arcane, PALETTES.crimson, PALETTES.sun]
-const OTHER_PATTERNS: ArtPattern[] = ["hex", "runes", "shards"]
+/** Surfaces admins add later (or no surface at all) pick from these, by name, so each keeps one look. */
+const OTHER_PALETTES = [PALETTES.indoor, PALETTES.dusk, PALETTES.sun]
+const OTHER_PATTERNS: ArtPattern[] = ["mesh", "rings", "stripes"]
 
-/** The game's own look, for anything that isn't one mode: hextech teal and gold on hex tiles. */
-export const GAME_ART: ArtStyle = { palette: PALETTES.hextech, pattern: "hex" }
+/** The game's own look, for anything that isn't one surface: hard court blue on a doubles court. */
+export const GAME_ART: ArtStyle = { palette: PALETTES.hard, pattern: "doubles" }
 
-/** Baseline's own pages (lists, the home page): indigo night, brand violet with a cyan rim light, hex tiles. */
+/** Baseline's own pages (lists, the home page): dark court green with a lime accent on a mesh. */
 export const BRAND_ART: ArtStyle = {
-  palette: { deep: "#090716", mid: "#221452", vivid: "#8b5cf6", accent: "#38e1f0", line: "#ece8ff" },
-  pattern: "hex",
+  palette: { deep: "#050d09", mid: "#12301f", vivid: "#2f9e5e", accent: "#d4e84a", line: "#e9fff1" },
+  pattern: "mesh",
 }
 
 /**
- * The art for a tournament (or anything else) played in a game mode and format.
- * The mode picks the map and colors; without a known mode, the names pick from
- * the other looks, so a "1v1 Showdown" mode and a "2v2" format don't look alike.
+ * The art for a tournament (or anything else) played on a surface in a format.
+ * The surface picks the court and colors; without a known surface, the names pick from
+ * the other looks, so an "Indoor" surface and a "Doubles" format don't look alike.
  */
 export function artFor({ modeName, formatName }: { modeName?: string | null; formatName?: string | null }): ArtStyle {
   const known = modeName ? MODE_STYLES[modeName.trim().toLowerCase()] : undefined

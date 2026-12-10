@@ -46,7 +46,7 @@ export function WaitlistSpotEmail({
         <>
           <Divider />
           <P>
-            <strong>How to join</strong>
+            <strong>Where to play</strong>
             <br />
             <span style={{ whiteSpace: "pre-line" }}>{joinDetails}</span>
           </P>

@@ -1,15 +1,10 @@
 import type { Route } from "next"
 import Link from "next/link"
-import { LuChevronRight, LuCrown } from "react-icons/lu"
-import { SiLeagueoflegends } from "react-icons/si"
+import { LuChevronRight, LuCrown, LuTrophy } from "react-icons/lu"
 
 import { GameArt } from "@/components/art/game-art"
-import { CopyText } from "@/components/copy-value"
-import { OpggLink } from "@/components/player/opgg-link"
-import { RiotStrip } from "@/components/player/profile/riot-strip"
 import { formatPlacement, formatPoints, formatWinRate, pluralize } from "@/lib/format"
 import { winRate, yearsSince, type CardGame } from "@/lib/players/card"
-import { formatRiotRank } from "@/lib/riot/ranks"
 import type { GameStats } from "@/server/queries/player-history"
 import type { PlayerRank } from "@/server/queries/rankings"
 
@@ -39,7 +34,7 @@ function StatsGrid({ stats }: { stats: GameStats }) {
   )
 }
 
-/** A player's League of Legends at a glance: rank, role and experience, their ranking and their numbers. */
+/** A player's tennis at a glance: rating, hand, backhand and experience, their ranking and their numbers. */
 export function GameStatsPanel({
   game,
   stats,
@@ -59,28 +54,15 @@ export function GameStatsPanel({
       <div className="flex items-center gap-3 p-4">
         <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl text-white ring-1 ring-white/10">
           <GameArt variant="swatch" emblem={false} />
-          <SiLeagueoflegends className="relative size-5 drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]" aria-hidden />
+          <LuTrophy className="relative size-5 drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-xl leading-none font-bold uppercase">
-            {game?.riot?.solo
-              ? formatRiotRank(game.riot.solo.tier, game.riot.solo.division)
-              : (game?.rank ?? "Unranked")}
+            {game ? `NTRP ${game.rank}` : "Unrated"}
           </p>
-          {game?.riotId ? (
-            <CopyText
-              value={game.riotId}
-              label="Riot ID"
-              copiedMessage="Riot ID copied"
-              className="mt-1 max-w-full text-sm font-medium"
-            />
-          ) : null}
-          {game?.riotId ? (
-            <OpggLink riotId={game.riotId} platform={game.riot?.platform ?? null} className="mt-0.5 text-sm" />
-          ) : null}
           {game ? (
             <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
-              {[game.role, years === 0 ? "First year playing" : `${pluralize(years, "year")} playing`]
+              {[game.role, game.backhand, years === 0 ? "First year playing" : `${pluralize(years, "year")} playing`]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
@@ -90,7 +72,6 @@ export function GameStatsPanel({
           <span className="shrink-0 text-xs text-muted-foreground tabular-nums">Since {game.debutYear}</span>
         ) : null}
       </div>
-      {game?.riot ? <RiotStrip riot={game.riot} /> : null}
       {stats ? (
         <>
           <RankStrip rank={rank} />

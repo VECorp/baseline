@@ -78,7 +78,7 @@ export function NewHostForm() {
               control={form.control}
               name="name"
               label="Host name"
-              placeholder="e.g. Rift Rivals"
+              placeholder="e.g. Riverside Tennis Club"
               autoComplete="organization"
             />
             <Controller
