@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test"
+
+import { seriousViolations } from "./helpers"
+
+// Every public page a visitor can reach, checked against WCAG 2.1 AA.
+const PAGES = [
+  "/",
+  "/tournaments",
+  "/tournaments?mode=summoners-rift&format=5v5",
+  "/tournaments?view=past",
+  "/players",
+  "/players/ethan-mensah",
+  "/players/ethan-mensah/vs/leila-rossi",
+  "/leaderboards",
+  "/sign-in",
+  "/sign-up",
+]
+
+for (const path of PAGES) {
+  test(`${path} has no serious accessibility problems`, async ({ page }) => {
+    await page.goto(path)
+    expect(await seriousViolations(page)).toEqual([])
+  })
+}
+
+// Demo tournament links carry the month they were seeded in, so reach them the way a visitor would.
+test("a finished tournament and its bracket have no serious accessibility problems", async ({ page }) => {
+  await page.goto("/tournaments?view=past")
+  await page.getByRole("link", { name: /Rift Rumble Spring/ }).click()
+  await page.waitForURL(/\/tournaments\/rift-rumble-spring-[\w-]+$/)
+  expect(await seriousViolations(page)).toEqual([])
+  await page.getByRole("link", { name: "Full bracket" }).click()
+  await page.waitForURL(/\/bracket$/)
+  expect(await seriousViolations(page)).toEqual([])
+})
+
+test("an open tournament with a live prize has no serious accessibility problems", async ({ page }) => {
+  // Filtered, so the tournaments earlier E2E runs left in the shared dev database don't push it off the list.
+  await page.goto("/tournaments?mode=aram&format=2v2")
+  await page.getByRole("link", { name: /ARAM 2v2 Showdown/ }).click()
+  await page.waitForURL(/\/tournaments\/aram-2v2-showdown-[\w-]+$/)
+  await expect(page.getByRole("region", { name: "Winning team takes" })).toBeVisible()
+  expect(await seriousViolations(page)).toEqual([])
+})

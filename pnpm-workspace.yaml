@@ -1,0 +1,13 @@
+packages: []
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  msw: false
+
+# Security fixes for transitive dependencies whose parents pin vulnerable versions.
+overrides:
+  zod@<4.6.6: ^4.6.7
+  esbuild@<0.24.3: ^0.25.12
+  minimatch@>=10 <11.0.1: ^11.0.1

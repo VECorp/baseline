@@ -1,0 +1,2 @@
+ALTER TABLE "tournaments" ADD COLUMN "prize_cap_multiple" integer;--> statement-breakpoint
+ALTER TABLE "tournaments" ADD CONSTRAINT "tournaments_prize_cap_check" CHECK ("tournaments"."prize_cap_multiple" is null or "tournaments"."prize_cap_multiple" >= 1);

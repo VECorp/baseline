@@ -1,0 +1,302 @@
+import { sql } from "drizzle-orm"
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  real,
+  text,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core"
+
+import type { MatchScore, PayoutStructureOverride, SideSourceJson } from "./json-types"
+import { user } from "./auth"
+import { id, timestamps, timestamptz } from "./columns"
+import { registrations, teams } from "./registrations"
+import { games } from "./games"
+import { bracketFormat, tournaments } from "./tournaments"
+
+export const divisionStatus = pgEnum("division_status", ["draft", "published", "in_progress", "completed"])
+export const entryKind = pgEnum("entry_kind", ["player", "team"])
+export const entryStatus = pgEnum("entry_status", ["active", "withdrawn", "disqualified"])
+export const matchBracket = pgEnum("match_bracket", ["W", "L", "GF", "P3", "RR"])
+export const matchStatus = pgEnum("match_status", ["pending", "ready", "completed", "bye", "void"])
+export const resultType = pgEnum("result_type", ["played", "walkover", "forfeit", "dq"])
+export const payoutStatus = pgEnum("payout_status", ["owed", "paid", "needs_review", "void"])
+
+/** One bracket. Every tournament has a single division; the table allows more. */
+export const divisions = pgTable(
+  "divisions",
+  {
+    id: id(),
+    tournamentId: uuid()
+      .notNull()
+      .references(() => tournaments.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    sortOrder: integer().notNull().default(0),
+    format: bracketFormat().notNull().default("single_elim"),
+    thirdPlaceMatch: boolean().notNull().default(false),
+    /** Seed for the tiered draw, so a bracket can be rebuilt exactly. */
+    rngSeed: integer().notNull(),
+    status: divisionStatus().notNull().default("draft"),
+    /** Bumped on every change; stale editors are rejected. */
+    revision: integer().notNull().default(0),
+    bracketSize: integer().notNull().default(0),
+    payoutOverride: jsonb().$type<PayoutStructureOverride>(),
+    publishedAt: timestamptz(),
+    completedAt: timestamptz(),
+    ...timestamps,
+  },
+  (t) => [index().on(t.tournamentId)]
+)
+
+/** A competitor: one player, or a team of players. */
+export const entries = pgTable(
+  "entries",
+  {
+    id: id(),
+    tournamentId: uuid()
+      .notNull()
+      .references(() => tournaments.id, { onDelete: "cascade" }),
+    /** Null = in the tournament's unplaced pool (e.g. flagged, or removed from a bracket). */
+    divisionId: uuid().references(() => divisions.id, { onDelete: "set null" }),
+    kind: entryKind().notNull(),
+    name: text().notNull(),
+    /** The pre-made team this entry came from, if any. */
+    teamId: uuid().references(() => teams.id, { onDelete: "set null" }),
+    seed: integer(),
+    strength: real(),
+    status: entryStatus().notNull().default("active"),
+    ...timestamps,
+  },
+  (t) => [index().on(t.tournamentId), index().on(t.divisionId)]
+)
+
+export const entryMembers = pgTable(
+  "entry_members",
+  {
+    entryId: uuid()
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    tournamentId: uuid()
+      .notNull()
+      .references(() => tournaments.id, { onDelete: "cascade" }),
+    registrationId: uuid().references(() => registrations.id, { onDelete: "set null" }),
+    /** premade | solo_fill | admin */
+    source: text().notNull(),
+    strength: real(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.entryId, t.userId] }),
+    uniqueIndex("entry_members_one_entry_per_tournament_idx").on(t.tournamentId, t.userId),
+    index().on(t.userId),
+  ]
+)
+
+/** Who sits in each first-round position of a division's bracket. */
+export const bracketSlots = pgTable(
+  "bracket_slots",
+  {
+    divisionId: uuid()
+      .notNull()
+      .references(() => divisions.id, { onDelete: "cascade" }),
+    groupNo: integer().notNull().default(0),
+    slot: integer().notNull(),
+    entryId: uuid().references(() => entries.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.divisionId, t.groupNo, t.slot] }),
+    uniqueIndex("bracket_slots_entry_idx")
+      .on(t.divisionId, t.entryId)
+      .where(sql`${t.entryId} is not null`),
+  ]
+)
+
+export const matches = pgTable(
+  "matches",
+  {
+    id: id(),
+    divisionId: uuid()
+      .notNull()
+      .references(() => divisions.id, { onDelete: "cascade" }),
+    /** Engine key, e.g. "W:2:1" (bracket:round:position). */
+    key: text().notNull(),
+    bracket: matchBracket().notNull(),
+    round: integer().notNull(),
+    position: integer().notNull(),
+    sideA: jsonb().$type<SideSourceJson>().notNull(),
+    sideB: jsonb().$type<SideSourceJson>().notNull(),
+    // Recorded result (source of truth).
+    resultType: resultType(),
+    resultWinnerEntryId: uuid(),
+    resultParticipants: uuid().array(),
+    score: jsonb().$type<MatchScore>(),
+    enteredBy: text().references(() => user.id, { onDelete: "set null" }),
+    completedAt: timestamptz(),
+    // Resolved state, written from the engine's resolve() after every change.
+    entryAId: uuid().references(() => entries.id, { onDelete: "set null" }),
+    entryBId: uuid().references(() => entries.id, { onDelete: "set null" }),
+    status: matchStatus().notNull().default("pending"),
+    winnerEntryId: uuid().references(() => entries.id, { onDelete: "set null" }),
+    loserEntryId: uuid().references(() => entries.id, { onDelete: "set null" }),
+    // Schedule.
+    scheduledAt: timestamptz(),
+    court: text(),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex().on(t.divisionId, t.key), index().on(t.divisionId, t.status), index().on(t.scheduledAt)]
+)
+
+/** Problems the engine found that need an admin decision. */
+export const engineFlags = pgTable(
+  "engine_flags",
+  {
+    id: id(),
+    tournamentId: uuid()
+      .notNull()
+      .references(() => tournaments.id, { onDelete: "cascade" }),
+    divisionId: uuid().references(() => divisions.id, { onDelete: "cascade" }),
+    entryId: uuid().references(() => entries.id, { onDelete: "cascade" }),
+    registrationId: uuid().references(() => registrations.id, { onDelete: "cascade" }),
+    teamId: uuid().references(() => teams.id, { onDelete: "cascade" }),
+    code: text().notNull(),
+    message: text().notNull(),
+    details: jsonb().$type<Record<string, unknown>>(),
+    resolvedAt: timestamptz(),
+    resolvedBy: text().references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [
+    index("engine_flags_open_idx")
+      .on(t.tournamentId)
+      .where(sql`${t.resolvedAt} is null`),
+  ]
+)
+
+/** Audit log of every bracket edit and result (including invalidated results). */
+export const divisionEvents = pgTable(
+  "division_events",
+  {
+    id: id(),
+    tournamentId: uuid()
+      .notNull()
+      .references(() => tournaments.id, { onDelete: "cascade" }),
+    divisionId: uuid().references(() => divisions.id, { onDelete: "cascade" }),
+    revision: integer().notNull(),
+    actorId: text().references(() => user.id, { onDelete: "set null" }),
+    kind: text().notNull(),
+    summary: text().notNull(),
+    payload: jsonb().$type<Record<string, unknown>>(),
+    createdAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [index().on(t.tournamentId, t.createdAt)]
+)
+
+// ---------------------------------------------------------------------------
+// Derived tables: rebuilt in the same transaction whenever results change.
+// ---------------------------------------------------------------------------
+
+export const placements = pgTable(
+  "placements",
+  {
+    divisionId: uuid()
+      .notNull()
+      .references(() => divisions.id, { onDelete: "cascade" }),
+    entryId: uuid()
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    tournamentId: uuid()
+      .notNull()
+      .references(() => tournaments.id, { onDelete: "cascade" }),
+    placeFrom: integer().notNull(),
+    placeTo: integer().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.divisionId, t.entryId] })]
+)
+
+export const payouts = pgTable(
+  "payouts",
+  {
+    id: id(),
+    tournamentId: uuid()
+      .notNull()
+      .references(() => tournaments.id, { onDelete: "cascade" }),
+    divisionId: uuid()
+      .notNull()
+      .references(() => divisions.id, { onDelete: "cascade" }),
+    entryId: uuid()
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    placeFrom: integer().notNull(),
+    placeTo: integer().notNull(),
+    amountCents: integer().notNull(),
+    status: payoutStatus().notNull().default("owed"),
+    paidAt: timestamptz(),
+    paidBy: text().references(() => user.id, { onDelete: "set null" }),
+    note: text(),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("payouts_active_entry_idx")
+      .on(t.divisionId, t.entryId)
+      .where(sql`${t.status} <> 'void'`),
+    index().on(t.tournamentId),
+  ]
+)
+
+/** One row per player per decided match. Powers stats, head-to-head and leaderboards. */
+export const matchParticipants = pgTable(
+  "match_participants",
+  {
+    matchId: uuid()
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    entryId: uuid().notNull(),
+    opponentEntryId: uuid().notNull(),
+    tournamentId: uuid()
+      .notNull()
+      .references(() => tournaments.id, { onDelete: "cascade" }),
+    gameId: uuid()
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    won: boolean().notNull(),
+    resultType: resultType().notNull(),
+    /** Games won and lost in the series, when a score was entered. */
+    pointsFor: integer(),
+    pointsAgainst: integer(),
+    completedAt: timestamptz().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.matchId, t.userId] }),
+    index().on(t.userId, t.gameId, t.completedAt),
+    index().on(t.opponentEntryId),
+    index().on(t.entryId),
+  ]
+)
+
+/** Elo per player, replayed from match history (derived). */
+export const playerRatings = pgTable(
+  "player_ratings",
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    gameId: uuid()
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    rating: real().notNull(),
+    ratedMatches: integer().notNull().default(0),
+    updatedAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.gameId] })]
+)

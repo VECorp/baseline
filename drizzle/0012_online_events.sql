@@ -1,0 +1,2 @@
+ALTER TABLE "tournaments" ALTER COLUMN "venue_name" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "tournaments" ADD CONSTRAINT "tournaments_location_check" CHECK (case "tournaments"."location_kind" when 'in_person' then "tournaments"."venue_name" is not null and "tournaments"."online_details" is null else "tournaments"."online_details" is not null and "tournaments"."venue_name" is null and "tournaments"."address" is null end);
