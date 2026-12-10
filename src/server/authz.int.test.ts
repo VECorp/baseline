@@ -660,7 +660,12 @@ describe("roles and standing", () => {
     const asAdmin = await getTournamentCut(await managedByAdmin(t.id))
     expect(asAdmin).toMatchObject({ hostCents: 2_500, baselineCents: 2_500, settled: false })
     // Baseline's own tournaments have no host to share with.
-    const own = await createTournamentFor(game, { format: "Singles", fee: 10, payoutKind: "percent", payoutPlaces: [50] })
+    const own = await createTournamentFor(game, {
+      format: "Singles",
+      fee: 10,
+      payoutKind: "percent",
+      payoutPlaces: [50],
+    })
     expect(await getTournamentCut(await managedByAdmin(own.id))).toBeNull()
   })
 

@@ -1,6 +1,6 @@
 import "server-only"
 
-import { and, asc, count, desc, eq, gt, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm"
+import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 import { io } from "next/cache"
 
@@ -13,7 +13,7 @@ import { getGameProfiles } from "./profile"
 import { containsPattern } from "./search"
 import { isBanned } from "@/lib/players/ban"
 
-export const USER_FILTERS = ["all", "admins", "incomplete", "banned", "appeals"] as const
+export const USER_FILTERS = ["all", "pending", "admins", "incomplete", "banned", "appeals"] as const
 export type UserFilter = (typeof USER_FILTERS)[number]
 export const USERS_PAGE_SIZE = 25
 
@@ -28,6 +28,8 @@ export type AdminUserRow = {
   handle: string | null
   photoUrl: string | null
   completed: boolean
+  /** An admin approved them, so they can sign up for tournaments. */
+  approved: boolean
   /** Their rating, once they've added it. */
   rank: string | null
 }
@@ -41,6 +43,7 @@ export async function listUsersForAdmin({ q, filter, page }: { q: string; filter
     const pattern = containsPattern(term)
     conditions.push(or(ilike(user.name, pattern), ilike(user.email, pattern), ilike(playerProfiles.handle, pattern))!)
   }
+  if (filter === "pending") conditions.push(isNotNull(playerProfiles.completedAt), isNull(playerProfiles.approvedAt))
   if (filter === "admins") conditions.push(inArray(user.role, ADMIN_ROLES))
   if (filter === "incomplete") conditions.push(isNull(playerProfiles.completedAt))
   if (filter === "appeals") {
@@ -68,6 +71,7 @@ export async function listUsersForAdmin({ q, filter, page }: { q: string; filter
         handle: playerProfiles.handle,
         photoUrl: playerProfiles.photoUrl,
         completedAt: playerProfiles.completedAt,
+        approvedAt: playerProfiles.approvedAt,
         rank: skillLevels.label,
       })
       .from(user)
@@ -84,10 +88,11 @@ export async function listUsersForAdmin({ q, filter, page }: { q: string; filter
 
   return {
     total: total.n,
-    rows: rows.map(({ completedAt, banned, banExpires, ...row }): AdminUserRow => ({
+    rows: rows.map(({ completedAt, approvedAt, banned, banExpires, ...row }): AdminUserRow => ({
       ...row,
       banned: isBanned({ banned, banExpires }),
       completed: completedAt !== null,
+      approved: approvedAt !== null,
     })),
   }
 }

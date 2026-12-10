@@ -4,7 +4,7 @@ import "server-only"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 
-import { SiLeagueoflegends } from "react-icons/si"
+import { TennisBallIcon } from "@/components/icons/tennis-ball"
 import sharp from "sharp"
 
 import { env } from "@/lib/env"
@@ -160,7 +160,7 @@ export function CardArt({ player, photo, width }: { player: PlayerCardData; phot
         }}
       >
         <img
-          src={iconDataUri(SiLeagueoflegends, "rgba(255,255,255,0.14)", 60 * u)}
+          src={iconDataUri(TennisBallIcon, "rgba(255,255,255,0.14)", 60 * u)}
           width={60 * u}
           height={60 * u}
           alt=""
@@ -215,7 +215,7 @@ export function CardArt({ player, photo, width }: { player: PlayerCardData; phot
               }}
             >
               <img
-                src={iconDataUri(SiLeagueoflegends, "#ffffff", 3.4 * u)}
+                src={iconDataUri(TennisBallIcon, "#ffffff", 3.4 * u)}
                 width={3.4 * u}
                 height={3.4 * u}
                 alt=""

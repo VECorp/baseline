@@ -1,7 +1,7 @@
 import Image from "next/image"
 import type { ReactNode } from "react"
 import { LuCalendar, LuFlame, LuMapPin, LuTrophy } from "react-icons/lu"
-import { SiLeagueoflegends } from "react-icons/si"
+import { TennisBallIcon } from "@/components/icons/tennis-ball"
 
 import { GameArt } from "@/components/art/game-art"
 import { FormGuide } from "@/components/player-card/form-guide"
@@ -80,7 +80,7 @@ export function PlayerHero({
             <div className="mb-2.5 flex flex-wrap items-center gap-2">
               {game ? (
                 <span className="chip-glass">
-                  <SiLeagueoflegends className="size-3.5" aria-hidden />
+                  <TennisBallIcon className="size-3.5" aria-hidden />
                   {[game.rank, game.role].filter(Boolean).join(" · ")}
                 </span>
               ) : null}

@@ -24,7 +24,7 @@ export default function AdminUsersPage({ searchParams }: PageProps<"/admin/users
     <>
       <PageHeader
         title="Players"
-        description="Everyone with a Baseline account. Open a player to view or correct their profile."
+        description="Everyone with a Baseline account. Approve new players here, or open a player to view or correct their profile."
       />
       <Suspense>
         <ListToolbar
@@ -32,6 +32,7 @@ export default function AdminUsersPage({ searchParams }: PageProps<"/admin/users
           defaultFilter="all"
           filters={[
             { value: "all", label: "All" },
+            { value: "pending", label: "Waiting for approval" },
             { value: "admins", label: "Admins" },
             { value: "incomplete", label: "Incomplete" },
             { value: "banned", label: "Banned" },
@@ -97,8 +98,10 @@ async function UsersTable({ searchParams }: { searchParams: PageProps<"/admin/us
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground md:table-cell">{row.rank ?? "-"}</TableCell>
                   <TableCell className="hidden sm:table-cell">
-                    {row.completed ? (
-                      <Badge variant="outline">Complete</Badge>
+                    {row.completed && row.approved ? (
+                      <Badge variant="outline">Approved</Badge>
+                    ) : row.completed ? (
+                      <Badge>Waiting for approval</Badge>
                     ) : (
                       <Badge variant="secondary" className="text-foreground/70">
                         Incomplete

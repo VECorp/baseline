@@ -18,7 +18,16 @@ export const EMPTY_STATS: CardStats = {
 export function buildCardData(
   profile: Pick<
     MyProfile,
-    "handle" | "fullName" | "nickname" | "photoUrl" | "cardTheme" | "bio" | "birthDate" | "hometown" | "game" | "approvedAt"
+    | "handle"
+    | "fullName"
+    | "nickname"
+    | "photoUrl"
+    | "cardTheme"
+    | "bio"
+    | "birthDate"
+    | "hometown"
+    | "game"
+    | "approvedAt"
   >,
   asOf: Date,
   extras: Partial<Pick<PlayerCardData, "stats" | "badges" | "platformDebut">> = {}

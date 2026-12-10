@@ -1,8 +1,9 @@
 import type { Route } from "next"
 import Link from "next/link"
-import { LuChevronRight, LuCrown, LuTrophy } from "react-icons/lu"
+import { LuChevronRight, LuCrown } from "react-icons/lu"
 
 import { GameArt } from "@/components/art/game-art"
+import { TennisBallIcon } from "@/components/icons/tennis-ball"
 import { formatPlacement, formatPoints, formatWinRate, pluralize } from "@/lib/format"
 import { winRate, yearsSince, type CardGame } from "@/lib/players/card"
 import type { GameStats } from "@/server/queries/player-history"
@@ -54,7 +55,7 @@ export function GameStatsPanel({
       <div className="flex items-center gap-3 p-4">
         <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl text-white ring-1 ring-white/10">
           <GameArt variant="swatch" emblem={false} />
-          <LuTrophy className="relative size-5 drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]" aria-hidden />
+          <TennisBallIcon className="relative size-5 drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-xl leading-none font-bold uppercase">

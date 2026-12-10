@@ -85,9 +85,7 @@ describe("tournament venue details", () => {
     const { values } = (await getTournamentFormValues(await managedByAdmin(id), TZ))!
     expect(values.venueDetails).toBe(VENUE)
     const moved = "Moved to courts 5 and 6, same time."
-    expect((await updateTournament({ tournamentId: id, tournament: { ...values, venueDetails: moved } })).ok).toBe(
-      true
-    )
+    expect((await updateTournament({ tournamentId: id, tournament: { ...values, venueDetails: moved } })).ok).toBe(true)
     const [after] = await db.select().from(tournaments).where(eq(tournaments.id, id))
     expect(after.venueDetails).toBe(moved)
   })

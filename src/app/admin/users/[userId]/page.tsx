@@ -7,6 +7,7 @@ import { LuBan, LuExternalLink, LuMail, LuPhone } from "react-icons/lu"
 import { PageHeader } from "@/components/page-header"
 import { BanActions } from "@/components/admin/users/ban-actions"
 import { BanHistory } from "@/components/admin/users/ban-history"
+import { ApprovalActions } from "@/components/admin/users/approval-actions"
 import { RoleSwitch } from "@/components/admin/users/role-switch"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { RankPanel, UserProfilePanel } from "@/components/admin/users/user-admin-panel"
@@ -73,6 +74,8 @@ async function AdminUser({ params }: { params: PageProps<"/admin/users/[userId]"
                 <Badge variant="outline" className="text-muted-foreground">
                   Profile incomplete
                 </Badge>
+              ) : !profile.approvedAt ? (
+                <Badge>Waiting for approval</Badge>
               ) : null}
             </span>
           </span>
@@ -94,6 +97,9 @@ async function AdminUser({ params }: { params: PageProps<"/admin/users/[userId]"
         actions={
           <>
             {profile?.completedAt ? (
+              <ApprovalActions userId={account.id} name={name} approved={profile.approvedAt !== null} />
+            ) : null}
+            {profile?.completedAt && profile.approvedAt ? (
               <ButtonLink href={`/players/${profile.handle}`} variant="outline">
                 <LuExternalLink data-icon="inline-start" aria-hidden /> Public profile
               </ButtonLink>

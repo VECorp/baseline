@@ -165,7 +165,9 @@ async function syncSkillLevels(tx: Executor, gameId: string, levels: GameInput["
     if (usage.length) {
       const label = removed.find((l) => l.id === usage[0].skillLevelId)?.label ?? "that rating"
       const players = usage[0].players === 1 ? "1 player has" : `${usage[0].players} players have`
-      throw new ActionError(`${players} the rating "${label}". Rename it instead, or move them to another rating first.`)
+      throw new ActionError(
+        `${players} the rating "${label}". Rename it instead, or move them to another rating first.`
+      )
     }
     await tx.delete(skillLevels).where(
       inArray(

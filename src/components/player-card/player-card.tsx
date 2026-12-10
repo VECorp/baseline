@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { LuFlame, LuTrophy } from "react-icons/lu"
-import { SiLeagueoflegends } from "react-icons/si"
+import { TennisBallIcon } from "@/components/icons/tennis-ball"
 
 import { FormGuide } from "@/components/player-card/form-guide"
 import { initials } from "@/components/player/player-avatar"
@@ -56,7 +56,7 @@ export function PlayerCard({
       <div className="relative h-[5.25rem] overflow-hidden [--cut:1rem] cut-corner @min-[13.5rem]:h-28 @min-[19rem]:h-36 @min-[19rem]:[--cut:1.5rem]">
         <div aria-hidden className="absolute inset-0 art-zoom [background:var(--pc-banner)]" />
         <div aria-hidden className="absolute inset-0 [background:var(--pc-banner-pattern)]" />
-        <SiLeagueoflegends
+        <TennisBallIcon
           aria-hidden
           className="absolute -top-[30%] -right-[6%] aspect-square h-[150%] w-auto rotate-[-14deg] text-white opacity-[0.13]"
         />
@@ -66,10 +66,15 @@ export function PlayerCard({
           aria-hidden
           className="pointer-events-none absolute inset-0 [transform:translateX(-100%)] bg-[linear-gradient(105deg,transparent_35%,rgb(255_255_255/0.24)_50%,transparent_65%)] motion-safe:group-hover:animate-[nx-sweep_1.1s_ease-out]"
         />
+        {player.approved ? null : (
+          <span className="absolute bottom-2 left-2.5 chip-glass h-6 px-2 text-[0.62rem] @min-[13.5rem]:bottom-2.5 @min-[13.5rem]:left-3 @min-[13.5rem]:h-[1.625rem] @min-[13.5rem]:px-2.5 @min-[13.5rem]:text-[0.68rem]">
+            Waiting for approval
+          </span>
+        )}
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5 @min-[13.5rem]:p-3">
           {game?.role ? (
             <span className="chip-glass h-6 min-w-0 px-2 text-[0.62rem] @min-[13.5rem]:h-[1.625rem] @min-[13.5rem]:px-2.5 @min-[13.5rem]:text-[0.68rem]">
-              <SiLeagueoflegends className="size-3.5 shrink-0" aria-hidden />
+              <TennisBallIcon className="size-3.5 shrink-0" aria-hidden />
               <span className="truncate">{game.role}</span>
             </span>
           ) : (

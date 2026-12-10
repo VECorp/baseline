@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { LuArrowRight, LuIdCard, LuPartyPopper, LuUserRoundPen } from "react-icons/lu"
+import { LuArrowRight, LuClock, LuIdCard, LuPartyPopper, LuUserRoundPen } from "react-icons/lu"
 
 import { MyTournaments } from "@/components/me/my-tournaments"
 import { VerifyEmailBanner } from "@/components/me/verify-email-banner"
@@ -69,7 +69,21 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/me">["sea
         <Alert>
           <LuPartyPopper aria-hidden />
           <AlertTitle>You&apos;re all set!</AlertTitle>
-          <AlertDescription>Your player card is live. Find a tournament and get on the bracket.</AlertDescription>
+          <AlertDescription>
+            {profile?.approvedAt
+              ? "Your player card is live. Find a tournament and get on the bracket."
+              : "Your player card is created. An admin will approve it soon, and then you can sign up for tournaments."}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {complete && !profile?.approvedAt ? (
+        <Alert>
+          <LuClock aria-hidden />
+          <AlertTitle>Waiting for approval</AlertTitle>
+          <AlertDescription>
+            An admin needs to approve your player card before you can sign up for tournaments. We&apos;ll email you when
+            it&apos;s done.
+          </AlertDescription>
         </Alert>
       ) : null}
       {params.verified && user.emailVerified ? (
