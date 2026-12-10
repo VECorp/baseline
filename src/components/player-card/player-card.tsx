@@ -75,7 +75,11 @@ export function PlayerCard({
           {game?.role ? (
             <span className="chip-glass h-6 min-w-0 px-2 text-[0.62rem] @min-[13.5rem]:h-[1.625rem] @min-[13.5rem]:px-2.5 @min-[13.5rem]:text-[0.68rem]">
               <TennisBallIcon className="size-3.5 shrink-0" aria-hidden />
-              <span className="truncate">{game.role}</span>
+              <span className="truncate">
+                {/* "Left" fits a phone's two-up grid; the full "Left-handed" from the next size up. */}
+                <span className="@min-[13.5rem]:hidden">{game.role.replace(/-handed$/i, "")}</span>
+                <span className="hidden @min-[13.5rem]:inline">{game.role}</span>
+              </span>
             </span>
           ) : (
             <span />

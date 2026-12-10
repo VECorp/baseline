@@ -13,6 +13,8 @@ const optional = z
 const schema = z
   .object({
     APP_URL: z.url().transform((v) => v.replace(/\/+$/, "")),
+    /** Other origins that may sign in, comma separated (e.g. the dev server opened by its machine name). */
+    TRUSTED_ORIGINS: optional,
     DATABASE_URL: z.string().min(1),
     BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
     /**

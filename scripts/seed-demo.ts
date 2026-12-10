@@ -119,26 +119,26 @@ const HOMETOWNS = [
   "Lakeshore",
 ]
 const NICKNAMES = [
-  "Baron Thief",
-  "Flash Fwd",
-  "Smite Lord",
-  "Ward Bot",
+  "The Wall",
+  "Drop Shot",
+  "Ace Ventura",
+  "Net Cord",
   "Lefty",
   "The Professor",
-  "Pentakill",
-  "Mid or Feed",
+  "Big Serve",
+  "Slice and Dice",
   "Ironhands",
   "Showtime",
-  "Glass Cannon",
-  "Hook City",
+  "Baseline Bandit",
+  "Topspin",
 ]
 const BIOS = [
-  "One more game, then bed. Probably.",
-  "Will flame nobody, will ping everything.",
-  "Started in Bronze, climbing ever since.",
-  "Here for the competition, staying for the post-game lobby.",
-  "Wards first. Always.",
-  "Former collegiate sub chasing one more title.",
+  "One more set, then dinner. Probably.",
+  "Will chase down every drop shot.",
+  "Started at 2.5, climbing ever since.",
+  "Here for the competition, staying for the post-match snacks.",
+  "First serve in. Always.",
+  "Former college hitter chasing one more title.",
 ]
 
 /** Small deterministic PRNG so the demo community is the same every time. */

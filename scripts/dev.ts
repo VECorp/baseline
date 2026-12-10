@@ -20,6 +20,8 @@ import { Client } from "pg"
 
 const PORT = Number(process.env.PORT) || 3600
 const APP = `http://localhost:${PORT}`
+/** Where people open the app: this machine is a headless server called mini. */
+const PUBLIC_APP = `http://mini:${PORT}`
 const windows = process.platform === "win32"
 
 const say = (message: string) => console.log(`\x1b[1m[baseline]\x1b[0m ${message}`)
@@ -44,7 +46,8 @@ const capped =
 
 /** The command that starts Next, inside its memory-capped scope where one is available. */
 function nextDevCommand(): [string, string[]] {
-  const args = ["dev", "-p", String(PORT)]
+  // Listening on every address, so the app can be opened from other machines as http://mini:<port>.
+  const args = ["dev", "-p", String(PORT), "-H", "0.0.0.0"]
   if (!capped) return ["pnpm", ["exec", "next", ...args]]
   // A scope that went over the cap last time stays behind as failed and would block the name.
   systemctl("reset-failed", SCOPE)
@@ -75,10 +78,10 @@ function openBrowser() {
 
 function banner(admin: boolean) {
   console.log(`
-  \x1b[1mBaseline is running at ${APP}\x1b[0m
+  \x1b[1mBaseline is running at ${PUBLIC_APP}\x1b[0m
 ${admin ? "  Admin    admin@baseline.local / admin-password-1\n" : ""}  Player   ethan.mensah@demo.baseline.local / demo-password
   Host     jordan.rivera@demo.baseline.local / demo-password (owns Late Night Tennis)
-  Email    http://localhost:3612 (everything the app sends lands here)
+  Email    http://mini:3612 (everything the app sends lands here)
 
   Press Ctrl+C to stop.
 `)
@@ -120,22 +123,11 @@ async function main() {
     const secret = randomBytes(32).toString("base64")
     writeFileSync(".env.local", example.replace(/^BETTER_AUTH_SECRET=.*$/m, `BETTER_AUTH_SECRET=${secret}`))
     say("Created .env.local")
-  } else {
-    // Before the rename, local settings pointed at the "baseline" database, which docker compose no longer creates.
-    const local = readFileSync(".env.local", "utf8")
-    const renamed = local
-      .replaceAll(
-        "postgres://baseline:baseline@localhost:3610/baseline",
-        "postgres://baseline:baseline@localhost:3610/baseline"
-      )
-      .replace('EMAIL_FROM="Homecourt <hello@baseline.local>"', 'EMAIL_FROM="Baseline <hello@baseline.local>"')
-    if (renamed !== local) {
-      writeFileSync(".env.local", renamed)
-      say("Pointed .env.local at the baseline database (a fresh one: demo data is added again)")
-    }
   }
   // A second copy on another port links back to itself, not to the copy on 3600.
   if (PORT !== 3600) process.env.APP_URL ??= APP
+  // Signing in works from the machine's own name too (http://mini:<port>).
+  process.env.TRUSTED_ORIGINS ??= PUBLIC_APP
   nextEnv.loadEnvConfig(process.cwd(), true)
 
   // 2. Docker: the database and the email catcher, unless a database is already there to use
