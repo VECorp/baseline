@@ -4,11 +4,11 @@ import { addPlayer, ADMIN_STATE, createTournament, runId } from "./helpers"
 
 test.use({ storageState: ADMIN_STATE })
 
-test("an admin takes a tournament back to draft, moves the lobby and cancels it", async ({ page }) => {
+test("an admin takes a tournament back to draft, moves the courts and cancels it", async ({ page }) => {
   // A free event, so canceling it has nothing to refund.
   const { manageUrl, slug } = await createTournament(page, {
-    name: `E2E ARAM Night ${runId()}`,
-    format: "1v1",
+    name: `E2E Court Night ${runId()}`,
+    format: "Singles",
     fee: "0",
   })
 
@@ -27,16 +27,16 @@ test("an admin takes a tournament back to draft, moves the lobby and cancels it"
   // Join details can change after players are in.
   // Editing a field that already has text before React hydrates gets reset under the cursor, so let the page settle.
   await page.goto(`${manageUrl}/settings`, { waitUntil: "networkidle" })
-  const lobby = "Lobby moved: join https://discord.gg/e2e-backup and check in at #lobby-2."
-  await page.getByLabel("How to join").fill(lobby)
+  const courts = "Courts moved: play at E2E Backup Club, courts 3 and 4, and check in at the front desk."
+  await page.getByLabel("Where to play").fill(courts)
   await page.getByRole("button", { name: "Save changes" }).click()
   await expect(page.getByText("Tournament saved")).toBeVisible()
   await page.reload()
-  await expect(page.getByLabel("How to join")).toHaveValue(lobby)
+  await expect(page.getByLabel("Where to play")).toHaveValue(courts)
 
   await page.getByRole("button", { name: "Cancel tournament" }).click()
   const dialog = page.getByRole("alertdialog")
-  await dialog.getByLabel("Message to players (optional)").fill("The servers are down tonight. Sorry, everyone!")
+  await dialog.getByLabel("Message to players (optional)").fill("The courts are flooded tonight. Sorry, everyone!")
   // It's free, so there's nothing to refund.
   await dialog.getByRole("button", { name: "Cancel tournament" }).click()
   await expect(page.getByText("Tournament canceled", { exact: true })).toBeVisible()

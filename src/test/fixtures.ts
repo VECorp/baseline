@@ -156,7 +156,7 @@ export async function createTournamentFor(
         description: null,
         startsAt: utcToLocalInput(start, TZ),
         registrationDeadline: utcToLocalInput(new Date(start.getTime() - DAY), TZ),
-        venueDetails: "Join the test Discord and look for the lobby",
+        venueDetails: "Test courts 1 and 2, check in 15 minutes before",
         streamUrl: null,
         maxEntries,
         entryFee: fee ?? (host ? 0 : 10),

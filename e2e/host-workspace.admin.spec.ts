@@ -71,7 +71,7 @@ test("a host's team runs an online tournament, and an invited player signs up th
   await cohost.getByLabel("Format").selectOption({ label: "1v1" })
   // Community hosts can charge an entry fee too (they keep half of what's left after prizes); this one is free.
   await cohost.getByLabel("Entry fee per player").fill("0")
-  await cohost.getByLabel("How to join").fill(`Join ${DISCORD} and check in at #lobby.`)
+  await cohost.getByLabel("Where to play").fill(`Join ${DISCORD} and check in at #lobby.`)
   await cohost.getByLabel(/^Max players$/).fill("8")
   await cohost.getByLabel("Other prizes (optional)").fill("Champion's jersey")
   await cohost.getByRole("button", { name: "Create draft" }).click()
@@ -108,7 +108,7 @@ test("a host's team runs an online tournament, and an invited player signs up th
   await player.goto(`/tournaments/${slug}`)
   await expect(player.getByText(`Hosted by ${hostName}`)).toBeVisible()
   await expect(player.getByText("Champion's jersey")).toBeVisible()
-  const joinDetails = player.getByRole("region", { name: "How to join" })
+  const joinDetails = player.getByRole("region", { name: "Where to play" })
   await expect(joinDetails.getByRole("link", { name: DISCORD })).toHaveAttribute("href", DISCORD)
   const confirmation = await latestEmail(PLAYER.email, new RegExp(`^You're in: ${tournamentName}$`))
   expect(confirmation.Text).toContain(DISCORD)

@@ -6,7 +6,7 @@ import { seriousViolations } from "./helpers"
 const PAGES = [
   "/",
   "/tournaments",
-  "/tournaments?mode=summoners-rift&format=5v5",
+  "/tournaments?mode=clay&format=doubles",
   "/tournaments?view=past",
   "/players",
   "/players/ethan-mensah",
@@ -26,8 +26,8 @@ for (const path of PAGES) {
 // Demo tournament links carry the month they were seeded in, so reach them the way a visitor would.
 test("a finished tournament and its bracket have no serious accessibility problems", async ({ page }) => {
   await page.goto("/tournaments?view=past")
-  await page.getByRole("link", { name: /Rift Rumble Spring/ }).click()
-  await page.waitForURL(/\/tournaments\/rift-rumble-spring-[\w-]+$/)
+  await page.getByRole("link", { name: /Spring Hard Court Open/ }).click()
+  await page.waitForURL(/\/tournaments\/spring-hard-court-open-[\w-]+$/)
   expect(await seriousViolations(page)).toEqual([])
   await page.getByRole("link", { name: "Full bracket" }).click()
   await page.waitForURL(/\/bracket$/)
@@ -36,9 +36,9 @@ test("a finished tournament and its bracket have no serious accessibility proble
 
 test("an open tournament with a live prize has no serious accessibility problems", async ({ page }) => {
   // Filtered, so the tournaments earlier E2E runs left in the shared dev database don't push it off the list.
-  await page.goto("/tournaments?mode=aram&format=2v2")
-  await page.getByRole("link", { name: /ARAM 2v2 Showdown/ }).click()
-  await page.waitForURL(/\/tournaments\/aram-2v2-showdown-[\w-]+$/)
+  await page.goto("/tournaments?mode=clay&format=doubles")
+  await page.getByRole("link", { name: /Clay Season Doubles Cup/ }).click()
+  await page.waitForURL(/\/tournaments\/clay-season-doubles-cup-[\w-]+$/)
   await expect(page.getByRole("region", { name: "Winning team takes" })).toBeVisible()
   expect(await seriousViolations(page)).toEqual([])
 })

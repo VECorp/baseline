@@ -14,7 +14,7 @@ const STREAM = "https://www.twitch.tv/baseline-e2e"
 
 test("a full tournament takes a wait list, and the next person gets a spot that opens", async ({ browser, page }) => {
   const name = `E2E Wait ${runId()}`
-  const { manageUrl, slug } = await createTournament(page, { name, format: "1v1", maxEntries: "2", stream: STREAM })
+  const { manageUrl, slug } = await createTournament(page, { name, format: "Singles", maxEntries: "2", stream: STREAM })
   await page.goto(`${manageUrl}/registrations`)
   for (const player of REGISTERED) await addPlayer(page, player)
 
@@ -51,7 +51,7 @@ test("a full tournament takes a wait list, and the next person gets a spot that 
 
 test("a free tournament moves the next person in line straight in", async ({ browser, page }) => {
   const name = `E2E Free Wait ${runId()}`
-  const { manageUrl, slug } = await createTournament(page, { name, format: "1v1", maxEntries: "2", fee: "0" })
+  const { manageUrl, slug } = await createTournament(page, { name, format: "Singles", maxEntries: "2", fee: "0" })
   await page.goto(`${manageUrl}/registrations`)
   for (const player of REGISTERED) await addPlayer(page, player)
 

@@ -9,7 +9,7 @@ test("the prize on a tournament page grows live when a player pays", async ({ pa
   const admin = await browser.newPage({ storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } })
   const { slug } = await createTournament(admin, {
     name: `E2E Live Prize ${runId()}`,
-    format: "1v1",
+    format: "Singles",
   })
   await admin.close()
 

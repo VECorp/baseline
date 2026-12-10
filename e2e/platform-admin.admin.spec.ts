@@ -5,11 +5,11 @@ import { ADMIN_STATE, createTournament, runId, seriousViolations } from "./helpe
 
 test.use({ storageState: ADMIN_STATE })
 
-test("an admin tunes the game: a mode's description saves, and a rank players hold can't be removed", async ({
+test("an admin tunes the game: a mode's description saves, and a rating players hold can't be removed", async ({
   page,
 }) => {
   await page.goto("/admin/game")
-  await expect(page.getByRole("heading", { name: "League of Legends", level: 1 })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Tennis", level: 1 })).toBeVisible()
   expect(await seriousViolations(page)).toEqual([])
 
   // The dev database is shared, so the description goes back to the game's default afterwards
@@ -26,12 +26,12 @@ test("an admin tunes the game: a mode's description saves, and a rank players ho
   await page.getByRole("button", { name: "Save changes" }).click()
   await expect(page.getByText("Game settings saved").first()).toBeVisible()
 
-  // Demo players are Gold, so Gold can be renamed but not removed.
+  // Demo players hold 3.5, so it can be renamed but not removed.
   await page.reload()
-  await expect(page.getByLabel("Rank 4", { exact: true })).toHaveValue("Gold")
-  await page.getByRole("button", { name: "Remove rank" }).nth(3).click()
+  await expect(page.getByLabel("Rating 3", { exact: true })).toHaveValue("3.5")
+  await page.getByRole("button", { name: "Remove rating" }).nth(2).click()
   await page.getByRole("button", { name: "Save changes" }).click()
-  await expect(page.getByText(/have the rank "Gold"\. Rename it instead/)).toBeVisible()
+  await expect(page.getByText(/have the rating "3\.5"\. Rename it instead/)).toBeVisible()
 })
 
 test("an admin features a tournament, hands it to a community host and back, and suspends and reinstates the host", async ({
@@ -47,7 +47,7 @@ test("an admin features a tournament, hands it to a community host and back, and
   await page.getByRole("button", { name: "Create host page" }).click()
   await page.waitForURL(`**/manage/${handle}`)
   const name = `E2E Move Cup ${run}`
-  const { manageUrl, slug } = await createTournament(page, { name, format: "1v1", fee: "0" })
+  const { manageUrl, slug } = await createTournament(page, { name, format: "Singles", fee: "0" })
 
   // On the home page from the tournaments list, then off again.
   await page.goto(`/admin/tournaments?q=${encodeURIComponent(name)}`)

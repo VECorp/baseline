@@ -42,7 +42,7 @@ test("replaying an admin's tab-switch request leaks nothing to a player", async 
   const adminPage = await admin.newPage()
   await adminPage.goto("/admin/tournaments")
   const href = await adminPage
-    .getByRole("link", { name: /Thursday ARAM Night/ })
+    .getByRole("link", { name: /Thursday Night Ladder/ })
     .first()
     .getAttribute("href")
   await adminPage.goto(href!)

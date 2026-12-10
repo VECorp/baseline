@@ -59,7 +59,7 @@ test("a player sends the fee by Zelle and is registered once the admin confirms 
   const admin = await asAdmin(browser)
   await setWaysToPay(admin.page, true)
   expect(await seriousViolations(admin.page)).toEqual([])
-  const { manageUrl, slug } = await createTournament(admin.page, { name, format: "1v1" })
+  const { manageUrl, slug } = await createTournament(admin.page, { name, format: "Singles" })
 
   // The player reserves a spot and sees where to send the fee, with a code for the memo.
   await signIn(page, PAYS.email)
@@ -123,7 +123,7 @@ test("a payment the admin can't find: the player asks again, and the admin lets 
   const name = `E2E Not Received ${runId()}`
   const admin = await asAdmin(browser)
   await setWaysToPay(admin.page, true)
-  const { slug } = await createTournament(admin.page, { name, format: "1v1" })
+  const { slug } = await createTournament(admin.page, { name, format: "Singles" })
 
   await signIn(page, NEVER_PAYS.email)
   const code = await reserveSpot(page, slug)

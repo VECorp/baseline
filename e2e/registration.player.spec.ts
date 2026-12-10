@@ -5,12 +5,12 @@ import { ADMIN_STATE, createTournament, JOIN_DETAILS, latestEmail, runId, seriou
 const PLAYER = "ethan.mensah@demo.baseline.local"
 
 test.describe("registration", () => {
-  const name = `E2E ARAM ${runId()}`
+  const name = `E2E Singles ${runId()}`
   let slug: string
 
   test.beforeAll(async ({ browser }) => {
     const admin = await browser.newPage({ storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } })
-    ;({ slug } = await createTournament(admin, { name, format: "1v1" }))
+    ;({ slug } = await createTournament(admin, { name, format: "Singles" }))
     await admin.close()
   })
 

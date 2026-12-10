@@ -8,8 +8,8 @@ const PLAYERS = ["Leila Rossi", "Diego Okafor", "Keisha Grant", "Devin Shaw"]
 
 test("an admin runs a tournament: players, bracket, results, a correction and payouts", async ({ page }) => {
   const { manageUrl, slug } = await createTournament(page, {
-    name: `E2E ARAM ${runId()}`,
-    format: "1v1",
+    name: `E2E Singles ${runId()}`,
+    format: "Singles",
   })
 
   await page.goto(`${manageUrl}/registrations`)
@@ -40,10 +40,10 @@ test("an admin runs a tournament: players, bracket, results, a correction and pa
   await matchButton(page, "SF 1").click()
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("radio", { checked: false }).click()
-  const games = dialog.getByRole("spinbutton")
-  const [a, b] = [await games.nth(0).inputValue(), await games.nth(1).inputValue()]
-  await games.nth(0).fill(b)
-  await games.nth(1).fill(a)
+  const sets = dialog.getByRole("spinbutton")
+  const [a, b] = [await sets.nth(0).inputValue(), await sets.nth(1).inputValue()]
+  await sets.nth(0).fill(b)
+  await sets.nth(1).fill(a)
   await dialog.getByRole("button", { name: "Save correction" }).click()
   await expect(dialog.getByText(/also clears 2 later results/)).toBeVisible()
   await dialog.getByRole("button", { name: "Confirm correction" }).click()

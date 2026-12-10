@@ -43,20 +43,21 @@ The demo data is relative to the day it's created. Every demo player has an NTRP
 
 - **Unit** (`pnpm test`): the pure bracket engine in `src/engine` (seeding and byes, strength from rating and experience, balanced teams, edits, best-of series scores, result corrections, placements, payout rounding, Elo), the game settings' validation and generated art, including property-based tests.
 - **Integration** (`pnpm test:integration`): real services against Postgres. They cover:
-  - the baseline every database starts with (settings, Tennis and Baseline's official host), the migrations that moved existing data onto hosts and then onto Tennis only, and the one that renamed sports to games without losing anything
+  - the baseline every database starts with (settings, Tennis and Baseline's official host)
   - the game: its starting formats, court surfaces, ratings and hands; saving them from Admin > Game; which formats each surface is played in, editing and retiring surfaces and formats, renaming ratings (one players hold can't be removed), and locking a tournament's surface once players register
   - registrations racing for the last spot
   - duplicate and late payment webhooks
   - the full bracket lifecycle, with corrections that clear later results
   - payouts flagged for review after a paid result changes
   - refunds that take a player out of the bracket
-  - best-of series scores in results, stats and head-to-head
+  - best-of set scores in results, stats and head-to-head
   - rankings: points per bracket, the best 10 results from the last 52 weeks, and per format
   - admin pages and queries refusing everyone but admins, and host workspace pages refusing everyone but the host's team (a tournament under the wrong host's address goes to the right one)
   - host pages: who can start one while hosting is closed or open, handles that stay unique whatever their case, and at most 5 per player
   - a host's team: invites that wait for an answer (at most 20 at once), roles, leaving, and never losing the last owner, even when two owners step down at once
   - inviting players to a tournament: once per player, and at most 50 a day per host, even when sent at once
-  - join details: shown only to players who are in, and sent with their confirmation
+  - court details (where to play): shown only to players who are in, and sent with their confirmation
+  - player approval: new players can't register until an admin approves them, and approved players can
   - drafted brackets announced to the host's owners and co-hosts (admins for Baseline's own)
   - who may manage which tournament: every management action, aimed at another host's tournament, refuses that host's outsiders (other hosts' teams, strangers, invitees who haven't accepted, a suspended host) without changing a row; roles (scorekeepers only enter results); hosting closed or open; paused hosts; and services refusing rows from a tournament other than the one they were given
   - a bracket can't be published once its tournament is canceled, even mid-cancellation
@@ -195,7 +196,7 @@ The game:
 - **Formats** set the team size: Singles and Doubles to start. **Court surfaces** (Hard, Clay and Grass) are the game modes, and each is played in some of the formats. Each tournament picks a format and one of its surfaces, locked once players register. A format or surface a tournament uses is switched off instead of deleted.
 - **Ratings** are NTRP, from 2.5 to 5.0+. Players pick theirs with the hand they play with (right or left), their backhand (one or two-handed) and the year they started playing; admins can correct a rating, and one players hold can only be renamed, not removed.
 - **Seeding and teams.** A player's strength starts from their rating and years played, and their Elo rating from real results blends in as they play (half the weight after 6 rated matches). Solo sign-ups in team formats are placed on balanced teams.
-- **Scores** are best-of series: games won, e.g. 2-1. Walkovers, forfeits and DQs need no score.
+- **Scores** are sets won in a best-of match, e.g. 2-1 (not game-by-game set scores). Walkovers, forfeits and DQs need no score.
 - **Finding tournaments.** `/tournaments` filters by court surface and format (`?mode=clay&format=doubles`), and the home page has a "Pick your surface" row. Old `/sports/...` links lead there.
 - **Artwork.** A tournament can have an uploaded cover. Without one, pages draw generated art from its court surface: a palette and a line drawing of its court (`src/lib/game/art.ts`), with the format in big type on the cover.
 - **Featured tournaments.** Admins star published tournaments under Admin > Tournaments to put them in the home page's carousel. With none featured, the carousel shows the next few coming up.
@@ -208,6 +209,8 @@ Rankings work the way the ATP's do in tennis (`src/lib/rankings.ts`):
 
 Players:
 
+- **Registration and approval.** Anyone can sign up and fill in their card: name, handle, birth date, hometown, photo, NTRP rating, hand, backhand and the year they started. Until an admin approves them (Admin > Players, filter "Waiting for approval", then Approve player) the card says "Waiting for approval", they stay out of the public player list and head to head, and they can't sign up for tournaments. Admins are told when a card is waiting, and the player is emailed when it's approved. Revoking an approval blocks new sign-ups but leaves tournaments they're already in.
+- **Head to head** (`/head-to-head`) works like the ATP page: pick two players and see their cards side by side, their numbers compared and the matches they played against each other.
 - **Player cards** show a player's photo, NTRP rating, playing hand, record, recent form, win streak, titles and badges, in a theme they pick (Classic, Gold, Ember, Frost, Neon or Jade). A card lays itself out by its own width (container queries): compact in a phone grid, full in the directory. The same card is drawn as a PNG to share or download (`/api/cards/<handle>`) and for link previews; `src/lib/players/card-themes.ts` holds every theme's colors for both.
 - **Profiles** open with the player's card at page size, then their tennis stats, matches, tournaments, head-to-head and achievements (First Serve, On Fire, Flex Player, Veteran and more): every badge, earned or still locked. The directory filters players by rating and playing hand.
 - **Motion** is decorative and stops for people who prefer reduced motion: the slideshow holds still, nothing lifts or drifts, and countdowns still count.

@@ -12,7 +12,7 @@ test("a teammate joins through the invite link on a spot the captain paid for", 
   const admin = await browser.newPage({ storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } })
   const { manageUrl, slug } = await createTournament(admin, {
     name: `E2E Duos ${runId()}`,
-    format: "2v2 (teams of 2)",
+    format: "Doubles",
   })
 
   // The captain creates the team and covers both spots.

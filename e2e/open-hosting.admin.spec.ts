@@ -56,7 +56,7 @@ test("with hosting open, a new player starts a host page and a tournament, and p
     await player.getByLabel("Format").selectOption({ label: "3v3 (teams of 3)" })
     // Community hosts can charge an entry fee too (they keep half of what's left after prizes); this one is free.
     await player.getByLabel("Entry fee per player").fill("0")
-    await player.getByLabel("How to join").fill(JOIN_DETAILS)
+    await player.getByLabel("Where to play").fill(JOIN_DETAILS)
     await player.getByLabel(/^Max (players|teams)$/).fill("8")
     await player.getByRole("button", { name: "Create draft" }).click()
     await player.waitForURL(new RegExp(`/manage/${handle}/tournaments/[0-9a-f-]{36}$`))

@@ -58,7 +58,7 @@ describe("creating a host page", () => {
     const player = await createPlayer(game, { name: "Jordan Reyes" })
     const admin = await createPlayer(game, { name: "Ada Admin" })
     await db.update(user).set({ role: "admin" }).where(eq(user.id, admin.id))
-    const page = { name: "Rift Rivals", handle: "rift-rivals", bio: "ARAM nights every Friday." }
+    const page = { name: "Court Rivals", handle: "court-rivals", bio: "Doubles nights every Friday." }
 
     signIn(player)
     expect(await createHost(page)).toEqual({
@@ -67,10 +67,10 @@ describe("creating a host page", () => {
     })
 
     signIn(admin, { role: "admin" })
-    expect(await createHost(page)).toEqual({ ok: true, data: { handle: "rift-rivals" } })
-    const [byAdmin] = await db.select().from(hosts).where(eq(hosts.handle, "rift-rivals"))
+    expect(await createHost(page)).toEqual({ ok: true, data: { handle: "court-rivals" } })
+    const [byAdmin] = await db.select().from(hosts).where(eq(hosts.handle, "court-rivals"))
     // Admins vouch for the hosts they set up, so they can host while hosting is closed.
-    expect(byAdmin).toMatchObject({ name: "Rift Rivals", verified: true, official: false, createdBy: admin.id })
+    expect(byAdmin).toMatchObject({ name: "Court Rivals", verified: true, official: false, createdBy: admin.id })
     expect(await membership(byAdmin.id, admin.id)).toMatchObject({ role: "owner", acceptedAt: expect.any(Date) })
 
     await openHosting()
@@ -90,9 +90,9 @@ describe("creating a host page", () => {
     await openHosting()
     const player = await createPlayer(game)
     signIn(player)
-    expect((await createHost({ name: "Rift Rivals", handle: "rift-rivals" })).ok).toBe(true)
+    expect((await createHost({ name: "Court Rivals", handle: "court-rivals" })).ok).toBe(true)
 
-    const taken = await createHost({ name: "Rift Rivals Too", handle: "Rift-RIVALS" })
+    const taken = await createHost({ name: "Court Rivals Too", handle: "Court-RIVALS" })
     expect(taken).toMatchObject({ ok: false, fieldErrors: { handle: ["That handle is taken"] } })
     expect(await createHost({ name: "New", handle: "new" })).toMatchObject({
       ok: false,
@@ -100,7 +100,7 @@ describe("creating a host page", () => {
     })
     expect(await createHost({ name: "Bad", handle: "two--hyphens" })).toMatchObject({ ok: false })
 
-    expect(await checkHostHandle({ handle: "Rift-Rivals" })).toEqual({
+    expect(await checkHostHandle({ handle: "Court-Rivals" })).toEqual({
       ok: true,
       data: { available: false, reason: "That handle is taken" },
     })
@@ -135,7 +135,7 @@ describe("a host's team", () => {
   beforeEach(async () => {
     owner = await createPlayer(game, { name: "Olive Owner" })
     cohost = await createPlayer(game, { name: "Cole Cohost" })
-    host = await makeHost({ name: "Rift Rivals", owners: [owner], cohosts: [cohost], verified: true })
+    host = await makeHost({ name: "Court Rivals", owners: [owner], cohosts: [cohost], verified: true })
   })
 
   it("invites a player by handle, who joins once they accept", async () => {
@@ -149,16 +149,16 @@ describe("a host's team", () => {
     // Not on the team until they accept.
     await expect(authorizeHost(session(player), { hostId: host.id }, "view")).rejects.toThrow()
     expect(await noticesFor(player.id)).toEqual([
-      expect.objectContaining({ kind: "host", title: "Join Rift Rivals", href: "/manage" }),
+      expect.objectContaining({ kind: "host", title: "Join Court Rivals", href: "/manage" }),
     ])
     expect(vi.mocked(sendEmailSafely)).toHaveBeenCalledWith(
-      expect.objectContaining({ to: player.email, subject: "Olive Owner invited you to join Rift Rivals" })
+      expect.objectContaining({ to: player.email, subject: "Olive Owner invited you to join Court Rivals" })
     )
 
     signIn(player)
     expect(await answerHostInvite({ hostId: host.id, accept: true })).toEqual({
       ok: true,
-      data: { handle: host.handle, name: "Rift Rivals" },
+      data: { handle: host.handle, name: "Court Rivals" },
     })
     expect(await membership(host.id, player.id)).toMatchObject({ acceptedAt: expect.any(Date) })
     await expect(authorizeHost(session(player), { hostId: host.id }, "view")).resolves.toMatchObject({
@@ -166,11 +166,11 @@ describe("a host's team", () => {
     })
     // Whoever invited them hears about it.
     expect(await noticesFor(owner.id)).toEqual([
-      expect.objectContaining({ title: "Priya Nguyen joined Rift Rivals", href: `/manage/${host.handle}/members` }),
+      expect.objectContaining({ title: "Priya Nguyen joined Court Rivals", href: `/manage/${host.handle}/members` }),
     ])
     expect(await answerHostInvite({ hostId: host.id, accept: true })).toMatchObject({
       ok: false,
-      error: "You're already on the Rift Rivals team.",
+      error: "You're already on the Court Rivals team.",
     })
   })
 
@@ -266,7 +266,7 @@ describe("a host's team", () => {
       .values({ hostId: host.id, userId: keeper.id, role: "scorekeeper", acceptedAt: new Date() })
 
     signIn(cohost)
-    expect(await leaveTeam({ hostId: host.id })).toEqual({ ok: true, data: { name: "Rift Rivals" } })
+    expect(await leaveTeam({ hostId: host.id })).toEqual({ ok: true, data: { name: "Court Rivals" } })
     expect(await membership(host.id, cohost.id)).toBeNull()
     expect(await updateHostPage({ hostId: host.id, page: { name: "Cole's Club", bio: null } })).toMatchObject({
       ok: false,
@@ -275,11 +275,11 @@ describe("a host's team", () => {
     signIn(owner)
     expect((await removeFromTeam({ hostId: host.id, userId: keeper.id })).ok).toBe(true)
     expect(await noticesFor(keeper.id)).toEqual([
-      expect.objectContaining({ title: "You're no longer on the Rift Rivals team" }),
+      expect.objectContaining({ title: "You're no longer on the Court Rivals team" }),
     ])
-    expect((await updateHostPage({ hostId: host.id, page: { name: "Rift Rivals Club", bio: "Runs." } })).ok).toBe(true)
+    expect((await updateHostPage({ hostId: host.id, page: { name: "Court Rivals Club", bio: "Runs." } })).ok).toBe(true)
     const [row] = await db.select().from(hosts).where(eq(hosts.id, host.id))
-    expect(row).toMatchObject({ name: "Rift Rivals Club", bio: "Runs.", handle: host.handle })
+    expect(row).toMatchObject({ name: "Court Rivals Club", bio: "Runs.", handle: host.handle })
   })
 
   it("has no team for Baseline's own host", async () => {

@@ -45,10 +45,8 @@ export type AdminRegistrationRow = {
     sentAt: Date | null
   } | null
   coveredByCaptain: boolean
-  /** Their rank when they registered (look it up in the tournament's rules). */
+  /** Their rating when they registered (look it up in the tournament's rules). */
   skillLevelId: string
-  /** Their Riot ID now, to invite them to the lobby (null if they haven't added one). */
-  /** Their League server from Riot (for their OP.GG link), once known. */
   createdAt: Date
   holdExpiresAt: Date | null
 }

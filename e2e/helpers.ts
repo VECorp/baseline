@@ -22,7 +22,7 @@ export async function signIn(page: Page, email: string, password = DEMO_PASSWORD
 export const OFFICIAL_WORKSPACE = "/manage/baseline"
 
 /** Where every e2e tournament is played. */
-export const JOIN_DETAILS = "Join the E2E Discord at https://discord.gg/e2e and check in at #lobby."
+export const JOIN_DETAILS = "E2E Tennis Club, courts 1 and 2. Check in at the front desk 15 minutes before the start."
 
 /** Creates and publishes a Baseline tournament as an admin; returns its workspace URL and public slug. */
 export async function createTournament(
@@ -36,13 +36,13 @@ export async function createTournament(
     stream,
   }: {
     name: string
-    /** As the format picker lists it, e.g. "1v1" or "5v5 (teams of 5)". */
+    /** As the format picker lists it, "Singles" or "Doubles". */
     format: string
     /** Default: the format's first court surface, which the form picks by itself. */
     mode?: string
     maxEntries?: string
     fee?: string
-    /** A Discord or Twitch link where everyone can watch. */
+    /** A Twitch link where everyone can watch. */
     stream?: string
   }
 ) {
@@ -50,7 +50,7 @@ export async function createTournament(
   await page.getByLabel("Tournament name").fill(name)
   await page.getByLabel("Format").selectOption({ label: format })
   if (mode) await page.getByRole("radio", { name: new RegExp(`^${mode}`) }).check()
-  await page.getByLabel("How to join").fill(JOIN_DETAILS)
+  await page.getByLabel("Where to play").fill(JOIN_DETAILS)
   if (stream) await page.getByLabel("Stream link (optional)").fill(stream)
   await page.getByLabel(/^Max (players|teams)$/).fill(maxEntries)
   await page.getByLabel("Entry fee per player").fill(fee)
@@ -81,14 +81,14 @@ export function matchButton(page: Page, label: string) {
     .getByRole("button", { name: new RegExp(`Enter or edit the ${label} result$`) })
 }
 
-/** Enters a 2-0 series for the match with this label, the first listed side winning unless `winner` says otherwise. */
+/** Enters a 2-0 best-of-three for the match with this label, the first listed side winning unless `winner` says otherwise. */
 export async function enterResult(page: Page, label: string, winner: 0 | 1 = 0) {
   await matchButton(page, label).click()
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("radio").nth(winner).click()
-  const games = winner === 0 ? ["2", "0"] : ["0", "2"]
-  await dialog.getByRole("spinbutton").nth(0).fill(games[0])
-  await dialog.getByRole("spinbutton").nth(1).fill(games[1])
+  const sets = winner === 0 ? ["2", "0"] : ["0", "2"]
+  await dialog.getByRole("spinbutton").nth(0).fill(sets[0])
+  await dialog.getByRole("spinbutton").nth(1).fill(sets[1])
   await dialog.getByRole("button", { name: "Save result" }).click()
   await expect(page.getByText(`${label} result saved`)).toBeVisible()
   await expect(dialog).toBeHidden()
