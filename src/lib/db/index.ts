@@ -21,9 +21,9 @@ function createPool() {
 }
 
 // Reuse one pool across hot reloads in development.
-const globalForDb = globalThis as unknown as { nexusPool?: Pool }
-const pool = globalForDb.nexusPool ?? createPool()
-if (process.env.NODE_ENV !== "production") globalForDb.nexusPool = pool
+const globalForDb = globalThis as unknown as { baselinePool?: Pool }
+const pool = globalForDb.baselinePool ?? createPool()
+if (process.env.NODE_ENV !== "production") globalForDb.baselinePool = pool
 
 export const db: Database = drizzle({ client: pool, schema, casing: "snake_case" })
 /** The underlying connection pool (scripts call pool.end() when done). */

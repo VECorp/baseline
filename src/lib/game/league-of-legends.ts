@@ -1,4 +1,4 @@
-// League of Legends, the one game Nexus runs. This is how it starts out; admins
+// League of Legends, the one game Baseline runs. This is how it starts out; admins
 // tune formats, modes, ranks and roles under Admin > Game.
 import type { GameInput } from "./game-input"
 

@@ -8,7 +8,7 @@ test.use({ storageState: ADMIN_STATE })
 async function setHosting(page: Page, open: boolean) {
   await page.goto("/admin/settings")
   const form = page.locator("form").filter({ has: page.getByRole("radiogroup", { name: "Who can host" }) })
-  const choice = form.getByRole("radio", { name: open ? /Anyone with a confirmed email/ : /Hosts Nexus sets up/ })
+  const choice = form.getByRole("radio", { name: open ? /Anyone with a confirmed email/ : /Hosts Baseline sets up/ })
   if ((await choice.getAttribute("aria-checked")) === "true") return
   await choice.click()
   await form.getByRole("button", { name: "Save" }).click()
@@ -31,7 +31,7 @@ test("with hosting open, a new player starts a host page and a tournament, and p
   try {
     // Someone new signs up and confirms their email.
     const player = await context.newPage()
-    const email = `host.${run}@test.nexus.local`
+    const email = `host.${run}@test.baseline.local`
     await player.goto("/sign-up")
     await player.getByLabel("Name").fill("Riley Host")
     await player.getByLabel("Email").fill(email)
@@ -61,7 +61,7 @@ test("with hosting open, a new player starts a host page and a tournament, and p
     await player.getByRole("button", { name: "Create draft" }).click()
     await player.waitForURL(new RegExp(`/manage/${handle}/tournaments/[0-9a-f-]{36}$`))
 
-    // Hosting closes before they publish: only hosts Nexus verified can.
+    // Hosting closes before they publish: only hosts Baseline verified can.
     await setHosting(page, false)
     await player.getByRole("button", { name: "Publish" }).click()
     const publish = player.getByRole("alertdialog")

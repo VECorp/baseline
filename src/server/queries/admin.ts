@@ -52,7 +52,7 @@ export type AdminTodo =
 /**
  * What needs an admin right now: players' reports and paused hosts to review,
  * Zelle and PayPal payments to confirm and refunds to send back (entry fees
- * are Nexus's), plus Nexus's own tournaments' drafts to review, live
+ * are Baseline's), plus Baseline's own tournaments' drafts to review, live
  * events, prizes to pay and payouts to recheck. Other hosts run their own.
  */
 const tournamentColumns = { tournamentId: tournaments.id, tournamentName: tournaments.name, hostHandle: hosts.handle }

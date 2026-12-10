@@ -75,9 +75,9 @@ async function Dashboard({ params }: { params: PageProps<"/manage/[host]">["para
         }
         description={
           host.official
-            ? "Nexus's own tournaments, run by its admins."
+            ? "Baseline's own tournaments, run by its admins."
             : managed.access === "admin"
-              ? "You're managing this host as a Nexus admin."
+              ? "You're managing this host as a Baseline admin."
               : `You're ${ROLE_WITH_ARTICLE[managed.access]} on the team.`
         }
         actions={newTournament}
@@ -178,7 +178,7 @@ function Strikes({
         <CardHeader>
           <CardDescription className="text-pretty">
             {pluralize(strikes.length, "strike")} {strikes.length === 1 ? "counts" : "count"} against {hostName}. Each
-            counts for {STRIKE_MONTHS} months, and {STRIKES_TO_PAUSE} pause a host until Nexus reviews them. If one was
+            counts for {STRIKE_MONTHS} months, and {STRIKES_TO_PAUSE} pause a host until Baseline reviews them. If one was
             a mistake, reply to the email it came with.
           </CardDescription>
         </CardHeader>

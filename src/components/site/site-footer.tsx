@@ -46,7 +46,7 @@ export function SiteFooter() {
       </div>
       {/* Riot's required notice for sites that use its game assets (the mode emblems). */}
       <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-pretty text-muted-foreground sm:px-6">
-        Nexus isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or anyone
+        Baseline isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or anyone
         officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties
         are trademarks or registered trademarks of Riot Games, Inc.
       </p>

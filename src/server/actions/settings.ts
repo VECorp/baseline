@@ -61,7 +61,7 @@ export const updatePaymentSettings = adminAction(paymentSettingsSchema, async ({
 })
 
 /**
- * Who can create a host page: only Nexus's admins (closed), or anyone with
+ * Who can create a host page: only Baseline's admins (closed), or anyone with
  * a confirmed email (open). Hosts already set up keep their pages either way.
  */
 export const updateHostingSettings = adminAction(z.object({ open: z.boolean() }), async ({ open }) => {

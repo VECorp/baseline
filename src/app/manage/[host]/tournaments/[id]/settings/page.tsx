@@ -41,7 +41,7 @@ async function TournamentSettings({
   ])
   const data = await getTournamentFormValues(managed, timezone)
   if (!data || !summary) notFound()
-  // Players pay Nexus; hosts keep half of what the fees leave after prizes.
+  // Players pay Baseline; hosts keep half of what the fees leave after prizes.
   const fees: FeesMode = takesEntryFees(payments) ? "on" : "off"
 
   if (data.status === "completed" || data.status === "canceled") {

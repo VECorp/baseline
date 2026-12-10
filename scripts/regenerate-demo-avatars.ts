@@ -13,7 +13,7 @@ async function main() {
     .select({ userId: user.id, email: user.email, photoKey: playerProfiles.photoKey })
     .from(user)
     .innerJoin(playerProfiles, eq(playerProfiles.userId, user.id))
-    .where(like(user.email, "%@demo.nexus.local"))
+    .where(like(user.email, "%@demo.baseline.local"))
   for (const [index, row] of rows.entries()) {
     const photo = await putPublicFile(
       `players/${row.userId}/photo.webp`,

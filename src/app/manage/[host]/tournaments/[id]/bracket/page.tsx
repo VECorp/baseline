@@ -60,7 +60,7 @@ async function BracketAdmin({ params }: { params: PageProps<"/manage/[host]/tour
     getTournamentMoney(managed),
     getAppTimezone(),
     listLateConfirmedPlayers(managed),
-    // Entry fees are Nexus's to confirm.
+    // Entry fees are Baseline's to confirm.
     managed.access === "admin" ? listPaymentsToConfirm(managed.id) : [],
   ])
   if (!tournament) notFound()

@@ -11,10 +11,10 @@ import { ActionError, NOT_FOUND } from "@/server/errors"
 import { hostRunners, hostTeam } from "./notifications"
 import { notify } from "./notify"
 
-// What Nexus admins do to hosts: vouch for them (verify), suspend and
+// What Baseline admins do to hosts: vouch for them (verify), suspend and
 // reinstate them, and move a tournament from one host to another.
 
-/** Locks a community host's row (Nexus's own host is always verified and active). */
+/** Locks a community host's row (Baseline's own host is always verified and active). */
 async function lockCommunityHost(tx: Executor, hostId: string) {
   const [host] = await tx
     .select({
@@ -30,7 +30,7 @@ async function lockCommunityHost(tx: Executor, hostId: string) {
     .for("update")
     .limit(1)
   if (!host) throw new ActionError(NOT_FOUND)
-  if (host.official) throw new ActionError("Nexus's own host is always verified and active.")
+  if (host.official) throw new ActionError("Baseline's own host is always verified and active.")
   return host
 }
 
@@ -49,8 +49,8 @@ export async function setHostVerified(hostId: string, verified: boolean) {
         kind: "host",
         title: verified ? `${host.name} is verified` : `${host.name} is no longer verified`,
         body: verified
-          ? `Nexus verified ${host.name}. Its page shows the verified badge, and it can create tournaments any time.`
-          : `Nexus took away ${host.name}'s verified badge.${
+          ? `Baseline verified ${host.name}. Its page shows the verified badge, and it can create tournaments any time.`
+          : `Baseline took away ${host.name}'s verified badge.${
               settings?.open ? "" : " While hosting is invite-only, it can't create or publish new tournaments."
             }`,
         href: manageHostPath(host.handle),
@@ -62,7 +62,7 @@ export async function setHostVerified(hostId: string, verified: boolean) {
 }
 
 /**
- * Suspends a host: its team can't open the workspace, and Nexus runs its
+ * Suspends a host: its team can't open the workspace, and Baseline runs its
  * tournaments. Everyone on the team hears why.
  */
 export async function suspendHost(hostId: string, reason: string, now: Date) {
@@ -80,7 +80,7 @@ export async function suspendHost(hostId: string, reason: string, now: Date) {
       userId: person.id,
       kind: "host",
       title: `${host.name} is suspended`,
-      body: `Nexus suspended ${host.name}, so its team can't open the workspace for now. Why: ${reason}`,
+      body: `Baseline suspended ${host.name}, so its team can't open the workspace for now. Why: ${reason}`,
       href: null,
       email: {
         to: person.email,
@@ -109,7 +109,7 @@ export async function reinstateHost(hostId: string, now: Date) {
       userId: person.id,
       kind: "host",
       title: `${host.name} is active again`,
-      body: `Nexus reinstated ${host.name}, so you can create and publish tournaments again.`,
+      body: `Baseline reinstated ${host.name}, so you can create and publish tournaments again.`,
       href: path,
       email: {
         to: person.email,
@@ -126,7 +126,7 @@ const MOVABLE = new Set(["draft", "published", "in_progress"])
 /**
  * Moves a tournament that hasn't finished to another active host, which runs
  * it from then on. Finished ones stay with the host that ran them (they're its
- * track record), and ones with entry fees stay with Nexus, which players
+ * track record), and ones with entry fees stay with Baseline, which players
  * pay.
  */
 export async function moveTournament(tournamentId: string, toHostId: string) {
@@ -165,9 +165,9 @@ export async function moveTournament(tournamentId: string, toHostId: string) {
       })
     }
     if (!to.official && t.entryFeeCents > 0) {
-      throw new ActionError("Tournaments with an entry fee stay with Nexus for now, since players pay Nexus.")
+      throw new ActionError("Tournaments with an entry fee stay with Baseline for now, since players pay Baseline.")
     }
-    // Nexus never checks in to its own tournaments.
+    // Baseline never checks in to its own tournaments.
     await tx
       .update(tournaments)
       .set({ hostId: to.id, ...(to.official ? { checkInRequired: false } : {}) })
@@ -183,7 +183,7 @@ export async function moveTournament(tournamentId: string, toHostId: string) {
         userId: person.id,
         kind: "host",
         title: `${to.name} runs ${tournament.name} now`,
-        body: `Nexus moved ${tournament.name} from ${from.name} to ${to.name}, so your team runs it from now on.`,
+        body: `Baseline moved ${tournament.name} from ${from.name} to ${to.name}, so your team runs it from now on.`,
         href: path,
         email: {
           to: person.email,
@@ -205,7 +205,7 @@ export async function moveTournament(tournamentId: string, toHostId: string) {
         userId: person.id,
         kind: "host",
         title: `${tournament.name} moved to ${to.name}`,
-        body: `Nexus moved ${tournament.name} to ${to.name}, which runs it from now on.`,
+        body: `Baseline moved ${tournament.name} to ${to.name}, which runs it from now on.`,
         href: null,
         email: null,
       })

@@ -142,7 +142,7 @@ describe("strikes", () => {
     expect(email.subject).toBe("Rift Rivals got a strike")
     expect(email.text).toContain("A player's report was upheld: Prize not delivered")
     expect(email.text).toContain("The shirts never came.")
-    expect(email.text).toContain("A second one pauses it until Nexus reviews them.")
+    expect(email.text).toContain("A second one pauses it until Baseline reviews them.")
     expect(await titlesFor(people.reporter.id)).toEqual(["We reviewed your report about " + first.name])
     // Its team sees the strike in the workspace.
     const managed = await authorizeHost(session(people.scorekeeper), { hostId: host.id }, "view")
@@ -178,7 +178,7 @@ describe("strikes", () => {
     })
   })
 
-  it("come once per tournament, never to Nexus's own host, and stop counting after 12 months", async () => {
+  it("come once per tournament, never to Baseline's own host, and stop counting after 12 months", async () => {
     const [t, later] = [await tournamentFor(host), await tournamentFor(host)]
     const official = await tournamentFor()
     asAdmin()
@@ -189,7 +189,7 @@ describe("strikes", () => {
     expect(await strikesOf(host.id)).toHaveLength(1)
     expect(await titlesFor(people.other.id)).toEqual([`We reviewed your report about ${t.name}`])
 
-    // Nexus runs its own tournaments: nothing to strike.
+    // Baseline runs its own tournaments: nothing to strike.
     const ours = await resolveReport({
       reportId: (await createReport(official, people.reporter)).id,
       outcome: "upheld",
@@ -346,10 +346,10 @@ describe("a host's standing", () => {
     expect(await reinstateHost({ hostId: host.id })).toEqual({ ok: false, error: "Rift Rivals is already active." })
   })
 
-  it("is out of reach for Nexus's own host", async () => {
+  it("is out of reach for Baseline's own host", async () => {
     const [official] = await db.select().from(hosts).where(eq(hosts.official, true))
     asAdmin()
-    const untouchable = { ok: false, error: "Nexus's own host is always verified and active." }
+    const untouchable = { ok: false, error: "Baseline's own host is always verified and active." }
     expect(await verifyHost({ hostId: official.id, verified: false })).toEqual(untouchable)
     expect(await suspendHost({ hostId: official.id, reason: "Testing" })).toEqual(untouchable)
     expect(await reinstateHost({ hostId: official.id })).toEqual(untouchable)
@@ -380,7 +380,7 @@ describe("moving a tournament", () => {
     expect(await titlesFor(people.owner.id)).toEqual([`${t.name} moved to Northside Smash`])
   })
 
-  it("to Nexus turns check-in off, since Nexus never checks in", async () => {
+  it("to Baseline turns check-in off, since Baseline never checks in", async () => {
     const t = await tournamentFor(host, { checkInRequired: true })
     const [official] = await db.select().from(hosts).where(eq(hosts.official, true))
     asAdmin()
@@ -411,7 +411,7 @@ describe("moving a tournament", () => {
     })
     expect(await moveTournament({ tournamentId: paid.id, hostId: host.id })).toMatchObject({
       ok: false,
-      error: expect.stringContaining("entry fee stay with Nexus"),
+      error: expect.stringContaining("entry fee stay with Baseline"),
     })
     await db.update(tournaments).set({ status: "completed" }).where(eq(tournaments.id, t.id))
     const other = await createHost({ name: "Northside Smash", verified: true })

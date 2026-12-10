@@ -48,7 +48,7 @@ async function WorkspaceGate({
     listMyHosts(user.id),
   ])
   if (!host) return null
-  // Admins can also reach Nexus's own host from the hub.
+  // Admins can also reach Baseline's own host from the hub.
   const otherHosts = mine.filter((h) => h.id !== host.id).length + (user.role === "admin" && !host.official ? 1 : 0)
   const canOwn = managed.access === "admin" || managed.access === "owner"
 
@@ -76,8 +76,8 @@ async function WorkspaceGate({
               <LuCirclePause className="text-amber-600 dark:text-amber-500" aria-hidden />
               <AlertTitle>{host.name} is paused</AlertTitle>
               <AlertDescription>
-                {host.statusReason ?? "Nexus is reviewing its strikes."} Its tournaments keep running, but it can&apos;t
-                create or publish new ones until Nexus reinstates it.
+                {host.statusReason ?? "Baseline is reviewing its strikes."} Its tournaments keep running, but it can&apos;t
+                create or publish new ones until Baseline reinstates it.
               </AlertDescription>
             </Alert>
           ) : host.status === "suspended" ? (
@@ -85,7 +85,7 @@ async function WorkspaceGate({
             <Alert variant="destructive" className="mb-6">
               <LuBan aria-hidden />
               <AlertTitle>{host.name} is suspended</AlertTitle>
-              <AlertDescription>{host.statusReason ?? "Nexus is running its tournaments for now."}</AlertDescription>
+              <AlertDescription>{host.statusReason ?? "Baseline is running its tournaments for now."}</AlertDescription>
             </Alert>
           ) : null}
           {children}

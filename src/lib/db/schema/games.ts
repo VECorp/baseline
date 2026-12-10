@@ -16,7 +16,7 @@ import type { MatchmakingConfig } from "@/lib/game/config"
 import { id, timestamps } from "./columns"
 
 /**
- * The game Nexus runs tournaments in: League of Legends, the only row. Its
+ * The game Baseline runs tournaments in: League of Legends, the only row. Its
  * formats, game modes, ranks and roles live in the tables below, so admins can
  * tune them without a deploy.
  */

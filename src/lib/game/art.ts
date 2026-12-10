@@ -41,7 +41,7 @@ const OTHER_PATTERNS: ArtPattern[] = ["hex", "runes", "shards"]
 /** The game's own look, for anything that isn't one mode: hextech teal and gold on hex tiles. */
 export const GAME_ART: ArtStyle = { palette: PALETTES.hextech, pattern: "hex" }
 
-/** Nexus's own pages (lists, the home page): indigo night, brand violet with a cyan rim light, hex tiles. */
+/** Baseline's own pages (lists, the home page): indigo night, brand violet with a cyan rim light, hex tiles. */
 export const BRAND_ART: ArtStyle = {
   palette: { deep: "#090716", mid: "#221452", vivid: "#8b5cf6", accent: "#38e1f0", line: "#ece8ff" },
   pattern: "hex",

@@ -26,7 +26,7 @@ export type AdminRegistrationRow = {
   id: string
   userId: string
   name: string
-  /** Only Nexus admins see players' emails; hosts see their names and player cards. */
+  /** Only Baseline admins see players' emails; hosts see their names and player cards. */
   email: string | null
   handle: string | null
   photoUrl: string | null

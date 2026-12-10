@@ -14,7 +14,7 @@ import {
 
 /** Achievements shown on player cards. Earned automatically from results. */
 export const BADGES = {
-  debut: { label: "Debut", description: "Played a first Nexus tournament", Icon: LuSparkles },
+  debut: { label: "Debut", description: "Played a first Baseline tournament", Icon: LuSparkles },
   "first-win": { label: "First Blood", description: "Won a first match", Icon: LuFlag },
   podium: { label: "Podium", description: "Finished in the top 3", Icon: LuMedal },
   champion: { label: "Champion", description: "Won a tournament", Icon: LuTrophy },

@@ -63,7 +63,7 @@ export function TournamentForm({
   /** Players have registered: format, game mode and fee can't change. */
   locked?: boolean
   fees: FeesMode
-  /** A Nexus admin is editing (they can turn payments on in Settings). */
+  /** A Baseline admin is editing (they can turn payments on in Settings). */
   admin?: boolean
   /** A community host's: half of what the fees leave after prizes is theirs. */
   hostShare?: boolean
@@ -594,7 +594,7 @@ function PayoutSection({
             {hostShare ? (
               <>
                 and the {formatMoney(cut.leftoverCents)} left is split: {formatMoney(cut.hostCents)} to you,{" "}
-                {formatMoney(cut.nexusCents)} to Nexus.
+                {formatMoney(cut.baselineCents)} to Baseline.
               </>
             ) : (
               <>the house keeps {formatMoney(fullPoolCents - totalPaid)}.</>

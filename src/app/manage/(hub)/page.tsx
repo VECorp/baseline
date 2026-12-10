@@ -74,7 +74,7 @@ async function Hub() {
               {official ? (
                 <HostRow
                   host={{ ...official, avatarUrl: null, official: true }}
-                  detail="Nexus's own tournaments. Admins run them."
+                  detail="Baseline's own tournaments. Admins run them."
                 />
               ) : null}
               {hosts.map((host) => (
@@ -83,7 +83,7 @@ async function Hub() {
                   host={host}
                   detail={
                     host.status === "suspended"
-                      ? `${ROLE_LABEL[host.role]} · Nexus is running its tournaments for now`
+                      ? `${ROLE_LABEL[host.role]} · Baseline is running its tournaments for now`
                       : ROLE_LABEL[host.role]
                   }
                   status={host.status}

@@ -1,5 +1,5 @@
-// What every Nexus database starts with: the settings row, League of Legends
-// and Nexus's official host. Every tournament belongs to a host, and a canceled
+// What every Baseline database starts with: the settings row, League of Legends
+// and Baseline's official host. Every tournament belongs to a host, and a canceled
 // tournament records who canceled it.
 import { eq, sql } from "drizzle-orm"
 import { beforeEach, describe, expect, it } from "vitest"
@@ -33,7 +33,7 @@ describe("the baseline", () => {
       { id: first.gameId, ...GAME },
     ])
     const official = await db.select().from(hosts).where(eq(hosts.official, true))
-    expect(official).toEqual([expect.objectContaining({ handle: "nexus", name: "Nexus", verified: true })])
+    expect(official).toEqual([expect.objectContaining({ handle: "baseline", name: "Baseline", verified: true })])
     expect(first.officialHostId).toBe(official[0].id)
   })
 

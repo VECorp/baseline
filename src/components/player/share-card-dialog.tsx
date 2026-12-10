@@ -42,12 +42,12 @@ export function ShareCardDialog({
 
   async function share() {
     const url = `${window.location.origin}/players/${handle}`
-    const text = `Check out ${name}'s player card on Nexus`
+    const text = `Check out ${name}'s player card on Baseline`
     if (!navigator.share) return copyLink()
     setSharing(true)
     try {
       const response = await fetch(imagePath)
-      const file = new File([await response.blob()], `nexus-${handle}.png`, { type: "image/png" })
+      const file = new File([await response.blob()], `baseline-${handle}.png`, { type: "image/png" })
       const data = navigator.canShare?.({ files: [file] })
         ? { files: [file], title: name, text, url }
         : { title: name, text, url }

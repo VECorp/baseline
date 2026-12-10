@@ -9,8 +9,8 @@ import { addPlayer, ADMIN_STATE, createTournament, latestEmail, runId, seriousVi
 test.use({ storageState: ADMIN_STATE })
 
 const REGISTERED = ["Imani Brooks", "Kofi Ward"]
-const WAITING = { email: "ethan.mensah@demo.nexus.local", name: "Ethan Mensah" }
-const STREAM = "https://www.twitch.tv/nexus-e2e"
+const WAITING = { email: "ethan.mensah@demo.baseline.local", name: "Ethan Mensah" }
+const STREAM = "https://www.twitch.tv/baseline-e2e"
 
 test("a full tournament takes a wait list, and the next person gets a spot that opens", async ({ browser, page }) => {
   const name = `E2E Wait ${runId()}`

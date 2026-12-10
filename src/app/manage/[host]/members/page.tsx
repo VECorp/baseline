@@ -28,7 +28,7 @@ export default function TeamPage({ params }: PageProps<"/manage/[host]/members">
 async function Team({ params }: { params: PageProps<"/manage/[host]/members">["params"] }) {
   const { host: handle } = await params
   const host = await requireManagedHost(handle, "view")
-  // Admins run Nexus's own host through their role: it has no team.
+  // Admins run Baseline's own host through their role: it has no team.
   if (host.official) notFound()
   const [team, timezone, user] = await Promise.all([listHostTeam(host), getAppTimezone(), getCurrentUser()])
   const canManage = roleAllows(host.access, "own")

@@ -51,7 +51,7 @@ export function TimezoneForm({ current, groups }: { current: string; groups: Zon
           ))}
         </NativeSelect>
         <FieldDescription>
-          Every date and time on Nexus is shown in this zone, and admins enter tournament times in it. Times already set
+          Every date and time on Baseline is shown in this zone, and admins enter tournament times in it. Times already set
           keep their moment and simply display in the new zone.
         </FieldDescription>
       </Field>

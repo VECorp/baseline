@@ -24,7 +24,7 @@ export default function AdminUsersPage({ searchParams }: PageProps<"/admin/users
     <>
       <PageHeader
         title="Players"
-        description="Everyone with a Nexus account. Open a player to view or correct their profile."
+        description="Everyone with a Baseline account. Open a player to view or correct their profile."
       />
       <Suspense>
         <ListToolbar

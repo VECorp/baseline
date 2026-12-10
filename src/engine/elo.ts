@@ -1,5 +1,5 @@
 /**
- * Elo ratings from actual Nexus results.
+ * Elo ratings from actual Baseline results.
  *
  * Ratings are derived data: they are always rebuilt by replaying every rated
  * match in order, so a corrected result or profile change never leaves stale

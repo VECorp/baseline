@@ -26,7 +26,7 @@ export async function getPaymentSettings(): Promise<PaymentSettings> {
   }
 }
 
-/** Who can create a host page: Nexus's admins only (closed), or anyone with a confirmed email (open). */
+/** Who can create a host page: Baseline's admins only (closed), or anyone with a confirmed email (open). */
 export async function getHostingSettings() {
   await io()
   await requireAdmin()

@@ -68,7 +68,7 @@ function tournamentInput(formatId: string, modeId: string | null): TournamentInp
     description: null,
     startsAt: utcToLocalInput(new Date(now + 7 * DAY), TZ),
     registrationDeadline: utcToLocalInput(new Date(now + 6 * DAY), TZ),
-    onlineDetails: "Discord: discord.gg/nexus, lobby Rift Night",
+    onlineDetails: "Discord: discord.gg/baseline, lobby Rift Night",
     streamUrl: null,
     maxEntries: 8,
     entryFee: 10,
@@ -246,10 +246,10 @@ describe("the game", () => {
       "Players have registered, so the format and game mode can't change."
     )
     // Everything else can still be edited.
-    const unchanged = tournamentInputSchema.parse({ ...form.values, onlineDetails: "Lobby moved to Nexus #2" })
+    const unchanged = tournamentInputSchema.parse({ ...form.values, onlineDetails: "Lobby moved to Baseline #2" })
     await db.transaction((tx) => updateTournament(tx, t.id, unchanged, TZ, new Date()))
     const [after] = await db.select().from(tournaments).where(eq(tournaments.id, t.id))
-    expect(after).toMatchObject({ onlineDetails: "Lobby moved to Nexus #2", modeId: mode("Summoner's Rift") })
+    expect(after).toMatchObject({ onlineDetails: "Lobby moved to Baseline #2", modeId: mode("Summoner's Rift") })
   })
 
   it("edits modes: remaps formats, adds a mode for a brand-new format, retires a used mode", async () => {

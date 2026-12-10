@@ -5,7 +5,7 @@ import { ADMIN_STATE, createTournament, runId, signIn } from "./helpers"
 // The winner's prize grows as players pay, without anyone reloading the page.
 
 test("the prize on a tournament page grows live when a player pays", async ({ page, browser }) => {
-  // Nexus's default prize rule: the winner takes 75% of entry fees, rounded up to the dollar.
+  // Baseline's default prize rule: the winner takes 75% of entry fees, rounded up to the dollar.
   const admin = await browser.newPage({ storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } })
   const { slug } = await createTournament(admin, {
     name: `E2E Live Prize ${runId()}`,
@@ -21,7 +21,7 @@ test("the prize on a tournament page grows live when a player pays", async ({ pa
   await expect(prize).toContainText("Be the first in")
 
   // A player registers and pays $10.
-  await signIn(page, "ethan.mensah@demo.nexus.local")
+  await signIn(page, "ethan.mensah@demo.baseline.local")
   await page.goto(`/tournaments/${slug}`)
   await page.getByRole("link", { name: /^Register/ }).click()
   await page.getByRole("button", { name: "Continue to payment" }).click()

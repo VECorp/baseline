@@ -15,7 +15,7 @@ import {
 } from "@/server/card-image"
 import { getPublicPlayer } from "@/server/queries/players"
 
-export const alt = "Nexus player card"
+export const alt = "Baseline player card"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -41,7 +41,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ han
           ...DISPLAY,
         }}
       >
-        NEXUS
+        BASELINE
       </div>,
       { ...size, fonts }
     )
@@ -75,7 +75,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ han
     >
       <CardArt player={card} photo={photo} width={CARD_WIDTH} />
       <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <div style={{ display: "flex", fontSize: 36, letterSpacing: 3, color: "#ffffff", ...DISPLAY }}>NEXUS</div>
+        <div style={{ display: "flex", fontSize: 36, letterSpacing: 3, color: "#ffffff", ...DISPLAY }}>BASELINE</div>
         {card.nickname ? (
           <div style={{ display: "flex", marginTop: 28, fontSize: 30, fontWeight: 600, color: tokens.accent }}>
             {`“${card.nickname}”`}

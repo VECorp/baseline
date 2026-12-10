@@ -38,7 +38,7 @@ export type GameStats = {
   gamesLost: number | null
 }
 
-/** A player's League of Legends numbers on Nexus, or null before their first tournament. */
+/** A player's League of Legends numbers on Baseline, or null before their first tournament. */
 export async function getGameStats(userId: string): Promise<GameStats | null> {
   await io()
   const [played, [entered], finishes] = await Promise.all([

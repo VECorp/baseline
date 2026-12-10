@@ -608,13 +608,13 @@ describe("roles and standing", () => {
     const { owner, host, t } = await hostWithEvent({ status: "paused" })
     signIn(owner)
     const form = (await getTournamentFormValues(await managedByAdmin(t.id), TZ))!.values
-    const paused = expect.stringContaining("is paused until Nexus reviews its strikes")
+    const paused = expect.stringContaining("is paused until Baseline reviews its strikes")
     expect(await ACTIONS.createTournament({ hostId: host.id, tournament: form })).toMatchObject({ error: paused })
     expect((await ACTIONS.generateTournamentBrackets({ tournamentId: t.id })).ok).toBe(true)
     expect((await ACTIONS.cancelTournament({ tournamentId: t.id, reason: "Not enough players" })).ok).toBe(true)
   })
 
-  it("records a host's own cancellation as the host's, and an admin's as Nexus's", async () => {
+  it("records a host's own cancellation as the host's, and an admin's as Baseline's", async () => {
     const { owner, t } = await hostWithEvent()
     const other = await createTournamentFor(game, { format: "1v1", host: (await hostWithEvent()).host })
     signIn(owner)
@@ -656,10 +656,10 @@ describe("roles and standing", () => {
     })
     for (let i = 0; i < 10; i++) await registerPaid(t, await createPlayer(game))
     const asHost = await getTournamentCut(await managedBy(session(owner), t.id))
-    expect(asHost).toMatchObject({ feesCents: 10_000, prizesCents: 5_000, hostCents: 2_500, nexusCents: 2_500 })
+    expect(asHost).toMatchObject({ feesCents: 10_000, prizesCents: 5_000, hostCents: 2_500, baselineCents: 2_500 })
     const asAdmin = await getTournamentCut(await managedByAdmin(t.id))
-    expect(asAdmin).toMatchObject({ hostCents: 2_500, nexusCents: 2_500, settled: false })
-    // Nexus's own tournaments have no host to share with.
+    expect(asAdmin).toMatchObject({ hostCents: 2_500, baselineCents: 2_500, settled: false })
+    // Baseline's own tournaments have no host to share with.
     const own = await createTournamentFor(game, { format: "1v1", fee: 10, payoutKind: "percent", payoutPlaces: [50] })
     expect(await getTournamentCut(await managedByAdmin(own.id))).toBeNull()
   })
@@ -670,10 +670,10 @@ describe("roles and standing", () => {
     expect(asHost).toHaveLength(4)
     expect(asHost.every((r) => r.email === null && r.name)).toBe(true)
     const asAdmin = await listTournamentRegistrations(await managedByAdmin(t.id))
-    expect(asAdmin.every((r) => r.email?.endsWith("@test.nexus.local"))).toBe(true)
+    expect(asAdmin.every((r) => r.email?.endsWith("@test.baseline.local"))).toBe(true)
   })
 
-  it("ignores members of Nexus's own host: admins run it", async () => {
+  it("ignores members of Baseline's own host: admins run it", async () => {
     const official = await createTournamentFor(game, { format: "1v1", fee: 0, payoutPlaces: [] })
     const stray = await createPlayer(game)
     const [host] = await db.select().from(hosts).where(eq(hosts.official, true))

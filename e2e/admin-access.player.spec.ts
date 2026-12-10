@@ -7,8 +7,8 @@ import { ADMIN_STATE, signIn } from "./helpers"
 // request an admin's browser sends when switching tabs (a layout's check
 // doesn't stop its pages from rendering).
 
-const ME = "ethan.mensah@demo.nexus.local"
-const EMAIL = /[a-z0-9.+-]+@(demo|test)\.nexus\.local/g
+const ME = "ethan.mensah@demo.baseline.local"
+const EMAIL = /[a-z0-9.+-]+@(demo|test)\.baseline\.local/g
 const othersEmails = (body: string) => [...new Set(body.match(EMAIL) ?? [])].filter((e) => e !== ME)
 
 const ADMIN_PAGES = [
@@ -18,10 +18,10 @@ const ADMIN_PAGES = [
   "/admin/tournaments",
   "/admin/settings",
   "/admin/game",
-  // Nexus's own workspace is for admins only.
-  "/manage/nexus",
-  "/manage/nexus/tournaments",
-  "/manage/nexus/tournaments/new",
+  // Baseline's own workspace is for admins only.
+  "/manage/baseline",
+  "/manage/baseline/tournaments",
+  "/manage/baseline/tournaments/new",
 ]
 
 test("admin pages show players a 404 and none of anyone's data", async ({ page }) => {

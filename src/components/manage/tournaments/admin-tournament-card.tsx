@@ -2,7 +2,7 @@ import { MoveTournamentButton } from "@/components/admin/hosts/move-tournament-b
 import { FeatureToggle } from "@/components/admin/feature-toggle"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
-/** What only Nexus admins do with a tournament: feature it on the home page, or hand it to another host. */
+/** What only Baseline admins do with a tournament: feature it on the home page, or hand it to another host. */
 export function AdminTournamentCard({
   tournament,
   host,
@@ -11,12 +11,12 @@ export function AdminTournamentCard({
   host: { id: string; name: string; official: boolean }
 }) {
   const listed = tournament.status === "published" || tournament.status === "in_progress"
-  // Players pay Nexus, so a tournament with an entry fee can't leave its own host.
+  // Players pay Baseline, so a tournament with an entry fee can't leave its own host.
   const movable = !(host.official && tournament.entryFeeCents > 0)
   return (
     <Card className="[--card-spacing:--spacing(5)]">
       <CardHeader>
-        <CardTitle className="text-base font-semibold">Nexus admin</CardTitle>
+        <CardTitle className="text-base font-semibold">Baseline admin</CardTitle>
         <CardDescription>Only admins see this.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col divide-y">
@@ -41,7 +41,7 @@ export function AdminTournamentCard({
             <p className="text-muted-foreground">
               {movable
                 ? `${host.name} runs it. Move it to hand it to another host.`
-                : `${host.name} runs it. It has an entry fee, so it stays with Nexus.`}
+                : `${host.name} runs it. It has an entry fee, so it stays with Baseline.`}
             </p>
           </div>
           {movable ? (

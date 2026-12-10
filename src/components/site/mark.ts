@@ -1,4 +1,4 @@
-// The Nexus mark: a crystal inside a hexagon, like the nexus each team defends.
+// The Baseline mark: a crystal inside a hexagon, like the baseline each team defends.
 // One drawing in a 24x24 box, shared by the logo (logo.tsx), the favicon and app
 // icons (src/server/brand-mark.ts) and the faded emblem in generated art.
 

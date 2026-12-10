@@ -5,27 +5,27 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: nexus
-      POSTGRES_PASSWORD: nexus
-      POSTGRES_DB: nexus
+      POSTGRES_USER: baseline
+      POSTGRES_PASSWORD: baseline
+      POSTGRES_DB: baseline
     ports:
-      - "54329:5432"
+      - "3610:5432"
     volumes:
-      - nexus-postgres-data:/var/lib/postgresql/data
+      - baseline-postgres-data:/var/lib/postgresql/data
       - ./scripts/db/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nexus -d nexus"]
+      test: ["CMD-SHELL", "pg_isready -U baseline -d baseline"]
       interval: 2s
       timeout: 3s
       retries: 30
 
-  # Catches every email sent in development: http://localhost:8025
+  # Catches every email sent in development: http://localhost:3612
   mailpit:
     image: axllent/mailpit:latest
     restart: unless-stopped
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "3611:1025"
+      - "3612:8025"
 
 volumes:
-  nexus-postgres-data:
+  baseline-postgres-data:

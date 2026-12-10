@@ -23,7 +23,7 @@ import { PlayerCardLink } from "@/components/player-card/player-card-link"
 import { CardGridSkeleton } from "@/components/skeletons"
 import { Carousel, type CarouselSlide } from "@/components/site/carousel"
 import { HeroTicker } from "@/components/site/hero"
-import { NexusMark } from "@/components/site/logo"
+import { BaselineMark } from "@/components/site/logo"
 import { SectionHeading } from "@/components/site/section-heading"
 import { Shelf } from "@/components/site/shelf"
 import { Countdown } from "@/components/tournaments/countdown"
@@ -67,14 +67,14 @@ const STEPS = [
 export default function HomePage() {
   return (
     <>
-      <h1 className="sr-only">Nexus: online League of Legends tournaments for real prize money</h1>
+      <h1 className="sr-only">Baseline: online League of Legends tournaments for real prize money</h1>
       <Suspense fallback={<Skeleton className="h-[30rem] rounded-none sm:h-[34rem] lg:h-[36rem]" />}>
         <Spotlight />
       </Suspense>
 
       <section aria-labelledby="intro-heading" className="relative overflow-hidden border-b">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid" />
-        <NexusMark className="pointer-events-none absolute -top-28 right-[-120px] hidden w-[560px] [mask-image:linear-gradient(to_right,transparent,black_40%),linear-gradient(to_bottom,black_50%,transparent)] [mask-composite:intersect] text-foreground/[0.05] md:block" />
+        <BaselineMark className="pointer-events-none absolute -top-28 right-[-120px] hidden w-[560px] [mask-image:linear-gradient(to_right,transparent,black_40%),linear-gradient(to_bottom,black_50%,transparent)] [mask-composite:intersect] text-foreground/[0.05] md:block" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:py-20">
           <div>
             <Badge variant="secondary" className="mb-5 gap-1.5">
@@ -82,7 +82,7 @@ export default function HomePage() {
               League of Legends · Online · Real prize money
             </Badge>
             <h2 id="intro-heading" className="headline text-[2.1rem] leading-[0.98] sm:text-5xl lg:text-[3.25rem]">
-              Climb the bracket. Defend your <span className="text-brand">nexus.</span>
+              Climb the bracket. Defend your <span className="text-brand">baseline.</span>
             </h2>
             <p className="mt-5 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
               Online League of Legends tournaments for every rank, from Iron to Master. We build fair brackets from your
@@ -140,7 +140,7 @@ export default function HomePage() {
         <SectionHeading
           id="players-heading"
           title="Top players"
-          description="The most wins on Nexus. Every card is a profile: open one."
+          description="The most wins on Baseline. Every card is a profile: open one."
           action={<ViewAll href="/leaderboards" label="Leaderboards" />}
         />
         <Suspense

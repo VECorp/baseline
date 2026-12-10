@@ -66,7 +66,7 @@ export const unpublishTournament = tournamentAction(
   }
 )
 
-/** Cancels a tournament and refunds everyone, by its host or by a Nexus admin. */
+/** Cancels a tournament and refunds everyone, by its host or by a Baseline admin. */
 export const cancelTournament = tournamentAction(
   z.object({ tournamentId: z.uuid(), reason: z.string().trim().max(500).optional() }),
   { key: "tournamentId", need: "run" },
@@ -107,7 +107,7 @@ export const removeTournamentCover = tournamentAction(
   }
 )
 
-/** Nexus admins put a tournament in the home page's featured carousel, or take it out. */
+/** Baseline admins put a tournament in the home page's featured carousel, or take it out. */
 export const featureTournament = tournamentAction(
   z.object({ tournamentId: z.uuid(), featured: z.boolean() }),
   { key: "tournamentId", need: "admin" },
@@ -118,7 +118,7 @@ export const featureTournament = tournamentAction(
   }
 )
 
-/** Nexus admins hand a tournament that hasn't finished to another host, which runs it from then on. */
+/** Baseline admins hand a tournament that hasn't finished to another host, which runs it from then on. */
 export const moveTournament = tournamentAction(
   z.object({ tournamentId: z.uuid(), hostId: z.uuid("Pick a host") }),
   { key: "tournamentId", need: "admin" },

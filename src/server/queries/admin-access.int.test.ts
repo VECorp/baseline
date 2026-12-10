@@ -66,7 +66,7 @@ const ADMIN_QUERIES: Record<string, () => Promise<unknown>> = {
   getGameFormValues: () => getGameFormValues(),
   listTournamentsForAdmin: () => listTournamentsForAdmin("all"),
   listHostsForAdmin: () => listHostsForAdmin({ q: "", filter: "all", page: 1 }),
-  getHostForAdmin: () => getHostForAdmin("nexus"),
+  getHostForAdmin: () => getHostForAdmin("baseline"),
   countHostsToReview: () => countHostsToReview(),
   listPausedHosts: () => listPausedHosts(),
   searchHostsToMoveTo: () => searchHostsToMoveTo(""),
@@ -94,7 +94,7 @@ const TOURNAMENT_QUERIES = {
   countInvitesToday: (t) => countInvitesToday(t),
 } satisfies Record<string, (t: Awaited<ReturnType<typeof requireManagedTournament>>) => Promise<unknown>>
 
-const PLAYER: TestUser = { id: randomUUID(), name: "Regular Player", email: "player@test.nexus.local" }
+const PLAYER: TestUser = { id: randomUUID(), name: "Regular Player", email: "player@test.baseline.local" }
 
 async function expectRefused(query: () => Promise<unknown>) {
   // notFound() throws an error whose digest marks it as a 404.

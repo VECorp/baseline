@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     // Player photos are cropped and resized in the browser (~150 KB); this leaves headroom.
     serverActions: { bodySizeLimit: "4mb" },
   },
-  // Nexus is League of Legends only, so the old sport pages send people to the tournaments.
+  // Baseline is League of Legends only, so the old sport pages send people to the tournaments.
   async redirects() {
     // :path* matches nothing too, so this covers /sports itself.
     return [{ source: "/sports/:path*", destination: "/tournaments", permanent: true }]

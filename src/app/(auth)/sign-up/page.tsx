@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Create your account" }
 export default function SignUpPage() {
   return (
     <AuthCard
-      title="Join Nexus"
+      title="Join Baseline"
       description="Make an account, build your player card and get in the next bracket."
       footer={
         <span>

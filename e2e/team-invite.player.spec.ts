@@ -5,8 +5,8 @@ import { ADMIN_STATE, createTournament, runId, signIn } from "./helpers"
 // A captain registers a duo and pays for both spots; a teammate joins through
 // the invite link, and the admin sees them both in.
 
-const CAPTAIN = "ethan.mensah@demo.nexus.local"
-const TEAMMATE = "diego.okafor@demo.nexus.local"
+const CAPTAIN = "ethan.mensah@demo.baseline.local"
+const TEAMMATE = "diego.okafor@demo.baseline.local"
 
 test("a teammate joins through the invite link on a spot the captain paid for", async ({ page, browser }) => {
   const admin = await browser.newPage({ storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } })

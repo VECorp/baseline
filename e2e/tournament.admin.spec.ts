@@ -50,7 +50,7 @@ test("an admin runs a tournament: players, bracket, results, a correction and pa
   await expect(page.getByText("SF 1 result saved")).toBeVisible()
   for (const match of ["Final", "3rd place"]) await enterResult(page, match)
 
-  // Prize money: Nexus's default rule pays the champion 75% of the $40 collected.
+  // Prize money: Baseline's default rule pays the champion 75% of the $40 collected.
   await page.goto(`${manageUrl}/prizes`)
   const champion = page
     .getByRole("region", { name: /payouts$/ })

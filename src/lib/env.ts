@@ -21,7 +21,7 @@ const schema = z
      * a local fake checkout for development and tests, refused in production.
      */
     PAYMENTS_PROVIDER: z.enum(["none", "mock"]).default(isProduction ? "none" : "mock"),
-    EMAIL_FROM: z.string().min(1).default("Nexus <hello@nexus.local>"),
+    EMAIL_FROM: z.string().min(1).default("Baseline <hello@baseline.local>"),
     /** Email goes through Resend when this is set, otherwise SMTP. With neither, email is off. */
     RESEND_API_KEY: optional,
     SMTP_URL: optional,

@@ -18,7 +18,7 @@ import { getAppTimezone } from "@/server/queries/settings"
 import { activeAdmins, notify } from "./notify"
 
 // What players hear about entry fees paid by Zelle or PayPal: in their
-// notifications on Nexus, and by email.
+// notifications on Baseline, and by email.
 
 async function loadPayment(paymentId: string) {
   const [row] = await db

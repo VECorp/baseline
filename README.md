@@ -1,4 +1,4 @@
-# Nexus
+# Baseline
 
 League of Legends tournaments for your community, run properly and played online. Players build a player card with their Riot ID, rank and main role, register and pay online, and play in fair brackets seeded from their rank, experience and results. Admins review and edit every bracket, enter results, and track prize money.
 
@@ -13,26 +13,26 @@ pnpm install
 pnpm dev
 ```
 
-That's it. `pnpm dev` starts Docker Desktop if it isn't running, sets up `.env.local`, the database and the demo data the first time, then opens http://localhost:3300. Later runs just start the app. Press Ctrl+C to stop.
+That's it. `pnpm dev` starts Docker Desktop if it isn't running, sets up `.env.local`, the database and the demo data the first time, then opens http://localhost:3600. Later runs just start the app. Press Ctrl+C to stop.
 
-- **Admin:** `admin@nexus.local` / `admin-password-1` (created on first run, only for a database on your machine), the super admin. The admin portal is at `/admin`, and Nexus's own tournaments are run in its host workspace at `/manage/nexus`.
-- **Demo players** sign in with `first.last@demo.nexus.local` and the password `demo-password`, e.g. `ethan.mensah@demo.nexus.local`.
-- **Demo host:** `jordan.rivera@demo.nexus.local` owns Late Night Rift, a community host with a co-host and a scorekeeper. Its workspace is at `/manage/late-night-rift`.
-- **Email:** everything the app sends locally lands in Mailpit at http://localhost:8025.
+- **Admin:** `admin@baseline.local` / `admin-password-1` (created on first run, only for a database on your machine), the super admin. The admin portal is at `/admin`, and Baseline's own tournaments are run in its host workspace at `/manage/baseline`.
+- **Demo players** sign in with `first.last@demo.baseline.local` and the password `demo-password`, e.g. `ethan.mensah@demo.baseline.local`.
+- **Demo host:** `jordan.rivera@demo.baseline.local` owns Late Night Rift, a community host with a co-host and a scorekeeper. Its workspace is at `/manage/late-night-rift`.
+- **Email:** everything the app sends locally lands in Mailpit at http://localhost:3612.
 - **Payments:** players pay by Zelle or PayPal once you turn them on under Admin > Settings, and you confirm each payment under Admin > Payments. Locally there's also a mock card checkout that behaves like a real one (see [Payments](#payments)).
 - **Admins and the super admin:** admins run the admin portal. The super admin can do all of that too, and is the only one who can make someone an admin or take it away (Admin > Players > a player > Make admin). The super admin is only ever made from the command line, `pnpm make-admin --super you@example.com`, so nobody can lock them out from inside the app; `pnpm make-admin you@example.com` makes a regular admin.
 
-The demo data is relative to the day it's created. Every demo player has a Riot ID, a rank, a main role and the year they started playing. Nexus runs finished tournaments with results and payouts (1v1, 2v2 and 3v3 ARAM and a 5v5 Summoner's Rift), one live tonight, one with a drafted bracket waiting for review, and a few open for registration. Late Night Rift runs three free events of its own: a finished 3v3, and an open 1v1 ARAM and 5v5. `pnpm db:seed --demo` adds whatever is missing at any time.
+The demo data is relative to the day it's created. Every demo player has a Riot ID, a rank, a main role and the year they started playing. Baseline runs finished tournaments with results and payouts (1v1, 2v2 and 3v3 ARAM and a 5v5 Summoner's Rift), one live tonight, one with a drafted bracket waiting for review, and a few open for registration. Late Night Rift runs three free events of its own: a finished 3v3, and an open 1v1 ARAM and 5v5. `pnpm db:seed --demo` adds whatever is missing at any time.
 
 ## Scripts
 
 | Command                                                   | What it does                                                                                                                                                                      |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                                | Dev server on port 3300 (`PORT=3301` for a second copy; on Linux capped at `DEV_MEMORY_MAX`, default 6G). Uses a database that's already running, otherwise starts docker compose |
+| `pnpm dev`                                                | Dev server on port 3600 (`PORT=3601` for a second copy; on Linux capped at `DEV_MEMORY_MAX`, default 6G). Uses a database that's already running, otherwise starts docker compose |
 | `pnpm build` / `pnpm start`                               | Production build and server                                                                                                                                                       |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format`            | ESLint, TypeScript, Prettier                                                                                                                                                      |
 | `pnpm test`                                               | Unit tests (bracket engine, payouts, ratings, helpers)                                                                                                                            |
-| `pnpm test:integration`                                   | Services against the `nexus_test` database (Docker must be running)                                                                                                               |
+| `pnpm test:integration`                                   | Services against the `baseline_test` database (Docker must be running)                                                                                                               |
 | `pnpm e2e`                                                | Playwright end-to-end and accessibility tests (starts the dev server with a 10G cap, or reuses one; a full run needs ~8.5 GB)                                                     |
 | `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Drizzle migrations and studio                                                                                                                                                     |
 | `pnpm db:seed [--demo]`                                   | League of Legends and settings, plus demo data with `--demo` (never in production)                                                                                                |
@@ -43,7 +43,7 @@ The demo data is relative to the day it's created. Every demo player has a Riot 
 
 - **Unit** (`pnpm test`): the pure bracket engine in `src/engine` (seeding and byes, strength from rank and experience, balanced teams, edits, best-of series scores, result corrections, placements, payout rounding, Elo), the game settings' validation and generated art, including property-based tests.
 - **Integration** (`pnpm test:integration`): real services against Postgres. They cover:
-  - the baseline every database starts with (settings, League of Legends and Nexus's official host), the migrations that moved existing data onto hosts and then onto League of Legends only, and the one that renamed sports to games without losing anything
+  - the baseline every database starts with (settings, League of Legends and Baseline's official host), the migrations that moved existing data onto hosts and then onto League of Legends only, and the one that renamed sports to games without losing anything
   - Riot IDs: needed to sign up (a host can still add a player without one), tidied up when saved, and one player per Riot ID whatever its case
   - the game: its starting formats, modes, ranks and roles; saving them from Admin > Game; which formats each mode is played in, editing and retiring modes and formats, renaming ranks (one players hold can't be removed), and locking a tournament's mode once players register
   - registrations racing for the last spot
@@ -58,14 +58,14 @@ The demo data is relative to the day it's created. Every demo player has a Riot 
   - a host's team: invites that wait for an answer (at most 20 at once), roles, leaving, and never losing the last owner, even when two owners step down at once
   - inviting players to a tournament: once per player, and at most 50 a day per host, even when sent at once
   - join details: shown only to players who are in, and sent with their confirmation
-  - drafted brackets announced to the host's owners and co-hosts (admins for Nexus's own)
+  - drafted brackets announced to the host's owners and co-hosts (admins for Baseline's own)
   - who may manage which tournament: every management action, aimed at another host's tournament, refuses that host's outsiders (other hosts' teams, strangers, invitees who haven't accepted, a suspended host) without changing a row; roles (scorekeepers only enter results); hosting closed or open; paused hosts; and services refusing rows from a tournament other than the one they were given
   - a bracket can't be published once its tournament is canceled, even mid-cancellation
   - entry staying free while there's no way to pay
   - Zelle and PayPal payments: reserving a spot, "I've sent it", confirming or declining, holds that run out, spots taken in the meantime, refunds owed after a cancellation, and a captain paying for the team
   - letting a player in free, asking the organizers to check a payment again, and notifications that match every email
   - the prize rule: the winner's 75% share, capped and rounded up to the dollar per player
-  - strikes: an upheld report gives one per tournament (none to Nexus's own host), two in 12 months pause the host even when they land at once, they stop counting after 12 months, and voiding one reinstates a host they paused
+  - strikes: an upheld report gives one per tournament (none to Baseline's own host), two in 12 months pause the host even when they land at once, they stop counting after 12 months, and voiding one reinstates a host they paused
   - reports: dismissing or upholding, and answering each only once when two admins answer at the same moment
   - a host's standing: verifying it and taking that back, suspending (the whole team is told why and shut out) and reinstating
   - moving a tournament to another host: its new team runs it and its old one loses it; finished tournaments, hosts in bad standing and entry fees going to a community host are refused
@@ -118,21 +118,21 @@ How the money works:
 
 - **Seat holds.** A card checkout holds a seat for 31 minutes. A payment that arrives after its hold lapsed is honored only if there's still room; otherwise it's refunded automatically and the payer is emailed.
 - **Refunds.** Only admins refund. A spot a captain paid for is refunded to the captain. A full refund takes the player out of the bracket: their opponent gets a bye, or a walkover if they had already played.
-- **Notifications.** Everything a player is emailed about their entry (how to pay, confirmations, refunds, cancellations, brackets) also lands in their notifications on Nexus, behind the bell in the header. Admins get theirs there too.
+- **Notifications.** Everything a player is emailed about their entry (how to pay, confirmations, refunds, cancellations, brackets) also lands in their notifications on Baseline, behind the bell in the header. Admins get theirs there too.
 - **Prize money** is tracked, not paid out by the app. Percent prizes count only confirmed payments. Admins mark payouts paid. If a result changes after a payout was paid, that payout is flagged for review instead of being changed silently.
 
 ## Wait list, host cut and stream link
 
 - **Wait list.** When a tournament is full, signed-in players can join its wait list (solo spots only). When a registered player drops out (a refund, a host removing them from a free tournament, a released hold, a declined payment), the first person in line gets the spot. Free entry: they're registered right away and emailed. Paid entry: the spot is held for 24 hours (or until registration closes) and they're emailed a link to register and pay; if they don't take it, it passes to the next person. Their rank is read when they get in, so seeding stays by rank. If nobody takes an open spot, the bracket is drafted with a bye. There are no extra days: a tournament keeps one start time.
 - **OP.GG.** A player's profile (and the host's registrations page) links to `op.gg/summoners/na/Name-TAG`, built from their Riot ID. NA only, just a link, nothing is verified or pulled from OP.GG.
-- **Hosts.** Hosting is free, and any host can charge an entry fee once a way to pay is on. What the entry fees leave after prizes is split 50/50 between the host and Nexus. The tournament overview shows the host their half and shows admins both. It's tracked, not paid by the app: Nexus pays the host's half the way it pays prizes.
+- **Hosts.** Hosting is free, and any host can charge an entry fee once a way to pay is on. What the entry fees leave after prizes is split 50/50 between the host and Baseline. The tournament overview shows the host their half and shows admins both. It's tracked, not paid by the app: Baseline pays the host's half the way it pays prizes.
 - **Stream link.** A tournament can name a Discord channel or Twitch stream (https only). It shows on the public tournament page.
 
 ## Riot (ranks, win rates, champions)
 
-With `RIOT_API_KEY` set, Nexus asks Riot's API about each player's Riot ID: whether it exists (a typo is caught when they save it), which server they play on (their OP.GG link uses it), their Solo/Duo rank, LP and record this season, and their top 3 champions by mastery. Their Solo/Duo rank becomes their Nexus rank, which seeds brackets; an admin's correction still wins, and unranked players keep the rank they picked. It refreshes when they save their Riot ID, when their profile is viewed and it's over 6 hours old, and in the daily cron. If Riot is down or the key has expired, nothing breaks: players save as usual and the last details stay.
+With `RIOT_API_KEY` set, Baseline asks Riot's API about each player's Riot ID: whether it exists (a typo is caught when they save it), which server they play on (their OP.GG link uses it), their Solo/Duo rank, LP and record this season, and their top 3 champions by mastery. Their Solo/Duo rank becomes their Baseline rank, which seeds brackets; an admin's correction still wins, and unranked players keep the rank they picked. It refreshes when they save their Riot ID, when their profile is viewed and it's over 6 hours old, and in the daily cron. If Riot is down or the key has expired, nothing breaks: players save as usual and the last details stay.
 
-1. Get a key at [developer.riotgames.com](https://developer.riotgames.com). A development key works right away but expires every 24 hours; for the live site, register Nexus as a product there for a production key (Riot reviews it).
+1. Get a key at [developer.riotgames.com](https://developer.riotgames.com). A development key works right away but expires every 24 hours; for the live site, register Baseline as a product there for a production key (Riot reviews it).
 2. Set `RIOT_API_KEY` in `.env.local` and in Vercel's environment variables, then redeploy. Without it, ranks are the ones players pick.
 
 The tests never call Riot: integration tests and E2E runs use the fake in `src/test/fake-riot.ts` (E2E serves it 100 ports above the app, 3400 by default, and points the dev server at it with `RIOT_API_URL`, which production refuses). To run E2E against a dev server you started yourself, start it with `RIOT_API_KEY=e2e-riot-key RIOT_API_URL=http://localhost:3400`.
@@ -142,7 +142,7 @@ The tests never call Riot: integration tests and E2E runs use the fake in `src/t
 "Continue with Google" appears on the sign-in and sign-up pages once Google is set up; without it the button is hidden and email and password work as before. Signing in with Google joins an existing account that has the same email.
 
 1. In the [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create an **OAuth client ID** of type **Web application** (set up the consent screen first if asked).
-2. Add the authorized redirect URI `{APP_URL}/api/auth/callback/google`, e.g. `https://yourdomain.com/api/auth/callback/google` (and `http://localhost:3300/api/auth/callback/google` for local development).
+2. Add the authorized redirect URI `{APP_URL}/api/auth/callback/google`, e.g. `https://yourdomain.com/api/auth/callback/google` (and `http://localhost:3600/api/auth/callback/google` for local development).
 3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (both, or neither) in `.env.local` and in Vercel's environment variables, then redeploy.
 
 ## Deploying to Vercel
@@ -156,7 +156,7 @@ The tests never call Riot: integration tests and E2E runs use the fake in `src/t
    - `CRON_SECRET`: a random string; Vercel sends it to the cron route
    - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (optional): turns on Google sign-in, see above
    - `RIOT_API_KEY` (optional): real ranks, win rates and champions from Riot, see above
-5. Create a **Resend** account, verify your sending domain, and set `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `Nexus <hello@yourdomain.com>`). The site runs without it, but sends no email: players can't confirm their email (registering needs it) or reset a password, and the admin dashboard says email is off.
+5. Create a **Resend** account, verify your sending domain, and set `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `Baseline <hello@yourdomain.com>`). The site runs without it, but sends no email: players can't confirm their email (registering needs it) or reset a password, and the admin dashboard says email is off.
 6. After the first deploy, run `pnpm db:seed` once against production. It adds League of Legends, the settings and the official host, never demo data. Then sign up and make yourself the super admin with `pnpm make-admin --super you@example.com`; you can then make others admins from the admin portal.
 
 Turn on Zelle or PayPal under Admin > Settings before creating paid tournaments. Production refuses to start with mock payments or without Blob or a cron secret. `vercel.json` schedules `/api/cron/tick` once a day (the Hobby plan limit). Nothing depends on that timing, though: when registration closes, the first visit to the tournament page drafts the brackets, and expired seat holds are ignored when counting capacity.
@@ -192,20 +192,20 @@ How brackets work:
 
 Who can manage what:
 
-- **The host workspace** (`/manage`) is where tournaments are run: each host has its own at `/manage/<handle>`, with its tournaments (registrations, bracket, prizes, settings), its team and its page. Nexus's own tournaments belong to its official host, which admins run through their admin role at `/manage/nexus`. Old `/admin/tournaments/...` links redirect there.
-- **Nexus admins** manage every tournament and host. Hosts an admin sets up are verified. Under Admin > Hosts they verify a host (or take that back), suspend and reinstate it, void its strikes, and move a tournament that hasn't finished to another host (one with an entry fee stays with Nexus).
+- **The host workspace** (`/manage`) is where tournaments are run: each host has its own at `/manage/<handle>`, with its tournaments (registrations, bracket, prizes, settings), its team and its page. Baseline's own tournaments belong to its official host, which admins run through their admin role at `/manage/baseline`. Old `/admin/tournaments/...` links redirect there.
+- **Baseline admins** manage every tournament and host. Hosts an admin sets up are verified. Under Admin > Hosts they verify a host (or take that back), suspend and reinstate it, void its strikes, and move a tournament that hasn't finished to another host (one with an entry fee stays with Baseline).
 - **Strikes and reports.** Players' reports about a tournament wait under Admin > Reports. Upholding one gives the host a strike for that tournament, and a strike counts for 12 months. Two that count pause the host, which keeps running what it has but can't create or publish until an admin reinstates it (voiding a strike reinstates it too, if that leaves fewer than two). The host's owners and co-hosts are emailed about each strike, and its workspace shows the ones that count.
 - **A host's team** manages the host's tournaments once they accept the invite: owners and co-hosts run them, scorekeepers only enter and correct results, and only owners change the host itself (its page and its team). Everyone on the team can see who's on it and leave it, except the last owner. A paused host keeps running what it has but can't create or publish; a suspended one can't do anything.
 - **While hosting is closed** (Admin > Settings), only admins create host pages and only verified hosts create and publish tournaments. Once it's open, anyone with a confirmed email can create up to 5 host pages. A host's handle is its public link, so it can't change.
 - **Hosts invite players** by handle: each player gets an email and a notification with a link to sign up, and registers like anyone else (at most 50 invites a day per host). A tournament's join details only show to players who are in.
-- **Money stays with admins for now.** Entry fees, refunds and adding players directly are admin-only, and only Nexus's own tournaments charge entry fees: other hosts' are free, with prizes they provide. Hosts see their players' names and cards, not their emails.
+- **Money stays with admins for now.** Entry fees, refunds and adding players directly are admin-only, and only Baseline's own tournaments charge entry fees: other hosts' are free, with prizes they provide. Hosts see their players' names and cards, not their emails.
 - **Every action declares who may call it** (`tournamentAction`, `hostAction` and the rest in `src/server/action.ts`); the check runs before the action does, and the services then only write inside the tournament it allowed. A tournament or host that doesn't exist and one you can't manage get the same answer.
 
 The game:
 
 - **League of Legends only, online only.** Every tournament is played online, with join details (a Discord invite, where to check in, the lobby) that only registered players see. The game's settings live under Admin > Game, no deploy needed: formats, game modes, ranks, roles, the minimum age and how much rank and experience count in matchmaking. Changes apply to new tournaments; running ones keep the rules they started with.
 - **Formats** set the team size: 1v1, 2v2, 3v3 and 5v5 to start. **Game modes** are played in some of the formats: ARAM in every one and Summoner's Rift (the full game) in 5v5 only. Each tournament picks a format and one of its modes, locked once players register. A format or mode a tournament uses is switched off instead of deleted.
-- **Riot IDs.** Players add theirs ("GameName#TAG") with their League of Legends details, and need one to sign up. Hosts see each player's Riot ID, with a copy button, in their tournament's registrations, so they can invite everyone to the lobby; it's on players' profiles too. A Riot ID belongs to one Nexus player.
+- **Riot IDs.** Players add theirs ("GameName#TAG") with their League of Legends details, and need one to sign up. Hosts see each player's Riot ID, with a copy button, in their tournament's registrations, so they can invite everyone to the lobby; it's on players' profiles too. A Riot ID belongs to one Baseline player.
 - **Ranks** run from Iron to Master+. Players pick theirs with their main role (Top, Jungle, Mid, ADC, Support or Fill) and the year they started playing; admins can correct a rank, and one players hold can only be renamed, not removed.
 - **Seeding and teams.** A player's strength starts from their rank and years played, and their Elo rating from real results blends in as they play (half the weight after 6 rated matches). Solo sign-ups in team formats are placed on balanced teams.
 - **Scores** are best-of series: games won, e.g. 2-1. Walkovers, forfeits and DQs need no score.

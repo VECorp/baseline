@@ -12,7 +12,7 @@ import { notifyStrike, recordStrike, type RecordedStrike } from "./strikes"
 /**
  * An admin's answer to a player's report. Upholding it gives the host a strike
  * for the tournament (one per tournament, however many reports agree; none for
- * Nexus's own), which can pause the host. `note` is for admins, or with an
+ * Baseline's own), which can pause the host. `note` is for admins, or with an
  * upheld report, a message to the host that goes with the strike.
  */
 export async function resolveReport(

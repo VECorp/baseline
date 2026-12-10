@@ -27,7 +27,7 @@ for (const path of ["/sign-in", "/sign-up"]) {
 
 test("a Google sign-in that didn't go through says why, and what to do", async ({ page }) => {
   await page.goto("/sign-in?error=account_not_linked")
-  await expect(page.getByText(/There's already a Nexus account with this email/)).toBeVisible()
+  await expect(page.getByText(/There's already a Baseline account with this email/)).toBeVisible()
   await expect(page.getByText(/link Google from Edit profile/)).toBeVisible()
   expect(await seriousViolations(page)).toEqual([])
 
@@ -45,10 +45,10 @@ test("a signed-in player links Google from Edit profile", async ({ page }) => {
   await page.route("https://accounts.google.com/**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<title>Google sign-in</title><p>Google</p>" })
   )
-  await signIn(page, "maya.chen@demo.nexus.local")
+  await signIn(page, "maya.chen@demo.baseline.local")
   await page.goto("/me/profile")
   const methods = page.getByText("Sign-in methods").locator("xpath=ancestor::*[@data-slot='card'][1]")
-  await expect(methods.getByText("maya.chen@demo.nexus.local")).toBeVisible()
+  await expect(methods.getByText("maya.chen@demo.baseline.local")).toBeVisible()
   await expect(methods.getByText("Email and password")).toBeVisible()
   expect(await seriousViolations(page)).toEqual([])
 

@@ -1,11 +1,11 @@
 /**
- * `pnpm dev`: the one command to run Nexus locally.
+ * `pnpm dev`: the one command to run Baseline locally.
  *
  * The first run sets everything up: .env.local with a fresh secret, the
  * database and email catcher (Docker), migrations, demo data and a local admin.
  * Later runs just check those and start the app. Set NO_OPEN=1 to skip opening
  * the browser (the end-to-end tests do). Set PORT to run a second copy, e.g. from
- * a git worktree (PORT=3301 pnpm dev).
+ * a git worktree (PORT=3601 pnpm dev).
  *
  * On Linux the dev server gets a memory cap (DEV_MEMORY_MAX, default 6G): Turbopack
  * can grow past 7 GB, and two of them plus a test browser once froze the machine.
@@ -18,15 +18,15 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import nextEnv from "@next/env"
 import { Client } from "pg"
 
-const PORT = Number(process.env.PORT) || 3300
+const PORT = Number(process.env.PORT) || 3600
 const APP = `http://localhost:${PORT}`
 const windows = process.platform === "win32"
 
-const say = (message: string) => console.log(`\x1b[1m[nexus]\x1b[0m ${message}`)
+const say = (message: string) => console.log(`\x1b[1m[baseline]\x1b[0m ${message}`)
 
 function fail(message: string, output?: SpawnSyncReturns<string>): never {
   if (output) process.stderr.write(`${output.stdout ?? ""}${output.stderr ?? ""}`)
-  console.error(`\n\x1b[31m[nexus]\x1b[0m ${message}`)
+  console.error(`\n\x1b[31m[baseline]\x1b[0m ${message}`)
   process.exit(1)
 }
 
@@ -37,7 +37,7 @@ function quietly(command: string, args: string[], failure: string) {
 }
 
 // The systemd scope the dev server runs in on Linux, which holds its memory cap.
-const SCOPE = `nexus-dev-${PORT}.scope`
+const SCOPE = `baseline-dev-${PORT}.scope`
 const systemctl = (...args: string[]) => spawnSync("systemctl", ["--user", ...args], { encoding: "utf8" })
 const capped =
   process.platform === "linux" && spawnSync("systemd-run", ["--user", "--scope", "--quiet", "true"]).status === 0
@@ -75,10 +75,10 @@ function openBrowser() {
 
 function banner(admin: boolean) {
   console.log(`
-  \x1b[1mNexus is running at ${APP}\x1b[0m
-${admin ? "  Admin    admin@nexus.local / admin-password-1\n" : ""}  Player   ethan.mensah@demo.nexus.local / demo-password
-  Host     jordan.rivera@demo.nexus.local / demo-password (owns Late Night Rift)
-  Email    http://localhost:8025 (everything the app sends lands here)
+  \x1b[1mBaseline is running at ${APP}\x1b[0m
+${admin ? "  Admin    admin@baseline.local / admin-password-1\n" : ""}  Player   ethan.mensah@demo.baseline.local / demo-password
+  Host     jordan.rivera@demo.baseline.local / demo-password (owns Late Night Rift)
+  Email    http://localhost:3612 (everything the app sends lands here)
 
   Press Ctrl+C to stop.
 `)
@@ -121,21 +121,21 @@ async function main() {
     writeFileSync(".env.local", example.replace(/^BETTER_AUTH_SECRET=.*$/m, `BETTER_AUTH_SECRET=${secret}`))
     say("Created .env.local")
   } else {
-    // Before the rename, local settings pointed at the "homecourt" database, which docker compose no longer creates.
+    // Before the rename, local settings pointed at the "baseline" database, which docker compose no longer creates.
     const local = readFileSync(".env.local", "utf8")
     const renamed = local
       .replaceAll(
-        "postgres://homecourt:homecourt@localhost:54329/homecourt",
-        "postgres://nexus:nexus@localhost:54329/nexus"
+        "postgres://baseline:baseline@localhost:3610/baseline",
+        "postgres://baseline:baseline@localhost:3610/baseline"
       )
-      .replace('EMAIL_FROM="Homecourt <hello@homecourt.local>"', 'EMAIL_FROM="Nexus <hello@nexus.local>"')
+      .replace('EMAIL_FROM="Homecourt <hello@baseline.local>"', 'EMAIL_FROM="Baseline <hello@baseline.local>"')
     if (renamed !== local) {
       writeFileSync(".env.local", renamed)
-      say("Pointed .env.local at the nexus database (a fresh one: demo data is added again)")
+      say("Pointed .env.local at the baseline database (a fresh one: demo data is added again)")
     }
   }
-  // A second copy on another port links back to itself, not to the copy on 3300.
-  if (PORT !== 3300) process.env.APP_URL ??= APP
+  // A second copy on another port links back to itself, not to the copy on 3600.
+  if (PORT !== 3600) process.env.APP_URL ??= APP
   nextEnv.loadEnvConfig(process.cwd(), true)
 
   // 2. Docker: the database and the email catcher, unless a database is already there to use
@@ -155,7 +155,7 @@ async function main() {
     say("First run: adding League of Legends, demo players and tournaments...")
     quietly("pnpm", ["db:seed", "--demo"], "Couldn't add the demo data (pnpm db:seed --demo).")
   }
-  const admin = await db.query(`select 1 from "user" where email = 'admin@nexus.local'`)
+  const admin = await db.query(`select 1 from "user" where email = 'admin@baseline.local'`)
   await db.end()
 
   // 4. The app. Ctrl+C reaches Next directly; we exit when it does.

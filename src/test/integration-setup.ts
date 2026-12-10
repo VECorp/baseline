@@ -1,4 +1,4 @@
-// Integration tests call services and queries directly against the nexus_test
+// Integration tests call services and queries directly against the baseline_test
 // database (docker compose), outside a Next.js request.
 import { loadEnvConfig } from "@next/env"
 import { beforeEach, vi } from "vitest"

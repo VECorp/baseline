@@ -52,6 +52,6 @@ describe("projectedPrizesCents", () => {
 
   it("leaves half of what's left after prizes to the host", () => {
     const cut = hostCut(20_000, projectedPrizesCents(t(null), places, 20_000))
-    expect(cut).toMatchObject({ leftoverCents: 10_000, hostCents: 5_000, nexusCents: 5_000 })
+    expect(cut).toMatchObject({ leftoverCents: 10_000, hostCents: 5_000, baselineCents: 5_000 })
   })
 })

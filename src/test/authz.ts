@@ -6,14 +6,14 @@ import type { SessionUser } from "@/server/session"
 const ADMIN: SessionUser = {
   id: "test-admin",
   name: "Test Admin",
-  email: "admin@test.nexus.local",
+  email: "admin@test.baseline.local",
   emailVerified: true,
   role: "admin",
   superAdmin: false,
   image: null,
 }
 
-/** A tournament as Nexus admins manage it. */
+/** A tournament as Baseline admins manage it. */
 export function managedByAdmin(tournamentId: string) {
   return authorizeTournament(ADMIN, { tournamentId }, "admin")
 }

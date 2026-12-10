@@ -48,7 +48,7 @@ async function Settings() {
         <CardHeader>
           <CardTitle className="text-base font-semibold">Who can host</CardTitle>
           <CardDescription className="text-pretty">
-            Who can create a host page and run tournaments on Nexus.
+            Who can create a host page and run tournaments on Baseline.
           </CardDescription>
         </CardHeader>
         <CardContent>

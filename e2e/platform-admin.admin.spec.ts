@@ -75,14 +75,14 @@ test("an admin features a tournament, hands it to a community host and back, and
   await page.goto(`/tournaments/${slug}`)
   await expect(page.getByText(`Hosted by ${hostName}`)).toBeVisible()
 
-  // ...and back to Nexus from the host's admin page.
+  // ...and back to Baseline from the host's admin page.
   await page.goto(`/admin/hosts/${handle}`)
   const tournaments = page.getByRole("list", { name: "Tournaments" })
   await tournaments.getByRole("button", { name: `Move ${name}` }).click()
-  await move.getByLabel("New host").fill("Nexus")
-  await move.getByRole("button", { name: /^Nexus/ }).click()
+  await move.getByLabel("New host").fill("Baseline")
+  await move.getByRole("button", { name: /^Baseline/ }).click()
   await move.getByRole("button", { name: "Move tournament" }).click()
-  await expect(page.getByText(`${name} moved to Nexus`)).toBeVisible()
+  await expect(page.getByText(`${name} moved to Baseline`)).toBeVisible()
   await expect(page.getByText("No tournaments yet.")).toBeVisible()
 
   // Its badge, taken away and given back.

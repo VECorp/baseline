@@ -55,7 +55,7 @@ export const tournaments = pgTable(
     id: id(),
     slug: text().notNull(),
     name: text().notNull(),
-    /** Who runs it. Nexus's own tournaments belong to the official host. */
+    /** Who runs it. Baseline's own tournaments belong to the official host. */
     hostId: uuid()
       .notNull()
       .references(() => hosts.id, { onDelete: "restrict" }),

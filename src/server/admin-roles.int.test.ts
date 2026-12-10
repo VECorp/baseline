@@ -39,7 +39,7 @@ describe("platform roles", () => {
     expect(await getCurrentUser()).toMatchObject({ role: "admin", superAdmin: true })
     await signIn(admin)
     expect(await getCurrentUser()).toMatchObject({ role: "admin", superAdmin: false })
-    // Both hear about Nexus's own tournaments.
+    // Both hear about Baseline's own tournaments.
     expect((await activeAdmins()).map((a) => a.id).sort()).toEqual([boss.id, admin.id].sort())
   })
 

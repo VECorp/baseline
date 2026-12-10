@@ -39,7 +39,7 @@ export const instant = false
 export default function AdminDashboardPage() {
   return (
     <>
-      <PageHeader title="Dashboard" description="What's happening across Nexus." />
+      <PageHeader title="Dashboard" description="What's happening across Baseline." />
       {emailEnabled ? null : (
         <Alert className="mb-6">
           <LuMailX aria-hidden />

@@ -96,7 +96,7 @@ async function AdminHostView({ params }: { params: PageProps<"/admin/hosts/[hand
       {host.official ? (
         <Card className="[--card-spacing:--spacing(5)]">
           <CardHeader>
-            <CardTitle className="text-base font-semibold">Nexus&apos;s own host</CardTitle>
+            <CardTitle className="text-base font-semibold">Baseline&apos;s own host</CardTitle>
             <CardDescription>
               Admins run its tournaments through their admin role, so it has no team. It&apos;s always verified and
               active, and it never gets strikes.
@@ -131,7 +131,7 @@ function Standing({ host, timezone, hostingOpen }: { host: AdminHost; timezone: 
                 : "Active, but not verified: while hosting is invite-only, it can't create or publish new tournaments."
             : host.status === "paused"
               ? `Paused${since ? ` since ${since}` : ""}. ${host.statusReason ?? ""} Its tournaments keep running, but it can't create or publish new ones until you reinstate it.`
-              : `Suspended${since ? ` since ${since}` : ""}. Its team can't open the workspace, and Nexus runs its tournaments.`}
+              : `Suspended${since ? ` since ${since}` : ""}. Its team can't open the workspace, and Baseline runs its tournaments.`}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

@@ -17,7 +17,7 @@ export default defineConfig({
         },
       },
       {
-        // Integration tests run against the nexus_test database (docker compose).
+        // Integration tests run against the baseline_test database (docker compose).
         extends: true,
         test: {
           name: "integration",

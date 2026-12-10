@@ -65,7 +65,7 @@ export const playerGames = pgTable(
     /** Main role, e.g. "Jungle". */
     position: text(),
     /**
-     * Their Riot ID, "GameName#TAG", so hosts can invite them to lobbies. One Nexus
+     * Their Riot ID, "GameName#TAG", so hosts can invite them to lobbies. One Baseline
      * player per Riot ID. Null for players who joined before it was asked for.
      */
     riotId: text(),
@@ -93,7 +93,7 @@ export type RiotChampion = {
 /**
  * What Riot's API says about a player's account (see src/server/riot): refreshed
  * when they save their Riot ID, when their profile is viewed and it's stale, and
- * daily. Their Solo/Duo rank, when they have one, sets their Nexus rank.
+ * daily. Their Solo/Duo rank, when they have one, sets their Baseline rank.
  */
 export const riotProfiles = pgTable("riot_profiles", {
   userId: text()

@@ -20,7 +20,7 @@ import { strikeCounts, type StrikeKind } from "@/lib/hosts/strikes"
 import type { ManagedHost, ManagedTournament } from "@/server/authz"
 import { activeRegistration } from "@/server/services/tournaments"
 
-/** Nexus's own host, which admins run (every database has it: see ensureBaseline). */
+/** Baseline's own host, which admins run (every database has it: see ensureBaseline). */
 export async function getOfficialHost() {
   await io()
   const [host] = await db
@@ -50,7 +50,7 @@ export type MyHost = {
   role: HostRoleName
 }
 
-/** The hosts a user is on the team of (accepted), by name. Nexus's own host has no team. */
+/** The hosts a user is on the team of (accepted), by name. Baseline's own host has no team. */
 export async function listMyHosts(userId: string): Promise<MyHost[]> {
   await io()
   return db

@@ -4,7 +4,7 @@ import { manageHostPath } from "@/lib/hosts/paths"
 import { getOfficialHost } from "@/server/queries/hosts"
 import { getCurrentUser } from "@/server/session"
 
-/** Admins create Nexus's own tournaments in its workspace now. */
+/** Admins create Baseline's own tournaments in its workspace now. */
 export async function GET() {
   const user = await getCurrentUser()
   if (user?.role !== "admin") notFound()

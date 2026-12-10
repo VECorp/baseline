@@ -450,7 +450,7 @@ describe("letting players in free, asking again, and notifications", () => {
     })
     expect(await registrationOf(t, player)).toMatchObject({ status: "pending", holdExpiresAt: null })
 
-    // Every admin hears about it, in Nexus and by email.
+    // Every admin hears about it, in Baseline and by email.
     await runAfterCallbacks()
     expect(emailsTo(admin.email).map((m) => m.subject)).toEqual([`Check Pat Lee's payment for ${t.name} again`])
     const [ask] = await notificationsOf(admin)

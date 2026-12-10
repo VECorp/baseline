@@ -18,7 +18,7 @@ import type { StoredFile } from "@/lib/storage"
 import { ActionError, NOT_FOUND } from "@/server/errors"
 import { notify } from "./notify"
 
-/** Host pages one player can own (Nexus admins have no limit). */
+/** Host pages one player can own (Baseline admins have no limit). */
 export const MAX_OWNED_HOSTS = 5
 /** Team invites a host can have waiting at once, so nobody gets flooded with them. */
 export const MAX_PENDING_TEAM_INVITES = 20
@@ -37,7 +37,7 @@ export async function isHostHandleTaken(tx: Executor, handle: string) {
 const HANDLE_TAKEN = () => new ActionError("That handle is taken.", { handle: ["That handle is taken"] })
 
 /**
- * Creates a host page, with its creator as its first owner. Hosts a Nexus
+ * Creates a host page, with its creator as its first owner. Hosts a Baseline
  * admin creates are verified (admins vouch for them); anyone else's start
  * unverified.
  */
@@ -167,7 +167,7 @@ export async function inviteTeamMember(
   const invite = await db.transaction(async (tx) => {
     const host = await lockHost(tx, hostId)
     if (host.official) {
-      throw new ActionError("Nexus's own tournaments are run by its admins, so it has no team to join.")
+      throw new ActionError("Baseline's own tournaments are run by its admins, so it has no team to join.")
     }
     const [person] = await tx
       .select({ userId: user.id, email: user.email, name: playerProfiles.fullName, banned: user.banned })

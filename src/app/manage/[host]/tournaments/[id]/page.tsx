@@ -89,7 +89,7 @@ async function Overview({ params }: { params: PageProps<"/manage/[host]/tourname
     cards.push(
       <Card key="cut" className="[--card-spacing:--spacing(5)]">
         <CardHeader>
-          <CardDescription>{isAdmin ? "Host and Nexus shares" : "Your share"}</CardDescription>
+          <CardDescription>{isAdmin ? "Host and Baseline shares" : "Your share"}</CardDescription>
           <CardTitle className="font-display text-4xl font-bold tabular-nums">{formatMoney(cut.hostCents)}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-1.5 text-sm text-muted-foreground">
@@ -98,18 +98,18 @@ async function Overview({ params }: { params: PageProps<"/manage/[host]/tourname
           </p>
           {isAdmin ? (
             <p>
-              Host {formatMoney(cut.hostCents)} · Nexus {formatMoney(cut.nexusCents)}
+              Host {formatMoney(cut.hostCents)} · Baseline {formatMoney(cut.baselineCents)}
             </p>
           ) : null}
           {cut.fullField ? (
             <p>
               With a full field: {formatMoney(cut.fullField.hostCents)}
-              {isAdmin ? ` to the host, ${formatMoney(cut.fullField.nexusCents)} to Nexus` : " for you"}
+              {isAdmin ? ` to the host, ${formatMoney(cut.fullField.baselineCents)} to Baseline` : " for you"}
             </p>
           ) : null}
           <p>
             {cut.settled
-              ? "Based on the final prizes. Nexus pays the host's share the same way it pays prizes."
+              ? "Based on the final prizes. Baseline pays the host's share the same way it pays prizes."
               : "An estimate: it changes as players sign up and until the results are in."}
           </p>
         </CardContent>

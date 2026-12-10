@@ -40,7 +40,7 @@ async function NewTournament({ params }: { params: PageProps<"/manage/[host]/tou
   })
   const deadline = set(addDays(saturday, -1), { hours: 20, minutes: 0 })
   const formatId = game.formats.find((f) => f.active)?.id ?? ""
-  // Players pay Nexus (hosts keep half of what the fees leave after prizes). Without a way
+  // Players pay Baseline (hosts keep half of what the fees leave after prizes). Without a way
   // to pay (Zelle and PayPal off) every tournament is free, with prizes the host provides.
   const fees: FeesMode = takesEntryFees(payments) ? "on" : "off"
   const paid = fees === "on"
@@ -68,7 +68,7 @@ async function NewTournament({ params }: { params: PageProps<"/manage/[host]/tou
           streamUrl: "",
           maxEntries: 16,
           entryFee: paid ? 10 : 0,
-          // Nexus's rule: the winner takes 75% of entry fees, up to 50x the entry fee per player.
+          // Baseline's rule: the winner takes 75% of entry fees, up to 50x the entry fee per player.
           payoutKind: paid ? "percent" : "fixed",
           payoutPlaces: paid ? [{ value: 75 }] : [],
           prizeCapMultiple: paid ? 50 : "",

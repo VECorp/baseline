@@ -1,4 +1,4 @@
-// Riot's ranked tiers, and how they map onto Nexus's ranks (Iron to Master+).
+// Riot's ranked tiers, and how they map onto Baseline's ranks (Iron to Master+).
 
 /** Riot's tiers, lowest first. */
 export const RIOT_TIERS = [
@@ -27,7 +27,7 @@ export function formatRiotRank(tier: string, division: string | null) {
 }
 
 /**
- * The Nexus rank a Riot tier counts as: the one with the same name, and Master+ for
+ * The Baseline rank a Riot tier counts as: the one with the same name, and Master+ for
  * Master, Grandmaster and Challenger. Null when admins renamed it out of reach.
  */
 export function rankForTier<T extends { label: string }>(tier: string, ranks: readonly T[]): T | null {

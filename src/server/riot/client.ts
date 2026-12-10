@@ -3,7 +3,7 @@ import "server-only"
 import { env } from "@/lib/env"
 import { DEFAULT_PLATFORM, isKnownPlatform } from "@/lib/riot/regions"
 
-// Riot's API (developer.riotgames.com/apis). Only what Nexus shows: the account behind a
+// Riot's API (developer.riotgames.com/apis). Only what Baseline shows: the account behind a
 // Riot ID, its server, its Solo/Duo rank and its most-played champions.
 
 /** Riot couldn't answer right now (rate limited, down, a bad or expired key): try again later. */

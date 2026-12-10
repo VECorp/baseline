@@ -10,7 +10,7 @@ const SIZE = {
 
 /**
  * A host's avatar: a rounded square (players are round), its initials until it
- * has one, and Nexus's own mark for the official host. Decorative, like a
+ * has one, and Baseline's own mark for the official host. Decorative, like a
  * player's: the host's name is always beside it.
  */
 export function HostAvatar({

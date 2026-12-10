@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
             {
               name: "lucide-react",
               message:
-                "Nexus uses react-icons only. Import from react-icons/lu (run `pnpm ui:icons` after `shadcn add`).",
+                "Baseline uses react-icons only. Import from react-icons/lu (run `pnpm ui:icons` after `shadcn add`).",
             },
           ],
         },

@@ -18,7 +18,7 @@ const RESERVED_HANDLES = new Set([
   "logout",
   "me",
   "new",
-  "nexus",
+  "baseline",
   "player",
   "players",
   "settings",
@@ -53,7 +53,7 @@ export const basicsSchema = z.object({
     .date("Enter your birth date")
     .refine(
       (value) => ageOn(value, new Date()) >= MIN_ACCOUNT_AGE,
-      `You need to be at least ${MIN_ACCOUNT_AGE} to use Nexus`
+      `You need to be at least ${MIN_ACCOUNT_AGE} to use Baseline`
     )
     .refine((value) => ageOn(value, new Date()) <= 100, "Check your birth date"),
   phone: z

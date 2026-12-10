@@ -78,7 +78,7 @@ export function ResolveReportButtons({
         title="Uphold this report?"
         description={
           host.official
-            ? "Nexus runs this tournament, so there's no strike. The player hears that you agree."
+            ? "Baseline runs this tournament, so there's no strike. The player hears that you agree."
             : struck
               ? `${host.name} already has a strike for ${tournamentName} from another report, so this doesn't add one. The player hears that you agree.`
               : `${host.name} gets a strike for ${tournamentName}, and its owners and co-hosts are emailed. Two strikes in 12 months pause a host.`

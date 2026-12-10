@@ -20,7 +20,7 @@ export const verifyHost = adminAction(
 
 const reason = z.string().trim().min(3, "Say why, for the host's team").max(500, "At most 500 characters")
 
-/** Suspends a host: its team can't open the workspace, and Nexus runs its tournaments. */
+/** Suspends a host: its team can't open the workspace, and Baseline runs its tournaments. */
 export const suspendHost = adminAction(z.object({ hostId: z.uuid(), reason }), async ({ hostId, reason }) => {
   const result = await suspend(hostId, reason, new Date())
   refresh()

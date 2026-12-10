@@ -58,7 +58,7 @@ type DemoTournament = {
   closesBefore: number
   /** How to join: the Discord, where to check in and where lobbies go up. */
   join: string
-  /** Run by this demo host (scripts/seed-demo-hosts.ts) rather than Nexus; its events are free. */
+  /** Run by this demo host (scripts/seed-demo-hosts.ts) rather than Baseline; its events are free. */
   host?: string
   description: string
   fee: number
@@ -74,9 +74,9 @@ type DemoTournament = {
   featured?: boolean
 }
 
-const NEXUS_DISCORD = "https://discord.gg/nexus-lol"
-const nexusJoin = (channel: string) =>
-  `Join the Nexus Discord at ${NEXUS_DISCORD} and check in at #${channel} 15 minutes before the start. Lobby names and passwords go up there.`
+const BASELINE_DISCORD = "https://discord.gg/baseline-lol"
+const baselineJoin = (channel: string) =>
+  `Join the Baseline Discord at ${BASELINE_DISCORD} and check in at #${channel} 15 minutes before the start. Lobby names and passwords go up there.`
 const HOST_JOIN =
   "Join the Late Night Rift Discord at https://discord.gg/late-night-rift and check in at #tonight by the start time. We post lobby names there."
 
@@ -88,7 +88,7 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     day: -70,
     time: "19:00",
     closesBefore: 1,
-    join: nexusJoin("abyss-cup"),
+    join: baselineJoin("abyss-cup"),
     description:
       "1v1 on Howling Abyss with random champions. First blood, first tower or 100 CS takes the game. Best of three.",
     fee: 10,
@@ -106,7 +106,7 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     day: -49,
     time: "19:30",
     closesBefore: 2,
-    join: nexusJoin("duo-clash"),
+    join: baselineJoin("duo-clash"),
     description: "Duos on Howling Abyss, best of three. Bring your duo or sign up solo and we'll pair you up.",
     fee: 10,
     payoutKind: "percent",
@@ -123,7 +123,7 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     day: -28,
     time: "13:00",
     closesBefore: 3,
-    join: nexusJoin("rift-rumble"),
+    join: baselineJoin("rift-rumble"),
     description:
       "The full game on Summoner's Rift with tournament draft. Best of three. Register your team of five, or sign up solo and we'll build balanced teams.",
     fee: 15,
@@ -141,7 +141,7 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     day: -14,
     time: "20:00",
     closesBefore: 2,
-    join: nexusJoin("trios-brawl"),
+    join: baselineJoin("trios-brawl"),
     description: "Teams of three on Howling Abyss, best of three. Sign up solo and we'll build balanced trios.",
     fee: 10,
     payoutKind: "fixed",
@@ -158,7 +158,7 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     day: 0,
     time: "",
     closesBefore: 1,
-    join: nexusJoin("thursday-aram"),
+    join: baselineJoin("thursday-aram"),
     description: "Weekly 1v1 ARAM night. First blood or first tower takes the game, best of three.",
     fee: 10,
     payoutKind: "percent",
@@ -175,7 +175,7 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     day: 2,
     time: "19:00",
     closesBefore: 3,
-    join: nexusJoin("solo-lane"),
+    join: baselineJoin("solo-lane"),
     description: "The big 1v1: up to 32 players, best of three, final best of five.",
     fee: 15,
     payoutKind: "fixed",
@@ -192,7 +192,7 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     day: 6,
     time: "19:00",
     closesBefore: 1,
-    join: nexusJoin("aram-2v2"),
+    join: baselineJoin("aram-2v2"),
     description:
       "Duos on Howling Abyss, best of one until the final. Bring your duo partner or sign up solo and we'll pair you up.",
     fee: 10,
@@ -210,7 +210,7 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     day: 13,
     time: "13:00",
     closesBefore: 2,
-    join: nexusJoin("rift-rumble"),
+    join: baselineJoin("rift-rumble"),
     description:
       "The full game on Summoner's Rift with tournament draft. Best of one, final best of three. Register your team of five, or sign up solo and we'll build balanced teams.",
     fee: 15,
@@ -229,7 +229,7 @@ const DEMO_TOURNAMENTS: DemoTournament[] = [
     day: 9,
     time: "20:00",
     closesBefore: 2,
-    join: nexusJoin("trios-cup"),
+    join: baselineJoin("trios-cup"),
     description: "Three a side on Howling Abyss, best of three. Bring a trio or sign up solo.",
     fee: 10,
     payoutKind: "fixed",
@@ -501,7 +501,7 @@ export async function seedDemoTournaments() {
           maxEntries: demo.maxEntries,
           entryFee: demo.fee,
           payoutKind: demo.payoutKind,
-          // Nexus's rule caps each winner at 50x the entry fee.
+          // Baseline's rule caps each winner at 50x the entry fee.
           prizeCapMultiple: demo.payoutKind === "percent" ? 50 : null,
           prizeNote: demo.prizeNote ?? null,
           payoutPlaces: demo.payoutPlaces.map((value) => ({ value })),

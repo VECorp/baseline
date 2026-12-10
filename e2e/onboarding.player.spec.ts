@@ -4,7 +4,7 @@ import { latestEmail, runId } from "./helpers"
 
 test("a new player signs up, builds their card and confirms their email", async ({ page }) => {
   const run = runId()
-  const email = `casey.${run}@test.nexus.local`
+  const email = `casey.${run}@test.baseline.local`
   const riotId = `Casey${run.slice(-8)}#NA1`
   await page.goto("/sign-up")
   await page.getByLabel("Name").fill("Casey Morgan")
@@ -55,7 +55,7 @@ test("a new player can skip the photo and still finish their card", async ({ pag
   const run = runId()
   await page.goto("/sign-up")
   await page.getByLabel("Name").fill("Riley Park")
-  await page.getByLabel("Email").fill(`riley.${run}@test.nexus.local`)
+  await page.getByLabel("Email").fill(`riley.${run}@test.baseline.local`)
   await page.getByLabel("Password", { exact: true }).fill("riley-password-1")
   await page.getByRole("button", { name: "Create account" }).click()
   await page.waitForURL("**/onboarding**")

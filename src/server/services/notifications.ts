@@ -157,7 +157,7 @@ export async function notifyOpponentChanges(divisionId: string, changed: MatchKe
 }
 
 /**
- * People who run a host's tournaments: its owners and co-hosts, or Nexus's
+ * People who run a host's tournaments: its owners and co-hosts, or Baseline's
  * admins for its own (official) host.
  */
 export async function hostRunners(hostId: string) {

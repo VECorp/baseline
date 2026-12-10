@@ -23,7 +23,7 @@ describe("artFor", () => {
     expect(artFor({ modeName: "Arena", formatName: "2v2" })).toEqual(first)
     expect(["hex", "runes", "shards"]).toContain(first.pattern)
     const looks = new Set(
-      ["Arena", "URF", "One for All", "Nexus Blitz", "Ultimate Spellbook"].map((modeName) =>
+      ["Arena", "URF", "One for All", "Baseline Blitz", "Ultimate Spellbook"].map((modeName) =>
         JSON.stringify(artFor({ modeName, formatName: "5v5" }))
       )
     )

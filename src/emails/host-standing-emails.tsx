@@ -1,6 +1,6 @@
 import { DetailRows, EmailLayout, FallbackLink, Muted, P, PrimaryButton } from "./layout"
 
-// What Nexus tells a host's team about its standing: strikes, pauses,
+// What Baseline tells a host's team about its standing: strikes, pauses,
 // suspensions and reinstatements.
 
 /** A strike for one of the host's tournaments; `paused` when it was the one that paused the host. */
@@ -36,12 +36,12 @@ export function HostStrikeEmail({
       appUrl={appUrl}
     >
       <P>
-        Nexus gave <strong>{hostName}</strong> a strike for <strong>{tournamentName}</strong>.
+        Baseline gave <strong>{hostName}</strong> a strike for <strong>{tournamentName}</strong>.
       </P>
       <DetailRows
         rows={[
           { label: "Why", value: reason },
-          ...(message ? [{ label: "From Nexus", value: message }] : []),
+          ...(message ? [{ label: "From Baseline", value: message }] : []),
           { label: "Counts until", value: countsUntil },
         ]}
       />
@@ -58,11 +58,11 @@ export function HostSuspendedEmail({ hostName, reason, appUrl }: { hostName: str
   return (
     <EmailLayout preview={`${hostName} is suspended`} heading={`${hostName} is suspended`} appUrl={appUrl}>
       <P>
-        Nexus suspended <strong>{hostName}</strong>.
+        Baseline suspended <strong>{hostName}</strong>.
       </P>
       <DetailRows rows={[{ label: "Why", value: reason }]} />
       <P>
-        Nexus runs its tournaments for now, and its team can&apos;t open the host workspace until it&apos;s reinstated.
+        Baseline runs its tournaments for now, and its team can&apos;t open the host workspace until it&apos;s reinstated.
       </P>
       <Muted>If you think this is a mistake, reply to this email and tell us what happened.</Muted>
     </EmailLayout>
@@ -74,7 +74,7 @@ export function HostReinstatedEmail({ hostName, url, appUrl }: { hostName: strin
   return (
     <EmailLayout preview={`${hostName} is active again`} heading={`${hostName} is active again`} appUrl={appUrl}>
       <P>
-        Nexus reinstated <strong>{hostName}</strong>, so you can create and publish tournaments again.
+        Baseline reinstated <strong>{hostName}</strong>, so you can create and publish tournaments again.
       </P>
       <PrimaryButton href={url}>Open the workspace</PrimaryButton>
       <FallbackLink href={url} />
@@ -99,7 +99,7 @@ export function TournamentMovedEmail({
   return (
     <EmailLayout preview={`${hostName} runs ${tournamentName} now`} heading="A tournament to run" appUrl={appUrl}>
       <P>
-        Nexus moved <strong>{tournamentName}</strong> from {fromHostName} to <strong>{hostName}</strong>, so your team
+        Baseline moved <strong>{tournamentName}</strong> from {fromHostName} to <strong>{hostName}</strong>, so your team
         runs it from now on: registrations, brackets, results and prizes.
       </P>
       <PrimaryButton href={url}>Open the tournament</PrimaryButton>

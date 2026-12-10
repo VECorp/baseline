@@ -1,6 +1,6 @@
 // Players' reports about demo tournaments, so Admin > Reports has something to
 // review: one waiting on a community host's event, one an admin dismissed on
-// one of Nexus's. Each tournament gets its reports once; resolving the
+// one of Baseline's. Each tournament gets its reports once; resolving the
 // open one (and the strike that can bring) is left to whoever's reviewing.
 import { and, asc, eq, inArray } from "drizzle-orm"
 

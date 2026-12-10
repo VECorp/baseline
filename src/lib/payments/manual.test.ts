@@ -42,20 +42,20 @@ describe("payment references", () => {
 
 describe("paypalMeUrl", () => {
   it("fills in the amount in dollars", () => {
-    expect(paypalMeUrl("nexus", 1000)).toBe("https://paypal.me/nexus/10USD")
-    expect(paypalMeUrl("nexus", 1250)).toBe("https://paypal.me/nexus/12.50USD")
-    expect(paypalMeUrl("nexus", 4005)).toBe("https://paypal.me/nexus/40.05USD")
+    expect(paypalMeUrl("baseline", 1000)).toBe("https://paypal.me/baseline/10USD")
+    expect(paypalMeUrl("baseline", 1250)).toBe("https://paypal.me/baseline/12.50USD")
+    expect(paypalMeUrl("baseline", 4005)).toBe("https://paypal.me/baseline/40.05USD")
   })
 })
 
 describe("parsePaypalHandle", () => {
   it("takes a name, or pulls it out of a PayPal.Me link", () => {
-    expect(parsePaypalHandle("NexusGA")).toBe("NexusGA")
-    expect(parsePaypalHandle("  @nexus ")).toBe("nexus")
-    expect(parsePaypalHandle("paypal.me/nexus")).toBe("nexus")
-    expect(parsePaypalHandle("https://www.paypal.me/nexus/10")).toBe("nexus")
-    expect(parsePaypalHandle("https://paypal.me/nexus?locale.x=en_US")).toBe("nexus")
-    expect(parsePaypalHandle("https://www.paypal.com/paypalme/nexus")).toBe("nexus")
+    expect(parsePaypalHandle("BaselineGA")).toBe("BaselineGA")
+    expect(parsePaypalHandle("  @baseline ")).toBe("baseline")
+    expect(parsePaypalHandle("paypal.me/baseline")).toBe("baseline")
+    expect(parsePaypalHandle("https://www.paypal.me/baseline/10")).toBe("baseline")
+    expect(parsePaypalHandle("https://paypal.me/baseline?locale.x=en_US")).toBe("baseline")
+    expect(parsePaypalHandle("https://www.paypal.com/paypalme/baseline")).toBe("baseline")
   })
 
   it("refuses names PayPal.Me can't have", () => {
@@ -63,13 +63,13 @@ describe("parsePaypalHandle", () => {
     expect(parsePaypalHandle("home court")).toBeNull()
     expect(parsePaypalHandle("home-court")).toBeNull()
     expect(parsePaypalHandle("a".repeat(21))).toBeNull()
-    expect(parsePaypalHandle("https://example.com/nexus")).toBeNull()
+    expect(parsePaypalHandle("https://example.com/baseline")).toBeNull()
   })
 })
 
 describe("parseZelleRecipient", () => {
   it("takes an email", () => {
-    expect(parseZelleRecipient(" Pay@Nexus.GG ")).toBe("pay@nexus.gg")
+    expect(parseZelleRecipient(" Pay@Baseline.GG ")).toBe("pay@baseline.gg")
   })
 
   it("takes a U.S. mobile number in any common format", () => {
@@ -84,7 +84,7 @@ describe("parseZelleRecipient", () => {
     expect(parseZelleRecipient("555-0123")).toBeNull()
     expect(parseZelleRecipient("(104) 555-0123")).toBeNull()
     expect(parseZelleRecipient("+44 20 7946 0958")).toBeNull()
-    expect(parseZelleRecipient("pay at nexus")).toBeNull()
+    expect(parseZelleRecipient("pay at baseline")).toBeNull()
   })
 })
 

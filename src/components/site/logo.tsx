@@ -4,8 +4,8 @@ import type { CSSProperties } from "react"
 import { cn } from "@/lib/utils"
 import { MARK_FACE_LIT, MARK_FACE_SHADE, MARK_FRAME, MARK_FRAME_WIDTH, MARK_SHADE_OPACITY, MARK_VIEWBOX } from "./mark"
 
-/** The bare Nexus mark (a crystal in a hexagon) in currentColor. Decorative. */
-export function NexusMark({ className, style }: { className?: string; style?: CSSProperties }) {
+/** The bare Baseline mark (a crystal in a hexagon) in currentColor. Decorative. */
+export function BaselineMark({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
     <svg viewBox={MARK_VIEWBOX} aria-hidden className={className} style={style}>
       <path d={MARK_FRAME} fill="none" stroke="currentColor" strokeWidth={MARK_FRAME_WIDTH} strokeLinejoin="round" />
@@ -27,7 +27,7 @@ export function LogoMark({ className }: { className?: string }) {
         className
       )}
     >
-      <NexusMark className="size-[68%]" />
+      <BaselineMark className="size-[68%]" />
     </span>
   )
 }
@@ -35,7 +35,7 @@ export function LogoMark({ className }: { className?: string }) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("font-display text-[1.3rem] leading-none font-bold tracking-[0.08em] uppercase", className)}>
-      Nexus
+      Baseline
     </span>
   )
 }

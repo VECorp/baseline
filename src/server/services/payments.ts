@@ -573,7 +573,7 @@ export async function refundUnclaimedSeats(tournamentId: string, teamId: string,
 export async function cancelTournament(
   tournamentId: string,
   reason: string | null,
-  /** Who canceled it: the host (one of its members), or a Nexus admin. */
+  /** Who canceled it: the host (one of its members), or a Baseline admin. */
   by: { actorId: string; kind: "host" | "admin" },
   now: Date
 ) {

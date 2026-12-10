@@ -1,5 +1,5 @@
 {
-  "name": "nexus",
+  "name": "baseline",
   "version": "0.0.1",
   "type": "module",
   "private": true,
@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "tsx scripts/dev.ts",
     "build": "next build",
-    "start": "next start -p 3300",
+    "start": "next start -p 3600",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write \"**/*.{ts,tsx,mjs,css,json,md}\"",

@@ -36,7 +36,7 @@ export const skillLevelInputSchema = z.object({
 
 export const gameInputSchema = z
   .object({
-    minAge: z.coerce.number().int().min(13, "Nexus accounts are 13+").max(99),
+    minAge: z.coerce.number().int().min(13, "Baseline accounts are 13+").max(99),
     formats: z.array(formatInputSchema).min(1, "Add at least one format").max(12),
     modes: z.array(modeInputSchema).max(12),
     skillLevels: z.array(skillLevelInputSchema).min(2, "Add at least two ranks").max(10),

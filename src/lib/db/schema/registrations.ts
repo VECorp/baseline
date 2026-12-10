@@ -22,7 +22,7 @@ export const paymentStatus = pgEnum("payment_status", [
   "refunded",
   "waived", // an admin let the player in free instead
 ])
-/** How money paid by hand moved: by Zelle or PayPal (the player sends it to Nexus), or cash. */
+/** How money paid by hand moved: by Zelle or PayPal (the player sends it to Baseline), or cash. */
 export const paymentMethod = pgEnum("payment_method", ["zelle", "paypal", "cash"])
 /**
  * "pending": a card refund still processing, or a refund of money paid by hand that an

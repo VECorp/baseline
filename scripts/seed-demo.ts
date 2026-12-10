@@ -13,8 +13,8 @@ import { demoAvatarWebp, hashSeed } from "./lib/demo-avatar"
 
 export const DEMO_PASSWORD = "demo-password"
 /** A ready-made super admin for local development only (never created against a hosted database). */
-export const LOCAL_ADMIN = { name: "Alex Admin", email: "admin@nexus.local", password: "admin-password-1" }
-export const DEMO_DOMAIN = "demo.nexus.local"
+export const LOCAL_ADMIN = { name: "Alex Admin", email: "admin@baseline.local", password: "admin-password-1" }
+export const DEMO_DOMAIN = "demo.baseline.local"
 /** Percent of the demo community in each ranked tier, Iron to Master+: mostly Silver to Platinum. */
 const TIER_ODDS = [4, 12, 22, 24, 18, 11, 6, 3]
 /** League of Legends came out in 2009. */

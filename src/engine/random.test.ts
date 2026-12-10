@@ -26,7 +26,7 @@ describe("random", () => {
   })
 
   it("hashString and tieBreakKey are stable 32-bit values", () => {
-    expect(hashString("nexus")).toBe(hashString("nexus"))
+    expect(hashString("baseline")).toBe(hashString("baseline"))
     expect(hashString("a")).not.toBe(hashString("b"))
     expect(tieBreakKey(1, "x")).toBeLessThan(2 ** 32)
     expect(tieBreakKey(1, "x")).not.toBe(tieBreakKey(2, "x"))

@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/players/[handle]"
   const details = [card.game?.rank, card.game?.role].filter(Boolean).join(" ")
   return {
     title: card.nickname ? `${card.fullName} “${card.nickname}”` : card.fullName,
-    description: `${card.fullName} on Nexus${details ? ` · ${details}` : ""} · ${card.stats.wins}-${card.stats.losses} record.`,
+    description: `${card.fullName} on Baseline${details ? ` · ${details}` : ""} · ${card.stats.wins}-${card.stats.losses} record.`,
   }
 }
 

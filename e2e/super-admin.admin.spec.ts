@@ -7,7 +7,7 @@ import { ADMIN_STATE, runId, seriousViolations, signIn } from "./helpers"
 /** The one E2E super admin, made from the command line like the real one. */
 const BOSS = {
   name: "E2E Super Admin",
-  email: "e2e-superadmin@test.nexus.local",
+  email: "e2e-superadmin@test.baseline.local",
   password: "e2e-superadmin-password-1",
 }
 
@@ -28,7 +28,7 @@ test("the super admin makes a player an admin and takes it away; a regular admin
   const boss = await signUp(request, baseURL!, BOSS)
   const recruit = await signUp(request, baseURL!, {
     name: `E2E Recruit ${run}`,
-    email: `e2e-recruit-${run}@test.nexus.local`,
+    email: `e2e-recruit-${run}@test.baseline.local`,
     password: "e2e-password-1",
   })
   execSync(`pnpm make-admin --super ${boss.email}`, { stdio: "ignore" })
@@ -84,7 +84,7 @@ test("the super admin bans an account, the player appeals, and the super admin l
   const boss = await signUp(request, baseURL!, BOSS)
   const smurf = await signUp(request, baseURL!, {
     name: `E2E Smurf ${run}`,
-    email: `e2e-smurf-${run}@test.nexus.local`,
+    email: `e2e-smurf-${run}@test.baseline.local`,
     password: "e2e-password-1",
   })
   execSync(`pnpm make-admin --super ${boss.email}`, { stdio: "ignore" })

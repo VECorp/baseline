@@ -11,7 +11,7 @@ import { refundRegistration, refundUnclaimedSeats, sendConfirmation } from "@/se
 import { addPlayerDirectly } from "@/server/services/roster"
 
 // A tournament's players, from the organizers' side. Money and adding players
-// directly stay with Nexus admins for now; hosts invite players instead.
+// directly stay with Baseline admins for now; hosts invite players instead.
 
 /** Emails a player a link to sign up (capped per host per day). */
 export const invitePlayer = tournamentAction(

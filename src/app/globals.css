@@ -168,7 +168,7 @@
   text-wrap: balance;
 }
 
-/* Section titles, led by a small brand-color hexagon (the shape of the Nexus mark) like a HUD marker. */
+/* Section titles, led by a small brand-color hexagon (the shape of the Baseline mark) like a HUD marker. */
 @utility section-title {
   font-family: var(--font-display);
   font-weight: 700;
@@ -222,7 +222,7 @@
   );
 }
 
-/* A pointy-top hexagon, the shape of the Nexus mark's frame: icon tiles and markers. Make it 15% taller than wide. */
+/* A pointy-top hexagon, the shape of the Baseline mark's frame: icon tiles and markers. Make it 15% taller than wide. */
 @utility hex {
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }

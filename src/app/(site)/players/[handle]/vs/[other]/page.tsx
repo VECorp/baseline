@@ -88,7 +88,7 @@ function SideInfo({ card }: { card: PlayerCardData }) {
         </span>
       </span>
       <p className="mt-3 max-w-full truncate text-[0.65rem] font-bold tracking-[0.12em] text-(--pc-accent) uppercase sm:text-xs">
-        {card.nickname ? `“${card.nickname}”` : (card.game?.rank ?? "Nexus")}
+        {card.nickname ? `“${card.nickname}”` : (card.game?.rank ?? "Baseline")}
       </p>
       <p className="max-w-full headline text-2xl leading-[0.95] text-white sm:text-5xl">{card.fullName}</p>
       <p className="mt-1 text-xs text-white/75 tabular-nums sm:text-sm">

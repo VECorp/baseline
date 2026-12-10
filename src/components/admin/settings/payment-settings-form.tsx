@@ -113,7 +113,7 @@ export function PaymentSettingsForm({ current }: { current: PaymentSettings }) {
               id="zelle-name"
               value={zelle.name}
               onChange={(e) => update({ ...settings, zelle: { ...zelle, name: e.target.value } })}
-              placeholder="e.g. Nexus LLC"
+              placeholder="e.g. Baseline LLC"
               maxLength={60}
               autoComplete="off"
               aria-invalid={Boolean(errors["zelle.name"])}

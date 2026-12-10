@@ -4,20 +4,20 @@ import { streamKind, tournamentInputSchema } from "./input"
 
 describe("stream links", () => {
   it("accepts https Discord and Twitch links", () => {
-    expect(streamKind("https://discord.gg/nexus")).toBe("discord")
+    expect(streamKind("https://discord.gg/baseline")).toBe("discord")
     expect(streamKind("https://discord.com/channels/1/2")).toBe("discord")
-    expect(streamKind("https://www.twitch.tv/nexus")).toBe("twitch")
-    expect(streamKind("https://twitch.tv/nexus")).toBe("twitch")
+    expect(streamKind("https://www.twitch.tv/baseline")).toBe("twitch")
+    expect(streamKind("https://twitch.tv/baseline")).toBe("twitch")
   })
 
   it("refuses everything else", () => {
     for (const bad of [
-      "http://discord.gg/nexus",
+      "http://discord.gg/baseline",
       "https://example.com/stream",
       "https://discord.gg.evil.com/x",
       "https://notdiscord.com/x",
       "javascript:alert(1)",
-      "discord.gg/nexus",
+      "discord.gg/baseline",
       "",
     ]) {
       expect(streamKind(bad), bad).toBeNull()
@@ -40,8 +40,8 @@ describe("stream links", () => {
     }
     expect(tournamentInputSchema.parse(base).streamUrl).toBeNull()
     expect(tournamentInputSchema.parse({ ...base, streamUrl: "  " }).streamUrl).toBeNull()
-    expect(tournamentInputSchema.parse({ ...base, streamUrl: " https://twitch.tv/nexus " }).streamUrl).toBe(
-      "https://twitch.tv/nexus"
+    expect(tournamentInputSchema.parse({ ...base, streamUrl: " https://twitch.tv/baseline " }).streamUrl).toBe(
+      "https://twitch.tv/baseline"
     )
     expect(tournamentInputSchema.safeParse({ ...base, streamUrl: "https://youtube.com/x" }).success).toBe(false)
   })

@@ -60,7 +60,7 @@ export function WorkspaceSidebar({
   const nav: { href: Route; label: string; icon: IconType; exact?: boolean }[] = [
     { href: manageHostPath(host.handle), label: "Dashboard", icon: LuLayoutDashboard, exact: true },
     { href: manageHostPath(host.handle, "tournaments"), label: "Tournaments", icon: LuTrophy },
-    // Admins run Nexus's own host through their role; it has no team.
+    // Admins run Baseline's own host through their role; it has no team.
     ...(host.official ? [] : [{ href: manageHostPath(host.handle, "members"), label: "Team", icon: LuUsers }]),
     ...(canOwn ? [{ href: manageHostPath(host.handle, "settings"), label: "Host page", icon: LuSettings }] : []),
   ]

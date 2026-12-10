@@ -27,5 +27,5 @@ export function countActiveStrikes(strikes: readonly { createdAt: Date; voidedAt
   return strikes.filter((strike) => strikeCounts(strike, now)).length
 }
 
-/** Shown on a host that strikes paused (it reads on: "...can't create or publish new ones until Nexus reinstates it"). */
-export const PAUSED_BY_STRIKES = `It got ${STRIKES_TO_PAUSE} strikes in ${STRIKE_MONTHS} months, and Nexus is reviewing them.`
+/** Shown on a host that strikes paused (it reads on: "...can't create or publish new ones until Baseline reinstates it"). */
+export const PAUSED_BY_STRIKES = `It got ${STRIKES_TO_PAUSE} strikes in ${STRIKE_MONTHS} months, and Baseline is reviewing them.`

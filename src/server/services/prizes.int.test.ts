@@ -1,4 +1,4 @@
-// Nexus's prize rule end to end: the winner takes a share of entry fees,
+// Baseline's prize rule end to end: the winner takes a share of entry fees,
 // paid per player, rounded up to the dollar and capped per player.
 import { eq } from "drizzle-orm"
 import { beforeEach, describe, expect, it } from "vitest"

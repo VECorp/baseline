@@ -15,7 +15,7 @@ describe("withVerifiedSsl", () => {
 
   it("leaves other URLs alone", () => {
     for (const url of [
-      "postgres://nexus:nexus@localhost:54329/nexus",
+      "postgres://baseline:baseline@localhost:3610/baseline",
       "postgresql://u:p@h/db?sslmode=verify-full",
       "postgresql://u:p@h/db?sslmode=disable",
       "postgresql://u:p@h/db?sslmode=required",

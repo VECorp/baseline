@@ -5,8 +5,8 @@ import { ADMIN_STATE, latestEmail, runId, seriousViolations, signIn } from "./he
 test.use({ storageState: ADMIN_STATE })
 
 // Demo players (pnpm db:seed --demo) who play League of Legends.
-const COHOST = { email: "maya.chen@demo.nexus.local", name: "Maya Chen" }
-const PLAYER = { email: "kenji.kim@demo.nexus.local", name: "Kenji Kim" }
+const COHOST = { email: "maya.chen@demo.baseline.local", name: "Maya Chen" }
+const PLAYER = { email: "kenji.kim@demo.baseline.local", name: "Kenji Kim" }
 const DISCORD = "https://discord.gg/e2e-squad"
 
 async function signedIn(browser: Browser, email: string): Promise<Page> {

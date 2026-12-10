@@ -20,7 +20,7 @@ const SERVERS: Record<string, Server> = {
   vn2: { opgg: "vn" },
 }
 
-/** Nexus is played on NA, so a player whose server isn't known yet is taken to be there. */
+/** Baseline is played on NA, so a player whose server isn't known yet is taken to be there. */
 export const DEFAULT_PLATFORM = "na1"
 
 export const isKnownPlatform = (platform: string) => platform in SERVERS

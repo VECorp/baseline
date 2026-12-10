@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/button-link"
 import { manageHostPath } from "@/lib/hosts/paths"
 import { getOfficialHost } from "@/server/queries/hosts"
 
-/** Admins create Nexus's own tournaments, in its host workspace. */
+/** Admins create Baseline's own tournaments, in its host workspace. */
 export async function NewTournamentButton({ children }: { children?: ReactNode }) {
   const official = await getOfficialHost()
   if (!official) return null

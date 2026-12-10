@@ -69,8 +69,8 @@ export function paypalMeUrl(handle: string, amountCents: number) {
 const PAYPAL_HANDLE = /^[A-Za-z0-9]{1,20}$/
 
 /**
- * The PayPal.Me name from what an admin typed: "nexus", "@nexus",
- * "paypal.me/nexus" or "https://www.paypal.com/paypalme/nexus/10".
+ * The PayPal.Me name from what an admin typed: "baseline", "@baseline",
+ * "paypal.me/baseline" or "https://www.paypal.com/paypalme/baseline/10".
  * Null if it isn't a valid name.
  */
 export function parsePaypalHandle(input: string) {

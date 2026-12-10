@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 
-import { NexusMark } from "@/components/site/logo"
+import { BaselineMark } from "@/components/site/logo"
 import { artFor, seededRandom, type ArtPattern, type ArtStyle } from "@/lib/game/art"
 import { cn } from "@/lib/utils"
 
@@ -76,7 +76,7 @@ function Drawing({ pattern }: { pattern: ArtPattern }) {
         </>
       )
     case "shards":
-      // Crystal shards, the kind a nexus is made of, scattered at an angle.
+      // Crystal shards, the kind a baseline is made of, scattered at an angle.
       return (
         <>
           <path d="M210 70 270 250 210 430 150 250z" />
@@ -163,9 +163,9 @@ export function GameArt({
   variant: ArtVariant
   /** Varies the light and angles, e.g. a tournament's slug. */
   seed?: string
-  /** The big faded Nexus crystal in the background. */
+  /** The big faded Baseline crystal in the background. */
   emblem?: boolean
-  /** Colors and pattern other than the mode's, e.g. BRAND_ART for Nexus's own pages. */
+  /** Colors and pattern other than the mode's, e.g. BRAND_ART for Baseline's own pages. */
   style?: ArtStyle
   className?: string
 }) {
@@ -195,7 +195,7 @@ export function GameArt({
       ) : null}
       <PatternLayer pattern={pattern} variant={variant} color={p.line} />
       {emblem ? (
-        <NexusMark
+        <BaselineMark
           className={cn(
             "absolute aspect-square w-auto text-white",
             variant === "banner"

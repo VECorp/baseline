@@ -70,7 +70,7 @@ describe("the host workspace", () => {
     await expect(requireManagedHost("no-such-host", "view")).rejects.toMatchObject(is404)
   })
 
-  it("keeps Nexus's own workspace for admins, whoever is listed on it", async () => {
+  it("keeps Baseline's own workspace for admins, whoever is listed on it", async () => {
     const [official] = await db.select().from(hosts).where(eq(hosts.official, true))
     await db
       .insert(hostMembers)
@@ -115,7 +115,7 @@ describe("the host workspace", () => {
       ["Ivy Invited", "cohost", false],
     ])
     // Teams see each other's cards, not their emails.
-    expect(JSON.stringify(team)).not.toContain("@test.nexus.local")
+    expect(JSON.stringify(team)).not.toContain("@test.baseline.local")
     await expect(getHostStats(managed)).resolves.toMatchObject({ upcoming: 1, team: 2 })
     expect((await listHostTournaments(managed, "upcoming")).map((r) => r.id)).toEqual([t.id])
   })

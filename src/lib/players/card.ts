@@ -53,7 +53,7 @@ export type PlayerCardData = {
   hometown: string | null
   /** Null until they've added their rank (an unfinished profile). */
   game: CardGame | null
-  /** Date of the player's first tournament on Nexus, if any. */
+  /** Date of the player's first tournament on Baseline, if any. */
   platformDebut: Date | null
   stats: CardStats
   badges: { key: string; label: string; description: string }[]

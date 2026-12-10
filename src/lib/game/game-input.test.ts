@@ -93,7 +93,7 @@ describe("game input", () => {
 
   it("keeps accounts 13+ and asks for at least two ranks", () => {
     expect(issues({ ...league, minAge: 12, skillLevels: [{ label: "Iron" }] })).toEqual([
-      "minAge: Nexus accounts are 13+",
+      "minAge: Baseline accounts are 13+",
       "skillLevels: Add at least two ranks",
     ])
   })

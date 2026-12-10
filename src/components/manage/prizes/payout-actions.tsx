@@ -116,7 +116,7 @@ export function MarkPaidButton({ row }: { row: AdminPayoutRow }) {
         </Button>
       }
       title={`Pay ${row.entryName} ${formatMoney(row.amountCents)}`}
-      description="Record that the prize was handed over. Nexus doesn't move this money; pay it however you normally do."
+      description="Record that the prize was handed over. Baseline doesn't move this money; pay it however you normally do."
       label="How was it paid? (optional)"
       placeholder="PayPal @name, Venmo @name..."
       hint="Shown on this page so other admins know."

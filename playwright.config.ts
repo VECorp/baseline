@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test"
 
 import { FAKE_RIOT_PORT } from "./e2e/fake-riot-server"
 
-const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${process.env.PORT ?? 3300}`
+const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${process.env.PORT ?? 3600}`
 
 /**
  * End-to-end tests drive the real app (dev server, local Postgres and Mailpit

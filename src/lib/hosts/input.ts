@@ -5,7 +5,7 @@ import { slugify } from "@/lib/slug"
 
 /**
  * Words a host can't take as its handle: pages the workspace (/manage/{handle})
- * already uses, and names that would pass for Nexus itself. A test checks
+ * already uses, and names that would pass for Baseline itself. A test checks
  * the workspace's own pages are all here.
  */
 export const RESERVED_HOST_HANDLES: ReadonlySet<string> = new Set([
@@ -19,7 +19,7 @@ export const RESERVED_HOST_HANDLES: ReadonlySet<string> = new Set([
   "me",
   "moderator",
   "new",
-  "nexus",
+  "baseline",
   "official",
   "settings",
   "staff",

@@ -1,5 +1,5 @@
 /**
- * Nexus uses react-icons as its only icon library, but the shadcn CLI
+ * Baseline uses react-icons as its only icon library, but the shadcn CLI
  * generates components that import from lucide-react. This codemod rewrites
  * those imports to the same icons from `react-icons/lu` (react-icons' copy of
  * the Lucide set), keeping the local names so component bodies stay untouched:

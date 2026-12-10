@@ -28,7 +28,7 @@ export function SignInMethods({
     <Card className="mt-5 [--card-spacing:--spacing(5)]">
       <CardHeader>
         <CardTitle className="text-base font-semibold">Sign-in methods</CardTitle>
-        <CardDescription>How you get into your Nexus account.</CardDescription>
+        <CardDescription>How you get into your Baseline account.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <Suspense>

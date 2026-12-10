@@ -33,7 +33,7 @@ export async function getProfileSummary(userId: string): Promise<ProfileSummary 
 
 /** A player's League of Legends details: their Riot ID, rank, main role and when they started. */
 export type GameProfile = {
-  /** "GameName#TAG". Null for players who joined before Nexus asked for it. */
+  /** "GameName#TAG". Null for players who joined before Baseline asked for it. */
   riotId: string | null
   skillLevelId: string
   /** The rank's name, e.g. "Gold". */

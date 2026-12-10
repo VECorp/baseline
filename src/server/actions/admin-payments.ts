@@ -8,7 +8,7 @@ import { tournamentAction } from "@/server/action"
 import { declineManualPayment, markRefundSent, waiveEntryFee } from "@/server/services/manual-payments"
 import { fulfillPayment } from "@/server/services/payments"
 
-// Entry fees are paid to Nexus, so only its admins handle them (for now).
+// Entry fees are paid to Baseline, so only its admins handle them (for now).
 
 /**
  * The admin found a player's Zelle or PayPal payment: they're registered (and

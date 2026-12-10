@@ -1,7 +1,7 @@
 // Migrations that move existing data replay here on scratch databases that
 // still have the schema and data from before them:
 // - 0009-0011 put existing sports under categories and tournaments under hosts.
-// - 0013 makes Nexus League of Legends only, and every tournament online.
+// - 0013 makes Baseline League of Legends only, and every tournament online.
 // - 0014 renames sports to games and adds Riot IDs.
 // - 0016 completes profiles that were only missing a photo.
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -17,7 +17,7 @@ type Journal = { entries: { tag: string }[] }
 
 /** A copy of the migrations folder with only the migrations before `tag`, or through it with `inclusive`. */
 function migrationsBefore(tag: string, { inclusive = false } = {}) {
-  const dir = mkdtempSync(path.join(tmpdir(), "nexus-migrations-"))
+  const dir = mkdtempSync(path.join(tmpdir(), "baseline-migrations-"))
   mkdirSync(path.join(dir, "meta"))
   const journal = JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")) as Journal
   const index = journal.entries.findIndex((entry) => entry.tag === tag)
@@ -30,7 +30,7 @@ function migrationsBefore(tag: string, { inclusive = false } = {}) {
 
 /** A fresh database for one describe block, dropped afterwards. */
 function scratchDatabase() {
-  const name = `nexus_migrations_${process.pid}_${Date.now()}_${Math.floor(Math.random() * 1e6)}`
+  const name = `baseline_migrations_${process.pid}_${Date.now()}_${Math.floor(Math.random() * 1e6)}`
   const server = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
   const folders: string[] = []
   const scratch = {
@@ -195,7 +195,7 @@ describe("the esports-only migration", () => {
         `insert into tournaments (slug, name, host_id, sport_id, format_id, starts_at, max_entries, registration_deadline, rules, ${where})
          values ($1, $1, $2, $3, $4, now() + interval '7 days', 8, now() + interval '6 days', $5, $6, $7)`,
         where === "location_kind, online_details"
-          ? [slug, hostId, sportId, formatId, rules, "online", "discord.gg/nexus"]
+          ? [slug, hostId, sportId, formatId, rules, "online", "discord.gg/baseline"]
           : [slug, hostId, sportId, formatId, rules, "Respawn Lounge", "12 Main St"]
       )
     await tournament("lol-lan", league, leagueFormat, "venue_name, address")
@@ -210,7 +210,7 @@ describe("the esports-only migration", () => {
     const { rows: left } = await pool.query(`select slug, online_details, rules from tournaments order by slug`)
     expect(left.map((t) => [t.slug, t.online_details])).toEqual([
       ["lol-lan", "Played at Respawn Lounge, 12 Main St"],
-      ["lol-online", "discord.gg/nexus"],
+      ["lol-online", "discord.gg/baseline"],
     ])
     expect(left[0].rules).toEqual({
       formatName: "1v1",
@@ -227,7 +227,7 @@ describe("the esports-only migration", () => {
     ])
     expect((await pool.query(`select user_id from player_sports`)).rows).toEqual([{ user_id: "gamer" }])
     expect((await pool.query(`select handle, name from hosts where official`)).rows).toEqual([
-      { handle: "nexus", name: "Nexus" },
+      { handle: "baseline", name: "Baseline" },
     ])
     const { rows: gone } = await pool.query(
       `select to_regclass('categories') as categories, to_regclass('sport_waivers') as waivers, to_regclass('weight_classes') as weight_classes`
@@ -283,7 +283,7 @@ describe("the games migration", () => {
     }
     await pool.query(
       `insert into tournaments (slug, name, host_id, sport_id, format_id, mode_id, starts_at, max_entries, registration_deadline, rules, online_details)
-       values ('cup', 'Cup', $1, $2, $3, $4, now(), 8, now(), $5, 'discord.gg/nexus')`,
+       values ('cup', 'Cup', $1, $2, $3, $4, now(), 8, now(), $5, 'discord.gg/baseline')`,
       [hostId, league, formatId, modeId, JSON.stringify({ sportName: "League of Legends", formatName: "5v5" })]
     )
 

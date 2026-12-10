@@ -17,7 +17,7 @@ export const instant = false
 export default function HostSettingsPage({ params }: PageProps<"/manage/[host]/settings">) {
   return (
     <>
-      <PageHeader title="Host page" description="How players see you on Nexus." />
+      <PageHeader title="Host page" description="How players see you on Baseline." />
       <Suspense fallback={<FormSkeleton sections={2} />}>
         <HostSettings params={params} />
       </Suspense>

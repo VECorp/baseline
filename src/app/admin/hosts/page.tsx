@@ -26,7 +26,7 @@ export default function AdminHostsPage({ searchParams }: PageProps<"/admin/hosts
     <>
       <PageHeader
         title="Hosts"
-        description="Everyone who runs tournaments on Nexus. Open a host to verify, suspend or reinstate it."
+        description="Everyone who runs tournaments on Baseline. Open a host to verify, suspend or reinstate it."
         actions={
           <ButtonLink href="/manage/new">
             <LuPlus data-icon="inline-start" aria-hidden /> Create a host page
@@ -99,7 +99,7 @@ async function HostsTable({ searchParams }: { searchParams: PageProps<"/admin/ho
                       <span className="flex min-w-0 items-center gap-1.5">
                         <span className="truncate font-medium">{host.name}</span>
                         {host.verified ? <VerifiedMark /> : null}
-                        {host.official ? <Badge variant="secondary">Nexus&apos;s own</Badge> : null}
+                        {host.official ? <Badge variant="secondary">Baseline&apos;s own</Badge> : null}
                         <HostStandingBadge status={host.status} />
                       </span>
                       <span className="truncate text-xs text-muted-foreground">{host.handle}</span>

@@ -111,7 +111,7 @@ export function verifiedAction<S extends z.ZodType, T>(schema: S, handler: Handl
 }
 
 /**
- * A server action only Nexus admins may call, for the platform itself
+ * A server action only Baseline admins may call, for the platform itself
  * (users, games, settings). Anything on one tournament's data is a
  * tournamentAction, even when only admins may do it.
  */

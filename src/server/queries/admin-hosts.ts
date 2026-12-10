@@ -11,7 +11,7 @@ import { countActiveStrikes, type StrikeKind } from "@/lib/hosts/strikes"
 import { requireAdmin } from "@/server/session"
 import { containsPattern } from "./search"
 
-// Hosts as Nexus admins see them: their standing, strikes and reports.
+// Hosts as Baseline admins see them: their standing, strikes and reports.
 
 export const HOST_FILTERS = ["all", "paused", "suspended", "unverified"] as const
 export type HostFilter = (typeof HOST_FILTERS)[number]
@@ -56,7 +56,7 @@ async function activeStrikesByHost(hostIds: string[], now: Date) {
   )
 }
 
-/** Hosts, Nexus's own first, then by name; searched by name or handle. */
+/** Hosts, Baseline's own first, then by name; searched by name or handle. */
 export async function listHostsForAdmin({ q, filter, page }: { q: string; filter: HostFilter; page: number }) {
   await io()
   await requireAdmin()
@@ -306,7 +306,7 @@ export type HostOption = {
   verified: boolean
 }
 
-/** Active hosts a tournament can move to, by name or handle (Nexus's own first). */
+/** Active hosts a tournament can move to, by name or handle (Baseline's own first). */
 export async function searchHostsToMoveTo(q: string, { exclude }: { exclude?: string } = {}): Promise<HostOption[]> {
   await requireAdmin()
   const term = q.trim()

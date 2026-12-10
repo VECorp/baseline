@@ -149,14 +149,14 @@ async function replacePayoutPlaces(tx: Executor, tournamentId: string, input: To
 /**
  * Entry fees need a way to pay (Zelle or PayPal under Admin > Settings, or the
  * test checkout). Without one every tournament is free and prizes are fixed.
- * Any host can charge: players pay Nexus, and what the fees leave after prizes
- * is split 50/50 between the host and Nexus.
+ * Any host can charge: players pay Baseline, and what the fees leave after prizes
+ * is split 50/50 between the host and Baseline.
  */
 async function assertEntryFeesAllowed(tx: Executor, input: TournamentInput) {
   if (input.entryFee === 0 && input.payoutKind !== "percent") return
   if (takesEntryFees(await loadPaymentOptions(tx))) return
   if (input.entryFee > 0) {
-    throw new ActionError("Entry fees aren't available until Nexus turns on Zelle or PayPal (Admin > Settings).", {
+    throw new ActionError("Entry fees aren't available until Baseline turns on Zelle or PayPal (Admin > Settings).", {
       entryFee: ["Not available right now"],
     })
   }
@@ -166,7 +166,7 @@ async function assertEntryFeesAllowed(tx: Executor, input: TournamentInput) {
 }
 
 /**
- * Creates a tournament as a draft. It belongs to `hostId`, or to Nexus's
+ * Creates a tournament as a draft. It belongs to `hostId`, or to Baseline's
  * official host (admins' tournaments).
  */
 export async function createTournament(

@@ -13,7 +13,7 @@ describe("Riot ranks", () => {
     expect(formatRiotRank("GOLD", null)).toBe("Gold")
   })
 
-  it("count as the Nexus rank of the same name, and Master+ for the top three tiers", () => {
+  it("count as the Baseline rank of the same name, and Master+ for the top three tiers", () => {
     expect(rankForTier("EMERALD", RANKS)?.label).toBe("Emerald")
     expect(rankForTier("IRON", RANKS)?.label).toBe("Iron")
     for (const tier of ["MASTER", "GRANDMASTER", "CHALLENGER"]) expect(rankForTier(tier, RANKS)?.label).toBe("Master+")

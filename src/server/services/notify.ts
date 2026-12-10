@@ -19,7 +19,7 @@ export type Notice = {
 }
 
 /**
- * Tells a user something, in their notifications on Nexus and by email.
+ * Tells a user something, in their notifications on Baseline and by email.
  * Like sending email, it never fails the caller: the work it reports on is
  * already done.
  */
@@ -38,7 +38,7 @@ export async function notify(notice: Notice) {
   if (notice.email) await sendEmailSafely(notice.email)
 }
 
-/** Every admin who isn't banned (they run Nexus's own tournaments). */
+/** Every admin who isn't banned (they run Baseline's own tournaments). */
 export async function activeAdmins() {
   return db
     .select({ id: user.id, email: user.email, name: user.name })

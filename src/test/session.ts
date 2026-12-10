@@ -22,7 +22,7 @@ export function actAs(user: TestUser | null) {
 
 /** A signed-in admin that needs no database row (admin checks only look at the role). */
 export function actAsAdmin() {
-  actAs({ id: "test-admin", name: "Test Admin", email: "admin@test.nexus.local", role: "admin" })
+  actAs({ id: "test-admin", name: "Test Admin", email: "admin@test.baseline.local", role: "admin" })
 }
 
 /** The session Better Auth would return for the current test user. */

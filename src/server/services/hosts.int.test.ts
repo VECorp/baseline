@@ -63,7 +63,7 @@ describe("creating a host page", () => {
     signIn(player)
     expect(await createHost(page)).toEqual({
       ok: false,
-      error: "Hosting is invite-only for now. Nexus sets up new hosts.",
+      error: "Hosting is invite-only for now. Baseline sets up new hosts.",
     })
 
     signIn(admin, { role: "admin" })
@@ -282,14 +282,14 @@ describe("a host's team", () => {
     expect(row).toMatchObject({ name: "Rift Rivals Club", bio: "Runs.", handle: host.handle })
   })
 
-  it("has no team for Nexus's own host", async () => {
+  it("has no team for Baseline's own host", async () => {
     const admin = await createPlayer(game)
     await db.update(user).set({ role: "admin" }).where(eq(user.id, admin.id))
     const [official] = await db.select().from(hosts).where(eq(hosts.official, true))
     signIn(admin, { role: "admin" })
     expect(await inviteToTeam({ hostId: official.id, handle: cohost.handle, role: "cohost" })).toEqual({
       ok: false,
-      error: "Nexus's own tournaments are run by its admins, so it has no team to join.",
+      error: "Baseline's own tournaments are run by its admins, so it has no team to join.",
     })
   })
 })

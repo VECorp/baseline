@@ -14,7 +14,7 @@ export function InviteLink({ url, teamName }: { url: string; teamName: string })
   async function share() {
     if (!navigator.share) return copy()
     try {
-      await navigator.share({ title: `Join Team ${teamName}`, text: `Join Team ${teamName} on Nexus`, url })
+      await navigator.share({ title: `Join Team ${teamName}`, text: `Join Team ${teamName} on Baseline`, url })
     } catch {
       // Share sheet dismissed.
     }

@@ -68,7 +68,7 @@ export async function GET(request: Request, { params }: RouteContext<"/api/cards
             letterSpacing: 2.4,
           }}
         >
-          NEXUS
+          BASELINE
         </div>
         {`@${player.handle}`}
       </div>
@@ -79,6 +79,6 @@ export async function GET(request: Request, { params }: RouteContext<"/api/cards
   const download = new URL(request.url).searchParams.has("download")
   const headers = new Headers(image.headers)
   headers.set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=86400")
-  if (download) headers.set("Content-Disposition", `attachment; filename="nexus-${player.handle}.png"`)
+  if (download) headers.set("Content-Disposition", `attachment; filename="baseline-${player.handle}.png"`)
   return new Response(image.body, { status: 200, headers })
 }

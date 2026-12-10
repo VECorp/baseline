@@ -1,5 +1,5 @@
 /**
- * Nexus's bracket & matchmaking engine: pure, deterministic TypeScript.
+ * Baseline's bracket & matchmaking engine: pure, deterministic TypeScript.
  * See the module docs for the rules each part implements.
  */
 export * from "./types"

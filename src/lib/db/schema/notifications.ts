@@ -16,11 +16,11 @@ export type NotificationKind =
   | "host"
   /** A host invited the player to a tournament. */
   | "invite"
-  /** What Nexus decided about a report the player made. */
+  /** What Baseline decided about a report the player made. */
   | "report"
 
 /**
- * What Nexus told a user, shown in their notifications. Everything a
+ * What Baseline told a user, shown in their notifications. Everything a
  * player is emailed about their registrations lands here too.
  */
 export const notifications = pgTable(

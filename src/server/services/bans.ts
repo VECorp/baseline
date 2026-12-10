@@ -163,7 +163,7 @@ export async function decideAppeal(
     .where(eq(user.id, decided.userId))
     .limit(1)
   if (player) {
-    const subject = accept ? "Your Nexus ban was lifted" : "Your Nexus ban appeal was turned down"
+    const subject = accept ? "Your Baseline ban was lifted" : "Your Baseline ban appeal was turned down"
     await notify({
       userId: decided.userId,
       kind: "admin",

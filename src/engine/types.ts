@@ -1,5 +1,5 @@
 /**
- * Core types shared by the Nexus bracket & matchmaking engine.
+ * Core types shared by the Baseline bracket & matchmaking engine.
  *
  * The engine is pure TypeScript: no framework, database or clock access.
  * Anything time-dependent takes an explicit `asOf`, anything random takes an

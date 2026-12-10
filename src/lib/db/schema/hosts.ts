@@ -13,7 +13,7 @@ export const hostStatus = pgEnum("host_status", ["active", "paused", "suspended"
 export const hostRole = pgEnum("host_role", ["owner", "cohost", "scorekeeper"])
 
 /**
- * Who runs a tournament: a page with a team behind it. Nexus's own host is
+ * Who runs a tournament: a page with a team behind it. Baseline's own host is
  * the official one, run by admins through their admin role (not as members).
  */
 export const hosts = pgTable(
@@ -30,7 +30,7 @@ export const hosts = pgTable(
     bannerKey: text(),
     /** Admins vouch for verified hosts (a badge), and they can host while hosting is closed. */
     verified: boolean().notNull().default(false),
-    /** Nexus's own host. There's exactly one. */
+    /** Baseline's own host. There's exactly one. */
     official: boolean().notNull().default(false),
     status: hostStatus().notNull().default("active"),
     /** Why it was paused or suspended, and when. */

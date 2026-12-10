@@ -11,7 +11,7 @@ test("the admin portal has no serious accessibility problems", async ({ page }) 
     "/admin/tournaments?filter=featured",
     "/admin/hosts",
     "/admin/hosts/late-night-rift",
-    "/admin/hosts/nexus",
+    "/admin/hosts/baseline",
     "/admin/reports",
     "/admin/reports?filter=resolved",
     "/admin/game",
@@ -22,10 +22,10 @@ test("the admin portal has no serious accessibility problems", async ({ page }) 
     await page.goto(path)
     expect(await seriousViolations(page), path).toEqual([])
   }
-  // A live tournament's tabs, in Nexus's workspace, reached the way an admin would.
+  // A live tournament's tabs, in Baseline's workspace, reached the way an admin would.
   await page.goto("/admin/tournaments")
   await page.getByRole("link", { name: /Thursday ARAM Night/ }).click()
-  await page.waitForURL(/\/manage\/nexus\/tournaments\/[0-9a-f-]{36}$/)
+  await page.waitForURL(/\/manage\/baseline\/tournaments\/[0-9a-f-]{36}$/)
   const base = new URL(page.url()).pathname
   for (const tab of ["", "/registrations", "/bracket", "/prizes", "/settings"]) {
     await page.goto(base + tab)

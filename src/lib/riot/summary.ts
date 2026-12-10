@@ -2,7 +2,7 @@ import type { RiotChampion } from "@/lib/db/schema"
 
 import { formatRiotRank } from "./ranks"
 
-/** What Nexus shows from Riot's API about a player (src/server/services/riot.ts keeps it fresh). */
+/** What Baseline shows from Riot's API about a player (src/server/services/riot.ts keeps it fresh). */
 export type RiotSummary = {
   /** Their League server, e.g. "na1". */
   platform: string | null

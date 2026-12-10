@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 
 import { ADMIN_STATE, createTournament, JOIN_DETAILS, latestEmail, runId, seriousViolations, signIn } from "./helpers"
 
-const PLAYER = "ethan.mensah@demo.nexus.local"
+const PLAYER = "ethan.mensah@demo.baseline.local"
 
 test.describe("registration", () => {
   const name = `E2E ARAM ${runId()}`

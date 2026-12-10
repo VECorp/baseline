@@ -68,7 +68,7 @@ async function Registrations({
 }) {
   const { host, id } = await params
   const managed = await requireHostTournament(host, id, "run", "registrations")
-  // Money and adding players directly stay with Nexus admins; hosts invite players instead.
+  // Money and adding players directly stay with Baseline admins; hosts invite players instead.
   const admin = managed.access === "admin"
   const [tournament, rows, unclaimed, timezone, payments, invites, invitesToday] = await Promise.all([
     getManagedTournament(managed),

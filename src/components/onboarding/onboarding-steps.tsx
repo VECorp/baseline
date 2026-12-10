@@ -67,7 +67,7 @@ export function BasicsStep({
   const goTo = useGoTo(next)
   return (
     <StepShell
-      title={firstTime ? "Welcome to Nexus! Let's build your profile" : "The basics"}
+      title={firstTime ? "Welcome to Baseline! Let's build your profile" : "The basics"}
       description="Who you are and where to find you. Your age also shows on your player card."
     >
       <BasicsForm

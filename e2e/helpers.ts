@@ -1,11 +1,11 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page } from "@playwright/test"
 
-export const ADMIN = { name: "E2E Admin", email: "e2e-admin@test.nexus.local", password: "e2e-admin-password-1" }
+export const ADMIN = { name: "E2E Admin", email: "e2e-admin@test.baseline.local", password: "e2e-admin-password-1" }
 export const ADMIN_STATE = "e2e/.auth/admin.json"
 /** Seeded demo players (pnpm db:seed --demo) share this password. */
 export const DEMO_PASSWORD = "demo-password"
-const MAILPIT = process.env.MAILPIT_URL ?? "http://localhost:8025"
+const MAILPIT = process.env.MAILPIT_URL ?? "http://localhost:3612"
 
 /** A short unique suffix so every run creates fresh tournaments and accounts. */
 export const runId = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
@@ -18,13 +18,13 @@ export async function signIn(page: Page, email: string, password = DEMO_PASSWORD
   await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"))
 }
 
-/** Nexus's own host, whose tournaments admins run in its workspace. */
-export const OFFICIAL_WORKSPACE = "/manage/nexus"
+/** Baseline's own host, whose tournaments admins run in its workspace. */
+export const OFFICIAL_WORKSPACE = "/manage/baseline"
 
 /** Where every e2e tournament is played. */
 export const JOIN_DETAILS = "Join the E2E Discord at https://discord.gg/e2e and check in at #lobby."
 
-/** Creates and publishes a Nexus tournament as an admin; returns its workspace URL and public slug. */
+/** Creates and publishes a Baseline tournament as an admin; returns its workspace URL and public slug. */
 export async function createTournament(
   page: Page,
   {
@@ -55,7 +55,7 @@ export async function createTournament(
   await page.getByLabel(/^Max (players|teams)$/).fill(maxEntries)
   await page.getByLabel("Entry fee per player").fill(fee)
   await page.getByRole("button", { name: "Create draft" }).click()
-  await page.waitForURL(/\/manage\/nexus\/tournaments\/[0-9a-f-]{36}$/)
+  await page.waitForURL(/\/manage\/baseline\/tournaments\/[0-9a-f-]{36}$/)
   const manageUrl = new URL(page.url()).pathname
   await page.getByRole("button", { name: "Publish" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Publish" }).click()

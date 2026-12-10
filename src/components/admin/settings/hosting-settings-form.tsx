@@ -13,7 +13,7 @@ import { updateHostingSettings } from "@/server/actions/settings"
 const CHOICES = [
   {
     value: "closed",
-    title: "Hosts Nexus sets up",
+    title: "Hosts Baseline sets up",
     description:
       "Only admins create host pages. Hosts you verify run tournaments; unverified ones can't add new tournaments.",
   },
@@ -70,7 +70,7 @@ export function HostingSettingsForm({ current }: { current: { open: boolean } })
       </RadioGroup>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-pretty text-muted-foreground">
-          Hosts already on Nexus keep their pages and tournaments either way.
+          Hosts already on Baseline keep their pages and tournaments either way.
         </p>
         <Button type="submit" disabled={pending || open === saved} className="self-start sm:self-auto">
           {pending ? <Spinner data-icon="inline-start" /> : null}

@@ -7,10 +7,10 @@ import { ADMIN, ADMIN_STATE, createTournament, latestEmail, runId, seriousViolat
 // Only then is the player registered. E2E shares the dev database, so the spec
 // turns both ways to pay off again when it's done.
 
-const PAYS = { email: "imani.brooks@demo.nexus.local", name: "Imani Brooks" }
-const NEVER_PAYS = { email: "kofi.ward@demo.nexus.local", name: "Kofi Ward" }
-const ZELLE = { recipient: "pay@nexus.local", name: "Nexus Payments" }
-const PAYPAL = "nexuspay"
+const PAYS = { email: "imani.brooks@demo.baseline.local", name: "Imani Brooks" }
+const NEVER_PAYS = { email: "kofi.ward@demo.baseline.local", name: "Kofi Ward" }
+const ZELLE = { recipient: "pay@baseline.local", name: "Baseline Payments" }
+const PAYPAL = "baselinepay"
 
 async function asAdmin(browser: Browser) {
   const context = await browser.newContext({ storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } })

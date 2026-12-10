@@ -151,7 +151,7 @@ describe("allocatePayouts", () => {
   })
 })
 
-describe("playerPrizes and winnerPrize (Nexus's prize rule)", () => {
+describe("playerPrizes and winnerPrize (Baseline's prize rule)", () => {
   // The winner takes 75% of entry fees, at most 50x a $10 entry per player, rounded up to the dollar.
   const RULE: PrizeRule = { capPerPlayerCents: 50 * 1000, roundUpTo: 100 }
   const SEVENTY_FIVE: PayoutStructure = { kind: "percent", basisPoints: [7500] }

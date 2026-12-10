@@ -18,7 +18,7 @@ export default function NewHostPage() {
       <PageHeader
         back={{ href: "/manage", label: "Host workspace" }}
         title="New host page"
-        description="A host runs tournaments on Nexus, with a public page and a team behind it."
+        description="A host runs tournaments on Baseline, with a public page and a team behind it."
       />
       <Suspense fallback={<FormSkeleton sections={1} />}>
         <NewHost />
@@ -36,7 +36,7 @@ async function NewHost() {
         <AlertTitle>Hosting is invite-only for now</AlertTitle>
         <AlertDescription>
           {user.emailVerified
-            ? "Nexus sets up new hosts while it gets going. If a host adds you to their team, you'll find it in your host workspace."
+            ? "Baseline sets up new hosts while it gets going. If a host adds you to their team, you'll find it in your host workspace."
             : CONFIRM_EMAIL_FIRST}
         </AlertDescription>
       </Alert>

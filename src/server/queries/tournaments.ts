@@ -102,7 +102,7 @@ export type ManagedTournamentRow = {
 /** Which tournaments a list shows. "featured" (on the home page now) is for admins. */
 export type ManagedTournamentView = "upcoming" | "past" | "all" | "featured"
 
-/** Every host's tournaments, for Nexus admins. */
+/** Every host's tournaments, for Baseline admins. */
 export async function listTournamentsForAdmin(view: ManagedTournamentView): Promise<ManagedTournamentRow[]> {
   await io()
   await requireAdmin()

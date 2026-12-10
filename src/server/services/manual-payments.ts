@@ -44,7 +44,7 @@ export async function markManualPaymentSent(
 /**
  * The player says they did send a payment the organizers couldn't find, with
  * a note for them. It goes back to Payments to confirm (their spot is taken
- * back if there's still room) and every admin is told, in Nexus and by
+ * back if there's still room) and every admin is told, in Baseline and by
  * email.
  */
 export async function contestMissingPayment(

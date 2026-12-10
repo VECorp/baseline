@@ -132,7 +132,7 @@ describe("online tournaments", () => {
 })
 
 describe("drafted brackets", () => {
-  it("are announced to the host's owners and co-hosts, and to admins for Nexus's own", async () => {
+  it("are announced to the host's owners and co-hosts, and to admins for Baseline's own", async () => {
     const cohost = await createPlayer(game)
     const [scorekeeper, invited] = [await createPlayer(game), await createPlayer(game)]
     await db.insert(hostMembers).values([
@@ -162,6 +162,6 @@ describe("drafted brackets", () => {
     expect(told.find((n) => n.href?.includes(theirs.id))?.href).toBe(
       `/manage/${host.handle}/tournaments/${theirs.id}/bracket`
     )
-    expect(told.find((n) => n.href?.includes(ours.id))?.href).toBe(`/manage/nexus/tournaments/${ours.id}/bracket`)
+    expect(told.find((n) => n.href?.includes(ours.id))?.href).toBe(`/manage/baseline/tournaments/${ours.id}/bracket`)
   })
 })

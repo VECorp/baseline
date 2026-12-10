@@ -96,7 +96,7 @@ export function HostStandingActions({
             </Button>
           }
           title={`Suspend ${host.name}?`}
-          description="Its team can't open the workspace until you reinstate it, and Nexus runs its tournaments in the meantime. Everyone on the team is emailed your reason."
+          description="Its team can't open the workspace until you reinstate it, and Baseline runs its tournaments in the meantime. Everyone on the team is emailed your reason."
           confirmLabel="Suspend"
           destructive
           confirmDisabled={reason.trim().length < 3}

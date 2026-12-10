@@ -16,11 +16,11 @@ const fontDisplay = Chakra_Petch({ subsets: ["latin"], weight: ["600", "700"], v
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
-  title: { default: "Nexus · League of Legends tournaments", template: "%s · Nexus" },
+  title: { default: "Baseline · League of Legends tournaments", template: "%s · Baseline" },
   description:
-    "Nexus runs online League of Legends tournaments: grab a spot solo or with your team, build your player card, follow live brackets and win prize money.",
-  applicationName: "Nexus",
-  openGraph: { siteName: "Nexus", type: "website", locale: "en_US" },
+    "Baseline runs online League of Legends tournaments: grab a spot solo or with your team, build your player card, follow live brackets and win prize money.",
+  applicationName: "Baseline",
+  openGraph: { siteName: "Baseline", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
 }
 

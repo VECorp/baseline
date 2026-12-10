@@ -52,7 +52,7 @@ export function MoveTournamentButton({
 
   useEffect(() => {
     if (!open) return
-    // Debounced; only the newest answer is shown. With nothing typed, the first few hosts (Nexus's own first).
+    // Debounced; only the newest answer is shown. With nothing typed, the first few hosts (Baseline's own first).
     const timer = setTimeout(
       () => {
         startSearch(async () => {
@@ -104,7 +104,7 @@ export function MoveTournamentButton({
           <DialogTitle>Move {tournament.name}</DialogTitle>
           <DialogDescription>
             {tournament.paid
-              ? `It has an entry fee, so it can only move to Nexus's own host (players pay Nexus).`
+              ? `It has an entry fee, so it can only move to Baseline's own host (players pay Baseline).`
               : `From ${currentHost.name} to another host, which runs it from then on. Its players stay registered, and the new host's team is emailed.`}
           </DialogDescription>
         </DialogHeader>

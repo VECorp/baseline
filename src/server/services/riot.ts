@@ -43,7 +43,7 @@ export async function checkRiotId(riotId: string): Promise<RiotIdCheck> {
 
 /**
  * Fetches a player's account, server, Solo/Duo rank and top champions from Riot and
- * saves them. Their Solo/Duo rank becomes their Nexus rank (unless an admin set it).
+ * saves them. Their Solo/Duo rank becomes their Baseline rank (unless an admin set it).
  * Throws RiotUnavailable when Riot can't answer; their last details stay as they were.
  */
 export async function syncRiotProfile(userId: string, now = new Date()) {

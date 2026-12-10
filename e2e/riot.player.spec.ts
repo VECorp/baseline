@@ -10,7 +10,7 @@ test("a player's real rank, record and top champions come from Riot", async ({ p
   const riotId = `RankedDiamond#${run.slice(-5)}`
   await page.goto("/sign-up")
   await page.getByLabel("Name").fill("Jamie Fox")
-  await page.getByLabel("Email").fill(`jamie.${run}@test.nexus.local`)
+  await page.getByLabel("Email").fill(`jamie.${run}@test.baseline.local`)
   await page.getByLabel("Password", { exact: true }).fill("jamie-password-1")
   await page.getByRole("button", { name: "Create account" }).click()
   await page.waitForURL("**/onboarding**")

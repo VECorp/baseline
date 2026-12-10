@@ -6,7 +6,7 @@ const TILE_TO = "#6425d0"
 const INK = "#ffffff"
 
 /**
- * The Nexus mark as SVG markup: the same white crystal on a violet tile as LogoMark in
+ * The Baseline mark as SVG markup: the same white crystal on a violet tile as LogoMark in
  * src/components/site/logo.tsx. App icons are square because the OS rounds their corners itself.
  */
 export function brandMarkSvg(size: number, { rounded }: { rounded: boolean }) {

@@ -213,7 +213,7 @@ describe("bans", () => {
           .from(notifications)
           .where(eq(notifications.userId, cheater.id))
           .orderBy(notifications.createdAt)
-      ).toEqual([{ title: "Your Nexus ban appeal was turned down" }, { title: "Your Nexus ban was lifted" }])
+      ).toEqual([{ title: "Your Baseline ban appeal was turned down" }, { title: "Your Baseline ban was lifted" }])
     })
   })
 })

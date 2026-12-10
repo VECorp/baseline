@@ -15,9 +15,9 @@ export const DEMO_HOST = {
   name: "Late Night Rift",
   bio: "Friendly ARAM nights and weekend 5v5s for players who queue after the kids are asleep. Free to enter, always.",
   team: [
-    { email: "jordan.rivera@demo.nexus.local", role: "owner" },
-    { email: "andre.silva@demo.nexus.local", role: "cohost" },
-    { email: "hannah.park@demo.nexus.local", role: "scorekeeper" },
+    { email: "jordan.rivera@demo.baseline.local", role: "owner" },
+    { email: "andre.silva@demo.baseline.local", role: "cohost" },
+    { email: "hannah.park@demo.baseline.local", role: "scorekeeper" },
   ] satisfies { email: string; role: HostRoleName }[],
 }
 
@@ -29,7 +29,7 @@ export async function seedDemoHosts() {
     .where(inArray(user.role, ADMIN_ROLES))
     .orderBy(asc(user.createdAt))
     .limit(1)
-  // Nexus set it up, so it's verified and can host while hosting is closed.
+  // Baseline set it up, so it's verified and can host while hosting is closed.
   await db
     .insert(hosts)
     .values({

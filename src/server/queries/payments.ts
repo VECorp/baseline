@@ -69,8 +69,8 @@ export type TournamentCut = HostCut & {
 }
 
 /**
- * What the entry fees leave after prizes, split between the host and Nexus. Null for Nexus's
- * own tournaments (all of it is Nexus's) and for free ones. Until a bracket finishes, the
+ * What the entry fees leave after prizes, split between the host and Baseline. Null for Baseline's
+ * own tournaments (all of it is Baseline's) and for free ones. Until a bracket finishes, the
  * prizes are projected from what has been collected so far.
  */
 export async function getTournamentCut(managed: ManagedTournament): Promise<TournamentCut | null> {

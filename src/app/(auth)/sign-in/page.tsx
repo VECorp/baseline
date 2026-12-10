@@ -17,7 +17,7 @@ export default function SignInPage() {
       description="Sign in to join tournaments and keep your stats rolling."
       footer={
         <span>
-          New to Nexus?{" "}
+          New to Baseline?{" "}
           <Link href="/sign-up" className="font-medium text-foreground underline-offset-4 hover:underline">
             Create an account
           </Link>

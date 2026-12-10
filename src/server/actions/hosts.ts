@@ -33,7 +33,7 @@ export const checkHostHandle = userAction(z.object({ handle: z.string() }), asyn
 export const createHost = userAction(newHostSchema, async (input, { user }) => {
   if (!(await canCreateHost(user))) {
     throw new ActionError(
-      user.emailVerified ? "Hosting is invite-only for now. Nexus sets up new hosts." : CONFIRM_EMAIL_FIRST
+      user.emailVerified ? "Hosting is invite-only for now. Baseline sets up new hosts." : CONFIRM_EMAIL_FIRST
     )
   }
   const host = await db.transaction((tx) => create(tx, input, user, new Date()))

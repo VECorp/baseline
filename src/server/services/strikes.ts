@@ -58,7 +58,7 @@ export type RecordedStrike = {
 /**
  * Gives a host a strike for one of its tournaments, inside the caller's
  * transaction: at most one of each kind per tournament, and none for
- * Nexus's own host. The one that makes two in 12 months pauses the host
+ * Baseline's own host. The one that makes two in 12 months pauses the host
  * until an admin reviews them. Returns null when nothing was added; tell the
  * host with notifyStrike once the transaction commits.
  */
@@ -106,10 +106,10 @@ export async function recordStrike(
 function standingAfter(hostName: string, { activeStrikes, paused }: RecordedStrike) {
   const strikes = pluralize(activeStrikes, "strike")
   if (paused) {
-    return `With ${strikes} in ${STRIKE_MONTHS} months, ${hostName} is paused until Nexus reviews them. Its tournaments keep running, but it can't create or publish new ones until then.`
+    return `With ${strikes} in ${STRIKE_MONTHS} months, ${hostName} is paused until Baseline reviews them. Its tournaments keep running, but it can't create or publish new ones until then.`
   }
   if (activeStrikes >= STRIKES_TO_PAUSE) return `${hostName} has ${strikes} in the last ${STRIKE_MONTHS} months.`
-  return `${hostName} has ${strikes} in the last ${STRIKE_MONTHS} months. A second one pauses it until Nexus reviews them.`
+  return `${hostName} has ${strikes} in the last ${STRIKE_MONTHS} months. A second one pauses it until Baseline reviews them.`
 }
 
 /** Tells the host's owners and co-hosts about a strike (and the pause it caused), by email and in the app. */
@@ -198,7 +198,7 @@ export async function voidStrike(strikeId: string, note: string, actorId: string
       userId: person.id,
       kind: "host",
       title: reinstated ? `${host.name} is active again` : `A strike was voided`,
-      body: `Nexus voided the strike ${host.name} got for ${tournamentName}.${
+      body: `Baseline voided the strike ${host.name} got for ${tournamentName}.${
         reinstated ? " You can create and publish tournaments again." : ""
       }`,
       href: manageHostPath(host.handle),

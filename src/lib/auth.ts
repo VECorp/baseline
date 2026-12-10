@@ -15,7 +15,7 @@ import { formatDateTime } from "@/lib/format"
 import { DEFAULT_TIMEZONE } from "@/server/queries/settings"
 
 export const auth = betterAuth({
-  appName: "Nexus",
+  appName: "Baseline",
   baseURL: env.APP_URL,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: [env.APP_URL],
@@ -35,7 +35,7 @@ export const auth = betterAuth({
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
-        subject: "Reset your Nexus password",
+        subject: "Reset your Baseline password",
         react: ResetPasswordEmail({ name: firstName(user.name), url, appUrl: env.APP_URL }),
       })
     },
@@ -54,7 +54,7 @@ export const auth = betterAuth({
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
-        subject: "Confirm your email for Nexus",
+        subject: "Confirm your email for Baseline",
         react: VerifyEmail({ name: firstName(user.name), url, appUrl: env.APP_URL }),
       })
     },
@@ -84,7 +84,7 @@ export const auth = betterAuth({
       adminRoles: ["superadmin"],
       // What a banned player sees when they try to sign in (a ban that ran out lifts itself first).
       bannedUserMessage: async (banned) => {
-        // In Nexus's time zone, as the admin who banned them saw it.
+        // In Baseline's time zone, as the admin who banned them saw it.
         const [settings] = await db.select({ timezone: appSettings.timezone }).from(appSettings).limit(1)
         const until = banned.banExpires
           ? ` until ${formatDateTime(new Date(banned.banExpires), settings?.timezone ?? DEFAULT_TIMEZONE)}`

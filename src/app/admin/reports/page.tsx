@@ -157,7 +157,7 @@ function ReportCard({ report, timezone }: { report: AdminReport; timezone: strin
 /** What to keep in mind before answering an open report. */
 function reportHints(report: AdminReport) {
   return [
-    report.host.official ? "Nexus runs this one, so upholding gives no strike." : null,
+    report.host.official ? "Baseline runs this one, so upholding gives no strike." : null,
     !report.host.official && report.struck
       ? `${report.host.name} already has a strike for it from another report.`
       : null,

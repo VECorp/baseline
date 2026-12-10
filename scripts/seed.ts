@@ -1,6 +1,6 @@
 /**
  * Seeds the baseline: settings, League of Legends (with its starting formats,
- * game modes, ranks and roles) and Nexus's official host. Safe to run
+ * game modes, ranks and roles) and Baseline's official host. Safe to run
  * repeatedly: it only adds what's missing, so admins' changes under Admin >
  * Game are left alone.
  *

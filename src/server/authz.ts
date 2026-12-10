@@ -28,10 +28,10 @@ import { CONFIRM_EMAIL_FIRST } from "./confirm-email"
 import { ActionError, NOT_FOUND } from "./errors"
 import { getCurrentUser, type SessionUser } from "./session"
 
-// Who may manage what. Nexus admins manage everything. Anyone else manages
+// Who may manage what. Baseline admins manage everything. Anyone else manages
 // a tournament through the host that runs it, as a member who accepted, by
 // role: owners and co-hosts run its tournaments, scorekeepers only enter
-// results, and only owners change the host itself. Nexus's official host
+// results, and only owners change the host itself. Baseline's official host
 // has no members: admins run it through their admin role.
 
 export type HostRole = (typeof hostRole.enumValues)[number]
@@ -45,7 +45,7 @@ export type Capability =
   | "run"
   /** Publish it. The host has to be in good standing. */
   | "list"
-  /** Entry fees, refunds and adding players directly: Nexus admins only, for now. */
+  /** Entry fees, refunds and adding players directly: Baseline admins only, for now. */
   | "admin"
 
 /** What managing a host takes. */
@@ -69,11 +69,11 @@ const ROLE_SHORT: Record<Capability | HostCapability, string> = {
   score: "Only the host's members can enter results.",
   run: "Scorekeepers can only enter and correct results.",
   list: "Only the host's owners and co-hosts can create and publish tournaments.",
-  admin: "Only Nexus admins can do that.",
+  admin: "Only Baseline admins can do that.",
   own: "Only the host's owners can do that.",
 }
 
-/** How someone came to manage a tournament or host: as a Nexus admin, or by their role on the host. */
+/** How someone came to manage a tournament or host: as a Baseline admin, or by their role on the host. */
 export type Access = "admin" | HostRole
 
 declare const checked: unique symbol
@@ -96,7 +96,7 @@ export type ManagedHost = {
   readonly id: string
   readonly handle: string
   readonly name: string
-  /** Nexus's own host, which admins run. */
+  /** Baseline's own host, which admins run. */
   readonly official: boolean
   readonly access: Access
   readonly [checked]: true
@@ -175,16 +175,16 @@ async function decide(user: SessionUser, host: HostFacts, member: Membership, ne
   // Not a member yet (or ever), or the official host, which admins run alone: as if it didn't exist.
   if (!member.role || !member.acceptedAt || host.official) throw new ActionError(NOT_FOUND)
   if (host.status === "suspended") {
-    throw new ActionError(`${host.name} is suspended, so Nexus is running its tournaments for now.`)
+    throw new ActionError(`${host.name} is suspended, so Baseline is running its tournaments for now.`)
   }
   if (!ROLE_CAN[member.role].has(need)) throw new ActionError(ROLE_SHORT[need])
   if (need === "list") {
     if (host.status === "paused") {
       throw new ActionError(
-        `${host.name} is paused until Nexus reviews its strikes, so it can't create or publish tournaments.`
+        `${host.name} is paused until Baseline reviews its strikes, so it can't create or publish tournaments.`
       )
     }
-    // While hosting is closed, only hosts Nexus verified put new tournaments on the calendar.
+    // While hosting is closed, only hosts Baseline verified put new tournaments on the calendar.
     if (!host.verified && !(await hostingOpen())) {
       throw new ActionError("Only verified hosts can create and publish tournaments right now.")
     }

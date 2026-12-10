@@ -1,4 +1,4 @@
-// Nexus's rule for prizes that come from entry fees, shared by the form,
+// Baseline's rule for prizes that come from entry fees, shared by the form,
 // the live prize total and the payouts themselves.
 import { placeAmounts, playerPrizes, winnerPrize, type PayoutStructure, type PrizeRule } from "@/engine"
 

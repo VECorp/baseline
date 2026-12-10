@@ -10,19 +10,19 @@ describe("hostCut", () => {
       prizesCents: 5_000,
       leftoverCents: 5_000,
       hostCents: 2_500,
-      nexusCents: 2_500,
+      baselineCents: 2_500,
     })
   })
 
-  it("gives the odd cent to Nexus", () => {
+  it("gives the odd cent to Baseline", () => {
     const cut = hostCut(1_001, 0)
     expect(cut.hostCents).toBe(500)
-    expect(cut.nexusCents).toBe(501)
-    expect(cut.hostCents + cut.nexusCents).toBe(cut.leftoverCents)
+    expect(cut.baselineCents).toBe(501)
+    expect(cut.hostCents + cut.baselineCents).toBe(cut.leftoverCents)
   })
 
   it("leaves nothing to share when prizes use all the fees (or more)", () => {
     expect(hostCut(5_000, 5_000).hostCents).toBe(0)
-    expect(hostCut(5_000, 9_000)).toMatchObject({ leftoverCents: 0, hostCents: 0, nexusCents: 0 })
+    expect(hostCut(5_000, 9_000)).toMatchObject({ leftoverCents: 0, hostCents: 0, baselineCents: 0 })
   })
 })

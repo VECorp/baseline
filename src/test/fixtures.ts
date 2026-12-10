@@ -66,7 +66,7 @@ export async function createPlayer(
   counter++
   const fullName = name ?? `Player ${counter}`
   const id = `test_${randomUUID()}`
-  const email = `p${counter}.${id.slice(-6)}@test.nexus.local`
+  const email = `p${counter}.${id.slice(-6)}@test.baseline.local`
   const handle = `${fullName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${counter}`
   await db.insert(user).values({ id, name: fullName, email, emailVerified: true })
   await db.insert(playerProfiles).values({
@@ -90,7 +90,7 @@ export type TestPlayer = Awaited<ReturnType<typeof createPlayer>>
 
 /**
  * A published tournament starting in a week (registration closes the day
- * before). Nexus's cost $10 unless `fee` says otherwise; other hosts' are
+ * before). Baseline's cost $10 unless `fee` says otherwise; other hosts' are
  * free unless `fee` says otherwise. It's played in the format's
  * first game mode unless `mode` names one.
  */
@@ -119,7 +119,7 @@ export async function createTournamentFor(
     /** Percent prizes: the most one player can win, as a multiple of the entry fee. */
     prizeCap?: number | null
     thirdPlaceMatch?: boolean
-    /** Who runs it (default: Nexus's official host). */
+    /** Who runs it (default: Baseline's official host). */
     host?: TestHost
     /** Default: a week from now. Registration closes a day before. */
     startsAt?: Date
@@ -260,10 +260,10 @@ export async function turnOnManualPayments({
     .update(appSettings)
     .set({
       zelleEnabled: zelle,
-      zelleRecipient: zelle ? "pay@nexus.test" : null,
-      zelleName: zelle ? "Nexus Test" : null,
+      zelleRecipient: zelle ? "pay@baseline.test" : null,
+      zelleName: zelle ? "Baseline Test" : null,
       paypalEnabled: paypal,
-      paypalHandle: paypal ? "nexustest" : null,
+      paypalHandle: paypal ? "baselinetest" : null,
     })
     .where(eq(appSettings.id, 1))
 }

@@ -1,5 +1,5 @@
 // Riot's API: a player's real Solo/Duo rank, record and top champions (against the fake Riot in
-// src/test/fake-riot.ts). Their Riot rank sets their Nexus rank unless an admin set it, and Riot
+// src/test/fake-riot.ts). Their Riot rank sets their Baseline rank unless an admin set it, and Riot
 // being down never stops anyone saving their profile.
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
