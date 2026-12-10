@@ -142,9 +142,7 @@ function RankRow({
           ) : null}
         </p>
         <p className="truncate text-sm text-muted-foreground">
-          {[game.position, game.backhand, `Playing since ${game.debutYear}`]
-            .filter(Boolean)
-            .join(" · ")}
+          {[game.position, game.backhand, `Playing since ${game.debutYear}`].filter(Boolean).join(" · ")}
         </p>
       </div>
       <div className="flex items-center gap-2">

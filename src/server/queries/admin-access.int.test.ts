@@ -106,7 +106,7 @@ describe("admin-only queries", () => {
     await resetDatabase()
     const game = await seedGame()
     const player = await createPlayer(game)
-    const tournament = await createTournamentFor(game, { format: "1v1" })
+    const tournament = await createTournamentFor(game, { format: "Singles" })
     ids = { tournament: tournament.id, user: player.id }
   })
   beforeEach(() => actAs(null))

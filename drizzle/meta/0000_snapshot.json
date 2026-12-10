@@ -1,5 +1,5 @@
 {
-  "id": "ea02f67a-ce09-416a-8b00-447bdf6adc99",
+  "id": "4fb3143e-5e55-4a00-8adb-1f38b4e180f0",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -5573,8 +5573,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "online_details": {
-          "name": "online_details",
+        "venue_details": {
+          "name": "venue_details",
           "type": "text",
           "primaryKey": false,
           "notNull": true

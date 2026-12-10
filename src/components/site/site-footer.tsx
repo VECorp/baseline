@@ -36,8 +36,7 @@ export function SiteFooter() {
           <div>
             <Wordmark className="block text-2xl" />
             <p className="mt-1 max-w-xs text-sm text-pretty text-muted-foreground">
-              A local tennis league. Sign up solo or with a partner, climb the bracket and play for real
-              prize money.
+              A local tennis league. Sign up solo or with a partner, climb the bracket and play for real prize money.
             </p>
           </div>
         </div>

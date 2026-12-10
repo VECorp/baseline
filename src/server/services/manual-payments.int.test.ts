@@ -48,7 +48,7 @@ const HOUR = 60 * 60 * 1000
 const original = env.PAYMENTS_PROVIDER
 
 /** Production: no card checkout, so paid entries are paid by Zelle or PayPal. */
-async function setup({ maxEntries = 16, format = "1v1" }: { maxEntries?: number; format?: string } = {}) {
+async function setup({ maxEntries = 16, format = "Singles" }: { maxEntries?: number; format?: string } = {}) {
   env.PAYMENTS_PROVIDER = "none"
   await turnOnManualPayments()
   const game = await seedGame()
@@ -330,7 +330,7 @@ describe("entry fees paid by Zelle or PayPal", () => {
   })
 
   it("covers the whole team with the captain's payment, once it's confirmed", async () => {
-    const { game, t, admin } = await setup({ format: "2v2", maxEntries: 4 })
+    const { game, t, admin } = await setup({ format: "Doubles", maxEntries: 4 })
     const [captain, mate] = await Promise.all([createPlayer(game), createPlayer(game)])
     const paymentId = await reserve(t, captain, new Date(), {
       kind: "team_captain",
@@ -397,7 +397,7 @@ describe("letting players in free, asking again, and notifications", () => {
 
   it("sends back a card payment made after the fee was waived, and keeps the player in", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1", fee: 10 })
+    const t = await createTournamentFor(game, { format: "Singles", fee: 10 })
     const [player, admin] = await Promise.all([createPlayer(game), createPlayer(game)])
     const checkout = await startRegistration(
       { userId: player.id, email: player.email },

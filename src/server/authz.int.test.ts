@@ -272,7 +272,7 @@ async function stock(
   newPlayer: TestPlayer,
   members: TestPlayer[] = []
 ) {
-  const t = await createTournamentFor(game, { format: "1v1", host, payoutPlaces: [50, 20] })
+  const t = await createTournamentFor(game, { format: "Singles", host, payoutPlaces: [50, 20] })
   const regIds = []
   for (const player of players) regIds.push(await registerFree(t, player))
   await generateBrackets(t.id, { actorId: null, auto: false }, new Date())
@@ -512,7 +512,7 @@ describe("roles and standing", () => {
       verified: true,
       ...options,
     })
-    const t = await createTournamentFor(game, { format: "1v1", host, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", host, payoutPlaces: [] })
     for (let i = 0; i < 4; i++) await registerFree(t, await createPlayer(game))
     return { owner, cohost, scorekeeper, host, t }
   }
@@ -616,7 +616,7 @@ describe("roles and standing", () => {
 
   it("records a host's own cancellation as the host's, and an admin's as Baseline's", async () => {
     const { owner, t } = await hostWithEvent()
-    const other = await createTournamentFor(game, { format: "1v1", host: (await hostWithEvent()).host })
+    const other = await createTournamentFor(game, { format: "Singles", host: (await hostWithEvent()).host })
     signIn(owner)
     expect((await ACTIONS.cancelTournament({ tournamentId: t.id, reason: "Servers are down" })).ok).toBe(true)
     const admin = await createPlayer(game)
@@ -648,7 +648,7 @@ describe("roles and standing", () => {
     await turnOnManualPayments()
     const { owner, host } = await hostWithEvent()
     const t = await createTournamentFor(game, {
-      format: "1v1",
+      format: "Singles",
       host,
       fee: 10,
       payoutKind: "percent",
@@ -660,7 +660,7 @@ describe("roles and standing", () => {
     const asAdmin = await getTournamentCut(await managedByAdmin(t.id))
     expect(asAdmin).toMatchObject({ hostCents: 2_500, baselineCents: 2_500, settled: false })
     // Baseline's own tournaments have no host to share with.
-    const own = await createTournamentFor(game, { format: "1v1", fee: 10, payoutKind: "percent", payoutPlaces: [50] })
+    const own = await createTournamentFor(game, { format: "Singles", fee: 10, payoutKind: "percent", payoutPlaces: [50] })
     expect(await getTournamentCut(await managedByAdmin(own.id))).toBeNull()
   })
 
@@ -674,7 +674,7 @@ describe("roles and standing", () => {
   })
 
   it("ignores members of Baseline's own host: admins run it", async () => {
-    const official = await createTournamentFor(game, { format: "1v1", fee: 0, payoutPlaces: [] })
+    const official = await createTournamentFor(game, { format: "Singles", fee: 0, payoutPlaces: [] })
     const stray = await createPlayer(game)
     const [host] = await db.select().from(hosts).where(eq(hosts.official, true))
     // A membership nobody should ever add: it still grants nothing.
@@ -801,7 +801,7 @@ describe("publishing a bracket", () => {
     const game = await seedGame()
     const admin = await createPlayer(game)
     await db.update(user).set({ role: "admin" }).where(eq(user.id, admin.id))
-    const t = await createTournamentFor(game, { format: "1v1", fee: 0, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", fee: 0, payoutPlaces: [] })
     for (let i = 0; i < 4; i++) await registerFree(t, await createPlayer(game))
     await generateBrackets(t.id, { actorId: null, auto: false }, new Date())
     const [division] = await divisionsOf(t.id)
@@ -821,7 +821,7 @@ describe("publishing a bracket", () => {
   it("waits for a cancellation in progress, then refuses", async () => {
     const game = await seedGame()
     const admin = await createPlayer(game)
-    const t = await createTournamentFor(game, { format: "1v1", fee: 0, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", fee: 0, payoutPlaces: [] })
     for (let i = 0; i < 4; i++) await registerFree(t, await createPlayer(game))
     await generateBrackets(t.id, { actorId: null, auto: false }, new Date())
     const [division] = await divisionsOf(t.id)

@@ -576,7 +576,7 @@ CREATE TABLE "tournaments" (
 	"cover_key" text,
 	"status" "tournament_status" DEFAULT 'draft' NOT NULL,
 	"starts_at" timestamp with time zone NOT NULL,
-	"online_details" text NOT NULL,
+	"venue_details" text NOT NULL,
 	"stream_url" text,
 	"max_entries" integer NOT NULL,
 	"registration_deadline" timestamp with time zone NOT NULL,

@@ -47,7 +47,7 @@ describe("the baseline", () => {
       ])
     expect(await counts()).toEqual([4, 2, 8])
     await db.update(games).set({ minAge: 16 }).where(eq(games.id, gameId))
-    await db.delete(gameModes).where(eq(gameModes.name, "ARAM"))
+    await db.delete(gameModes).where(eq(gameModes.name, "Hard"))
     await ensureBaseline()
     expect(await counts()).toEqual([4, 1, 8])
     const [game] = await db.select().from(games)
@@ -68,8 +68,8 @@ describe("hosts and tournaments", () => {
     const owner = await createPlayer(game)
     const host = await createHost({ name: "Rift Rookies", owners: [owner] })
     const [official, community] = await Promise.all([
-      createTournamentFor(game, { format: "1v1" }),
-      createTournamentFor(game, { format: "1v1", host, checkInRequired: true }),
+      createTournamentFor(game, { format: "Singles" }),
+      createTournamentFor(game, { format: "Singles", host, checkInRequired: true }),
     ])
     expect(official.hostId).toBe(await officialHostId())
     expect(official.checkInRequired).toBe(false)
@@ -83,8 +83,8 @@ describe("hosts and tournaments", () => {
     const game = await seedGame()
     const admin = await createPlayer(game)
     const [canceled, open] = await Promise.all([
-      createTournamentFor(game, { format: "1v1", fee: 0, payoutPlaces: [] }),
-      createTournamentFor(game, { format: "1v1", fee: 0, payoutPlaces: [] }),
+      createTournamentFor(game, { format: "Singles", fee: 0, payoutPlaces: [] }),
+      createTournamentFor(game, { format: "Singles", fee: 0, payoutPlaces: [] }),
     ])
     await cancelTournament(canceled.id, "Server outage", { actorId: admin.id, kind: "admin" }, new Date())
     const [row] = await db.select().from(tournaments).where(eq(tournaments.id, canceled.id))

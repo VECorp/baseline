@@ -70,7 +70,7 @@ export const CARD_THEME_TOKENS: Record<CardTheme, CardThemeTokens> = {
     swatch: "linear-gradient(135deg, #fff3c4, #c9a227 50%, #3a2e0c)",
   },
   hardwood: {
-    label: "Infernal",
+    label: "Ember",
     banner: "linear-gradient(160deg, #e8924a 0%, #a24a17 45%, #4a1d07 100%)",
     bannerPattern: "repeating-linear-gradient(120deg, rgba(255, 214, 160, 0.09) 0 1px, transparent 1px 12px)",
     surface: "linear-gradient(180deg, #20130a 0%, #140b05 100%)",

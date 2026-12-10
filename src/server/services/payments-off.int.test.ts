@@ -27,11 +27,11 @@ describe("with no way to pay", () => {
   it("only creates free tournaments, with prizes the host provides", async () => {
     const game = await seedGame()
     paymentsOff()
-    await expect(createTournamentFor(game, { format: "1v1", fee: 10 })).rejects.toThrow(/zelle or paypal/i)
+    await expect(createTournamentFor(game, { format: "Singles", fee: 10 })).rejects.toThrow(/zelle or paypal/i)
     await expect(
-      createTournamentFor(game, { format: "1v1", fee: 0, payoutKind: "percent", payoutPlaces: [75] })
+      createTournamentFor(game, { format: "Singles", fee: 0, payoutKind: "percent", payoutPlaces: [75] })
     ).rejects.toThrow(/fixed prizes/i)
-    const free = await createTournamentFor(game, { format: "1v1", fee: 0, payoutPlaces: [50] })
+    const free = await createTournamentFor(game, { format: "Singles", fee: 0, payoutPlaces: [50] })
     expect(free.entryFeeCents).toBe(0)
     expect(free.payoutKind).toBe("fixed")
   })
@@ -39,7 +39,7 @@ describe("with no way to pay", () => {
   it("refuses paid entries recorded in person but adds free ones", async () => {
     const game = await seedGame()
     paymentsOff()
-    const t = await createTournamentFor(game, { format: "1v1", fee: 0, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", fee: 0, payoutPlaces: [] })
     const [cash, comp] = await Promise.all([createPlayer(game), createPlayer(game)])
     const add = (userId: string, source: "offline" | "comp") =>
       db.transaction(async (tx) =>
@@ -57,7 +57,7 @@ describe("with no way to pay", () => {
   it("registers players for a free tournament right away", async () => {
     const game = await seedGame()
     paymentsOff()
-    const t = await createTournamentFor(game, { format: "1v1", fee: 0, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", fee: 0, payoutPlaces: [] })
     const player = await createPlayer(game)
     const outcome = await startRegistration(
       { userId: player.id, email: player.email },
@@ -73,7 +73,7 @@ describe("with no way to pay", () => {
     paymentsOff()
     await turnOnManualPayments({ zelle: true, paypal: false })
     const t = await createTournamentFor(game, {
-      format: "1v1",
+      format: "Singles",
       fee: 10,
       payoutKind: "percent",
       payoutPlaces: [75],
@@ -91,7 +91,7 @@ describe("with no way to pay", () => {
 
   it("won't take a fee for a paid tournament made while payments were on", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1", fee: 10 })
+    const t = await createTournamentFor(game, { format: "Singles", fee: 10 })
     const player = await createPlayer(game)
     paymentsOff()
     await expect(
@@ -102,7 +102,7 @@ describe("with no way to pay", () => {
 
   it("still refunds a payment through the provider that took it", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1", fee: 10 })
+    const t = await createTournamentFor(game, { format: "Singles", fee: 10 })
     const player = await createPlayer(game)
     const outcome = await startRegistration(
       { userId: player.id, email: player.email },

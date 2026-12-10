@@ -13,7 +13,7 @@ describe("registration", () => {
 
   it("never sells more spots than there are, even when everyone registers at once", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1", maxEntries: 3 })
+    const t = await createTournamentFor(game, { format: "Singles", maxEntries: 3 })
     const players = await Promise.all(Array.from({ length: 8 }, () => createPlayer(game)))
 
     const attempts = await Promise.allSettled(
@@ -30,7 +30,7 @@ describe("registration", () => {
 
   it("confirms a payment once, however many times the webhook arrives", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1" })
+    const t = await createTournamentFor(game, { format: "Singles" })
     const player = await createPlayer(game)
     const outcome = await startRegistration(
       { userId: player.id, email: player.email },
@@ -55,7 +55,7 @@ describe("registration", () => {
   it("honors a late payment while there's room, and refunds it once the field filled up", async () => {
     const game = await seedGame()
     // Two spots, one already taken: one left to race for.
-    const t = await createTournamentFor(game, { format: "1v1", maxEntries: 2 })
+    const t = await createTournamentFor(game, { format: "Singles", maxEntries: 2 })
     const [early, slow, fast] = await Promise.all([createPlayer(game), createPlayer(game), createPlayer(game)])
     await registerPaid(t, early)
     const start = new Date()

@@ -1,7 +1,6 @@
 import type { Metadata, Route } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { after } from "next/server"
 import { cache, Suspense } from "react"
 import { LuSwords } from "react-icons/lu"
 

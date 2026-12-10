@@ -60,7 +60,7 @@ describe("the wait list", () => {
 
   it("lets people wait for a full tournament, in order, and only when it is full", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1", maxEntries: 2, fee: 0, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", maxEntries: 2, fee: 0, payoutPlaces: [] })
     const [a, b, first, second] = await Promise.all(Array.from({ length: 4 }, () => createPlayer(game)))
     const now = new Date()
 
@@ -79,7 +79,7 @@ describe("the wait list", () => {
 
   it("moves the first person in line into a spot that opens, seeded by their rank today, and tells them", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1", maxEntries: 2, fee: 0, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", maxEntries: 2, fee: 0, payoutPlaces: [] })
     const [a, b, first, second] = await Promise.all([
       createPlayer(game),
       createPlayer(game),
@@ -116,7 +116,7 @@ describe("the wait list", () => {
   it("holds a spot for a paid entry, then passes it on if nobody takes it", async () => {
     const game = await seedGame()
     await turnOnManualPayments()
-    const t = await createTournamentFor(game, { format: "1v1", maxEntries: 2, fee: 10, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", maxEntries: 2, fee: 10, payoutPlaces: [] })
     const [a, b, first, second, outsider] = await Promise.all(Array.from({ length: 5 }, () => createPlayer(game)))
     const dropped = await registerPaid(t, a)
     await registerPaid(t, b)
@@ -144,7 +144,7 @@ describe("the wait list", () => {
   it("lets the person offered a spot register for it", async () => {
     const game = await seedGame()
     await turnOnManualPayments()
-    const t = await createTournamentFor(game, { format: "1v1", maxEntries: 2, fee: 10, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", maxEntries: 2, fee: 10, payoutPlaces: [] })
     const [a, b, first] = await Promise.all([createPlayer(game), createPlayer(game), createPlayer(game)])
     const dropped = await registerPaid(t, a)
     await registerPaid(t, b)
@@ -163,7 +163,7 @@ describe("the wait list", () => {
   it("gives the spot to the next person when someone leaves while it is held for them", async () => {
     const game = await seedGame()
     await turnOnManualPayments()
-    const t = await createTournamentFor(game, { format: "1v1", maxEntries: 2, fee: 10, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", maxEntries: 2, fee: 10, payoutPlaces: [] })
     const [a, b, first, second] = await Promise.all(Array.from({ length: 4 }, () => createPlayer(game)))
     const dropped = await registerPaid(t, a)
     await registerPaid(t, b)
@@ -180,7 +180,7 @@ describe("the wait list", () => {
 
   it("leaves a spot nobody takes open, so the bracket goes ahead with one fewer", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1", maxEntries: 4, fee: 0, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", maxEntries: 4, fee: 0, payoutPlaces: [] })
     const players = await Promise.all(Array.from({ length: 4 }, () => createPlayer(game)))
     const ids = []
     for (const p of players) ids.push(await registerFree(t, p))
@@ -198,7 +198,7 @@ describe("the wait list", () => {
 
   it("drafts the bracket with a bye for an open spot, and seeds a player who came off the wait list by rank", async () => {
     const game = await seedGame()
-    const t = await createTournamentFor(game, { format: "1v1", maxEntries: 4, fee: 0, payoutPlaces: [] })
+    const t = await createTournamentFor(game, { format: "Singles", maxEntries: 4, fee: 0, payoutPlaces: [] })
     const players = await Promise.all([0, 1, 2, 3].map((skill) => createPlayer(game, { skill })))
     const ids = []
     for (const p of players) ids.push(await registerFree(t, p))

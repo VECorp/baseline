@@ -45,7 +45,7 @@ beforeEach(async () => {
 
 /** The form for a new tournament, as the host's own tournament form would submit it. */
 async function onlineForm(): Promise<TournamentFormInput> {
-  const t = await createTournamentFor(game, { format: "1v1", mode: "ARAM", host })
+  const t = await createTournamentFor(game, { format: "Singles", mode: "Hard", host })
   const { values } = (await getTournamentFormValues(await managedByAdmin(t.id), TZ))!
   return { ...values, name: "Online ARAM Night", venueDetails: DISCORD }
 }
@@ -93,7 +93,7 @@ describe("online tournaments", () => {
   })
 
   it("can't lose their join details, even by hand", async () => {
-    const t = await createTournamentFor(game, { format: "1v1", mode: "ARAM", host })
+    const t = await createTournamentFor(game, { format: "Singles", mode: "Hard", host })
     await expect(
       db
         .update(tournaments)
@@ -143,8 +143,8 @@ describe("drafted brackets", () => {
     const admin = await createPlayer(game)
     await db.update(user).set({ role: "admin" }).where(eq(user.id, admin.id))
 
-    const theirs = await createTournamentFor(game, { format: "1v1", mode: "ARAM", host })
-    const ours = await createTournamentFor(game, { format: "1v1", mode: "ARAM" })
+    const theirs = await createTournamentFor(game, { format: "Singles", mode: "Hard", host })
+    const ours = await createTournamentFor(game, { format: "Singles", mode: "Hard" })
     for (const t of [theirs, ours]) {
       for (let i = 0; i < 4; i++) await registerFree(t, await createPlayer(game))
       const summary = await generateBrackets(t.id, { actorId: null, auto: true }, new Date())

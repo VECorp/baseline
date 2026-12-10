@@ -34,7 +34,7 @@ import { previewMatchResult, saveMatchResult } from "./results"
 
 async function setup(count: number, options: Partial<Parameters<typeof createTournamentFor>[1]> = {}) {
   const game = await seedGame()
-  const t = await createTournamentFor(game, { format: "1v1", payoutPlaces: [100, 50], ...options })
+  const t = await createTournamentFor(game, { format: "Singles", payoutPlaces: [100, 50], ...options })
   const players: TestPlayer[] = []
   // Different skill levels give a clear seeding.
   for (let i = 0; i < count; i++) players.push(await createPlayer(game, { skill: i < count / 2 ? 2 : 0 }))

@@ -3,7 +3,6 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
-import { CopyText } from "@/components/copy-value"
 import { WaiveFeeButton } from "@/components/admin/payments/payment-queues"
 import { PaymentTasks } from "@/components/admin/payments/payment-tasks"
 import { AddPlayerDialog } from "@/components/manage/registrations/add-player-dialog"

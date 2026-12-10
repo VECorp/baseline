@@ -47,7 +47,7 @@ beforeEach(async () => {
     cohosts: [cohost],
     verified: true,
   })
-  t = await createTournamentFor(game, { format: "1v1", mode: "ARAM", host, maxEntries: 8 })
+  t = await createTournamentFor(game, { format: "Singles", mode: "Hard", host, maxEntries: 8 })
   vi.mocked(sendEmailSafely).mockClear()
 })
 

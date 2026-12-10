@@ -49,7 +49,7 @@ beforeAll(async () => {
     verified: true,
   })
   other = await createHost({ name: "Baron Pit", owners: [people.outsider], verified: true })
-  t = await createTournamentFor(game, { format: "3v3", host })
+  t = await createTournamentFor(game, { format: "Doubles", host })
 })
 beforeEach(() => actAs(null))
 

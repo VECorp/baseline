@@ -14,7 +14,7 @@ import { generateBrackets } from "./brackets"
 async function playDoubles(prizeCap: number | null) {
   const game = await seedGame()
   const t = await createTournamentFor(game, {
-    format: "2v2",
+    format: "Doubles",
     fee: 10,
     payoutKind: "percent",
     payoutPlaces: [75],

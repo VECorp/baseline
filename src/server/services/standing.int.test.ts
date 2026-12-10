@@ -89,7 +89,7 @@ function held<T>(work: (tx: Executor) => Promise<T>) {
 const tournamentFor = (
   h?: TestHost,
   extra: Parameters<typeof createTournamentFor>[1] extends infer O ? Partial<O> : never = {}
-) => createTournamentFor(game, { format: "3v3", host: h, ...extra })
+) => createTournamentFor(game, { format: "Doubles", host: h, ...extra })
 
 beforeEach(async () => {
   await resetDatabase()

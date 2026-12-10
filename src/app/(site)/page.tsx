@@ -84,8 +84,8 @@ export default function HomePage() {
               Climb the bracket. Defend your <span className="text-brand">baseline.</span>
             </h2>
             <p className="mt-5 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
-              Local tennis tournaments for every level, from 2.5 to 5.0+. We build fair brackets from your
-              rating and record. You bring the game.
+              Local tennis tournaments for every level, from 2.5 to 5.0+. We build fair brackets from your rating and
+              record. You bring the game.
             </p>
             <div className="mt-8 flex flex-col gap-2.5 sm:flex-row">
               <ButtonLink href="/tournaments" size="lg" variant="brand" className="px-4">
@@ -127,7 +127,7 @@ export default function HomePage() {
       <section aria-labelledby="modes-heading" className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 md:pt-20">
         <SectionHeading
           id="modes-heading"
-          title="Pick your mode"
+          title="Pick your surface"
           description="Every tournament is played in person at local courts. Choose a surface, then a format."
         />
         <Suspense fallback={<CardGridSkeleton count={2} className="mt-6 gap-4" itemClassName="h-72 rounded-2xl" />}>
@@ -387,12 +387,7 @@ function ModeTile({ mode }: { mode: HomeMode }) {
       className="group relative isolate flex min-h-72 lift flex-col justify-end overflow-hidden rounded-2xl bg-stage text-white has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50"
       style={{ "--glow": palette.vivid } as CSSProperties}
     >
-      <GameArt
-        modeName={mode.name}
-        variant="cover"
-        seed={`mode-${mode.slug}`}
-        className="-z-10 art-zoom"
-      />
+      <GameArt modeName={mode.name} variant="cover" seed={`mode-${mode.slug}`} className="-z-10 art-zoom" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/0" />
       <div className="flex flex-col items-start gap-3 p-5 sm:p-6">
         <span className="chip-glass">

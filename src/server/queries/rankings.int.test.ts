@@ -62,7 +62,7 @@ describe("rankings", () => {
 
   it("gives each finish its share of what the bracket is worth", async () => {
     const game = await seedGame()
-    const division = await playBracket(game, "1v1", await playersFor(game, 8))
+    const division = await playBracket(game, "Singles", await playersFor(game, 8))
 
     // An 8-player bracket is worth 250: the final gets 65%, the semis 40% and the quarters 20%.
     const rows = await getRankings()
@@ -75,7 +75,7 @@ describe("rankings", () => {
 
   it("gives both players on a team the team's points, in the overall and that format's rankings", async () => {
     const game = await seedGame()
-    await playBracket(game, "2v2", await playersFor(game, 8))
+    await playBracket(game, "Doubles", await playersFor(game, 8))
 
     // Four teams: a 100-point bracket, with each partner getting the team's points.
     const rows = await getRankings()
@@ -83,8 +83,8 @@ describe("rankings", () => {
     expect(rows.map((r) => r.rank)).toEqual([1, 1, 3, 3, 5, 5, 5, 5])
 
     const formats = await db.select().from(gameFormats).where(eq(gameFormats.gameId, game.id))
-    const duos = formats.find((f) => f.name === "2v2")!
-    const solo = formats.find((f) => f.name === "1v1")!
+    const duos = formats.find((f) => f.name === "Doubles")!
+    const solo = formats.find((f) => f.name === "Singles")!
     expect(await getRankings({ formatId: duos.id })).toHaveLength(8)
     expect(await getRankings({ formatId: solo.id })).toEqual([])
   })
@@ -92,12 +92,12 @@ describe("rankings", () => {
   it("adds up a player's best results across formats, and finds their rank", async () => {
     const game = await seedGame()
     const [both, ...soloOnly] = await playersFor(game, 4)
-    await playBracket(game, "1v1", [both, ...soloOnly])
-    await playBracket(game, "2v2", [both, ...(await playersFor(game, 3))])
+    await playBracket(game, "Singles", [both, ...soloOnly])
+    await playBracket(game, "Doubles", [both, ...(await playersFor(game, 3))])
 
     const formats = await db.select().from(gameFormats).where(eq(gameFormats.gameId, game.id))
     const byFormat = await Promise.all(
-      ["1v1", "2v2"].map(async (name) => {
+      ["Singles", "Doubles"].map(async (name) => {
         const rows = await getRankings({ formatId: formats.find((f) => f.name === name)!.id })
         return rows.find((r) => r.userId === both.id)!.points
       })
@@ -117,9 +117,9 @@ describe("rankings", () => {
   it("drops results after 52 weeks, and shows who moved since last week", async () => {
     const game = await seedGame()
     const [old, earlier, recent] = [await playersFor(game, 4), await playersFor(game, 4), await playersFor(game, 4)]
-    await finishedAgo((await playBracket(game, "1v1", old)).id, 53 * WEEK)
-    await finishedAgo((await playBracket(game, "1v1", earlier)).id, 51 * WEEK)
-    await finishedAgo((await playBracket(game, "1v1", recent)).id, 2 * DAY)
+    await finishedAgo((await playBracket(game, "Singles", old)).id, 53 * WEEK)
+    await finishedAgo((await playBracket(game, "Singles", earlier)).id, 51 * WEEK)
+    await finishedAgo((await playBracket(game, "Singles", recent)).id, 2 * DAY)
 
     const rows = await getRankings()
     const ids = (players: TestPlayer[]) => players.map((p) => p.id).sort()
@@ -136,7 +136,7 @@ describe("rankings", () => {
 
   it("takes a disqualified entry's points away without making the bracket smaller", async () => {
     const game = await seedGame()
-    const division = await playBracket(game, "1v1", await playersFor(game, 4))
+    const division = await playBracket(game, "Singles", await playersFor(game, 4))
     const [winner] = await placed(division.id, 1)
     await db.update(entries).set({ status: "disqualified" }).where(eq(entries.id, winner.entryId))
 
