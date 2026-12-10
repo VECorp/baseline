@@ -68,7 +68,7 @@ test("a host's team runs an in-person tournament, and an invited player signs up
   // The co-host creates a free tournament with join details, and publishes it.
   await cohost.getByRole("link", { name: "New tournament" }).first().click()
   await cohost.getByLabel("Tournament name").fill(tournamentName)
-  await cohost.getByLabel("Format").selectOption({ label: "1v1" })
+  await cohost.getByLabel("Format").selectOption({ label: "Singles" })
   // Community hosts can charge an entry fee too (they keep half of what's left after prizes); this one is free.
   await cohost.getByLabel("Entry fee per player").fill("0")
   await cohost.getByLabel("Where to play").fill(`Play at the E2E courts (${MAP}) and check in at the front desk.`)
@@ -78,7 +78,7 @@ test("a host's team runs an in-person tournament, and an invited player signs up
   await cohost.waitForURL(new RegExp(`/manage/${handle}/tournaments/[0-9a-f-]{36}$`))
   const manageUrl = new URL(cohost.url()).pathname
   const tournamentId = manageUrl.split("/").pop()!
-  await expect(cohost.getByText("Where to play").first()).toBeVisible()
+  await expect(cohost.getByText("Registered players see this on the tournament page and in their email.")).toBeVisible()
   await cohost.getByRole("button", { name: "Publish" }).click()
   await cohost.getByRole("alertdialog").getByRole("button", { name: "Publish" }).click()
   await expect(cohost.getByText("Tournament published")).toBeVisible()

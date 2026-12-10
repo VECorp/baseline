@@ -36,9 +36,9 @@ test("a finished tournament and its bracket have no serious accessibility proble
 
 test("an open tournament with a live prize has no serious accessibility problems", async ({ page }) => {
   // Filtered, so the tournaments earlier E2E runs left in the shared dev database don't push it off the list.
-  await page.goto("/tournaments?mode=clay&format=doubles")
-  await page.getByRole("link", { name: /Clay Season Doubles Cup/ }).click()
-  await page.waitForURL(/\/tournaments\/clay-season-doubles-cup-[\w-]+$/)
+  await page.goto("/tournaments?mode=hard&format=doubles")
+  await page.getByRole("link", { name: /Weekend Doubles Open/ }).click()
+  await page.waitForURL(/\/tournaments\/weekend-doubles-open-[\w-]+$/)
   await expect(page.getByRole("region", { name: "Winning team takes" })).toBeVisible()
   expect(await seriousViolations(page)).toEqual([])
 })

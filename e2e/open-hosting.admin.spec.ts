@@ -52,8 +52,8 @@ test("with hosting open, a new player starts a host page and a tournament, and p
     await player.getByRole("button", { name: "Create host page" }).click()
     await player.waitForURL(`**/manage/${handle}`)
     await player.getByRole("link", { name: "New tournament" }).first().click()
-    await player.getByLabel("Tournament name").fill(`E2E Trios ${run}`)
-    await player.getByLabel("Format").selectOption({ label: "3v3 (teams of 3)" })
+    await player.getByLabel("Tournament name").fill(`E2E Pairs ${run}`)
+    await player.getByLabel("Format").selectOption({ label: "Doubles (teams of 2)" })
     // Community hosts can charge an entry fee too (they keep half of what's left after prizes); this one is free.
     await player.getByLabel("Entry fee per player").fill("0")
     await player.getByLabel("Where to play").fill(JOIN_DETAILS)

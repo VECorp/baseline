@@ -24,6 +24,9 @@ export const OFFICIAL_WORKSPACE = "/manage/baseline"
 /** Where every e2e tournament is played. */
 export const JOIN_DETAILS = "E2E Tennis Club, courts 1 and 2. Check in at the front desk 15 minutes before the start."
 
+/** How the format picker lists doubles. */
+export const DOUBLES_OPTION = "Doubles (teams of 2)"
+
 /** Creates and publishes a Baseline tournament as an admin; returns its workspace URL and public slug. */
 export async function createTournament(
   page: Page,
@@ -48,7 +51,7 @@ export async function createTournament(
 ) {
   await page.goto(`${OFFICIAL_WORKSPACE}/tournaments/new`)
   await page.getByLabel("Tournament name").fill(name)
-  await page.getByLabel("Format").selectOption({ label: format })
+  await page.getByLabel("Format").selectOption({ label: format === "Doubles" ? DOUBLES_OPTION : format })
   if (mode) await page.getByRole("radio", { name: new RegExp(`^${mode}`) }).check()
   await page.getByLabel("Where to play").fill(JOIN_DETAILS)
   if (stream) await page.getByLabel("Stream link (optional)").fill(stream)

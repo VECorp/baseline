@@ -84,7 +84,7 @@ test("a player sends the fee by Zelle and is registered once the admin confirms 
 
   // They send it from a parent's account and say so.
   await page.getByLabel("Name on your Zelle account").fill("Grace Brooks")
-  await page.getByRole("button", { name: "I've sent $10" }).click()
+  await page.getByRole("tabpanel", { name: "Zelle" }).getByRole("button", { name: "I've sent $10" }).click()
   await expect(page.getByText("Payment sent", { exact: true })).toBeVisible()
   await expect(page.getByText("Grace Brooks")).toBeVisible()
   await page.goto(`/tournaments/${slug}`)
@@ -128,7 +128,7 @@ test("a payment the admin can't find: the player asks again, and the admin lets 
   await signIn(page, NEVER_PAYS.email)
   const code = await reserveSpot(page, slug)
   await page.getByRole("tab", { name: "PayPal" }).click()
-  await page.getByRole("button", { name: "I've sent $10" }).click()
+  await page.getByRole("tabpanel", { name: "PayPal" }).getByRole("button", { name: "I've sent $10" }).click()
   await expect(page.getByText("Payment sent", { exact: true })).toBeVisible()
 
   // Nothing came in, so the admin releases the spot with a note.

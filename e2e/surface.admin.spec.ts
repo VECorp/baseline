@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { ADMIN_STATE, createTournament, OFFICIAL_WORKSPACE, runId } from "./helpers"
+import { ADMIN_STATE, createTournament, DOUBLES_OPTION, OFFICIAL_WORKSPACE, runId } from "./helpers"
 
 test.use({ storageState: ADMIN_STATE })
 
@@ -10,7 +10,7 @@ test("an admin hosts a clay doubles cup, which players find by court surface and
   await page.getByLabel("Tournament name").fill("Surface check")
   await page.getByLabel("Format").selectOption({ label: "Singles" })
   await expect(page.getByRole("radio", { name: /^Hard/ })).toBeChecked()
-  await page.getByLabel("Format").selectOption({ label: "Doubles" })
+  await page.getByLabel("Format").selectOption({ label: DOUBLES_OPTION })
   await expect(page.getByRole("radio", { name: /^Clay/ })).toBeEnabled()
   await expect(page.getByRole("radio", { name: /^Grass/ })).toBeEnabled()
 
