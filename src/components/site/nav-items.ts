@@ -1,6 +1,6 @@
 import type { Route } from "next"
 import type { IconType } from "react-icons"
-import { LuCircleUserRound, LuCrown, LuHouse, LuTrophy, LuUsers } from "react-icons/lu"
+import { LuCircleUserRound, LuCrown, LuHouse, LuSwords, LuTrophy, LuUsers } from "react-icons/lu"
 
 export type NavItem = { href: Route; label: string; shortLabel?: string; icon: IconType }
 
@@ -8,7 +8,9 @@ const TOURNAMENTS: NavItem = { href: "/tournaments", label: "Tournaments", icon:
 const PLAYERS: NavItem = { href: "/players", label: "Players", icon: LuUsers }
 const LEADERBOARDS: NavItem = { href: "/leaderboards", label: "Leaderboards", shortLabel: "Rankings", icon: LuCrown }
 
-export const MAIN_NAV: NavItem[] = [TOURNAMENTS, PLAYERS, LEADERBOARDS]
+const HEAD_TO_HEAD: NavItem = { href: "/head-to-head", label: "Head to Head", shortLabel: "H2H", icon: LuSwords }
+
+export const MAIN_NAV: NavItem[] = [TOURNAMENTS, PLAYERS, HEAD_TO_HEAD, LEADERBOARDS]
 
 /** Phones: five tabs at the bottom. */
 export const MOBILE_TABS: NavItem[] = [

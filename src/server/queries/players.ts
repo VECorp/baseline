@@ -71,3 +71,19 @@ export async function searchPublicPlayers(
     .orderBy(asc(playerProfiles.fullName))
     .limit(limit)
 }
+
+/** A few public players to start a picker with, before the visitor types anything. */
+export async function listPlayerOptions(limit = 8): Promise<PlayerOption[]> {
+  await io()
+  return db
+    .select({
+      handle: playerProfiles.handle,
+      fullName: playerProfiles.fullName,
+      nickname: playerProfiles.nickname,
+      photoUrl: playerProfiles.photoUrl,
+    })
+    .from(playerProfiles)
+    .where(isPublicPlayer())
+    .orderBy(asc(playerProfiles.fullName))
+    .limit(limit)
+}

@@ -203,6 +203,7 @@ function TaleOfTheTape({
   const rows: { label: string; values: [string, string] }[] = [
     { label: "Rating", values: [cards[0].game?.rank ?? "-", cards[1].game?.rank ?? "-"] },
     { label: "Plays", values: [cards[0].game?.role ?? "-", cards[1].game?.role ?? "-"] },
+    { label: "Backhand", values: [cards[0].game?.backhand ?? "-", cards[1].game?.backhand ?? "-"] },
     {
       label: "Playing since",
       values: [String(cards[0].game?.debutYear ?? "-"), String(cards[1].game?.debutYear ?? "-")],
