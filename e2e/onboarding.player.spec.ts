@@ -5,7 +5,6 @@ import { latestEmail, runId } from "./helpers"
 test("a new player signs up, builds their card and confirms their email", async ({ page }) => {
   const run = runId()
   const email = `casey.${run}@test.baseline.local`
-  const riotId = `Casey${run.slice(-8)}#NA1`
   await page.goto("/sign-up")
   await page.getByLabel("Name").fill("Casey Morgan")
   await page.getByLabel("Email").fill(email)
@@ -24,10 +23,10 @@ test("a new player signs up, builds their card and confirms their email", async 
   await page.getByRole("dialog").getByRole("button", { name: "Use photo" }).click()
   await page.waitForURL("**/onboarding?step=3")
 
-  // 3. Their League of Legends: Riot ID, rank, main role and when they started.
-  await page.getByLabel("Riot ID").fill(` ${riotId.replace("#", " # ")} `)
-  await page.getByRole("group", { name: "Rank" }).getByRole("button", { name: "Gold" }).click()
-  await page.getByRole("group", { name: "Main role" }).getByRole("button", { name: "Jungle" }).click()
+  // 3. Their tennis: NTRP rating, the hand they play with, their backhand and when they started.
+  await page.getByRole("group", { name: "NTRP rating" }).getByRole("button", { name: "3.5" }).click()
+  await page.getByRole("group", { name: "Plays" }).getByRole("button", { name: "Left-handed" }).click()
+  await page.getByRole("group", { name: "Backhand" }).getByRole("button", { name: "One-handed" }).click()
   await page.getByLabel("Started playing in").selectOption("2019")
   await page.getByRole("button", { name: "Continue" }).click()
   await page.waitForURL("**/onboarding?step=4")
@@ -39,9 +38,15 @@ test("a new player signs up, builds their card and confirms their email", async 
   await page.waitForURL("**/me?welcome=1")
   await expect(page.getByRole("article", { name: "Casey Morgan's player card" })).toBeVisible()
 
-  // The Riot ID was saved tidied up, ready for hosts to copy.
+  // Until an admin approves the card, it says so.
+  await expect(page.getByRole("alert").filter({ hasText: "Waiting for approval" })).toBeVisible()
+
+  // The tennis details were saved.
   await page.goto("/me/profile", { waitUntil: "networkidle" })
-  await expect(page.getByLabel("Riot ID")).toHaveValue(riotId)
+  await expect(page.getByRole("group", { name: "Backhand" }).getByRole("button", { name: "One-handed" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  )
 
   // The confirmation link from the welcome email verifies the address.
   const mail = await latestEmail(email, /Confirm your email/)
@@ -68,9 +73,9 @@ test("a new player can skip the photo and still finish their card", async ({ pag
   // The photo is optional.
   await page.getByRole("button", { name: "Skip for now" }).click()
   await page.waitForURL("**/onboarding?step=3")
-  await page.getByLabel("Riot ID").fill(`Riley${run.slice(-8)}#NA1`)
-  await page.getByRole("group", { name: "Rank" }).getByRole("button", { name: "Silver" }).click()
-  await page.getByRole("group", { name: "Main role" }).getByRole("button", { name: "Support" }).click()
+  await page.getByRole("group", { name: "NTRP rating" }).getByRole("button", { name: "3.0" }).click()
+  await page.getByRole("group", { name: "Plays" }).getByRole("button", { name: "Right-handed" }).click()
+  await page.getByRole("group", { name: "Backhand" }).getByRole("button", { name: "Two-handed" }).click()
   await page.getByLabel("Started playing in").selectOption("2021")
   await page.getByRole("button", { name: "Continue" }).click()
   await page.waitForURL("**/onboarding?step=4")

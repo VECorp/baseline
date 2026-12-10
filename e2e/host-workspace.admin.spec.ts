@@ -4,10 +4,10 @@ import { ADMIN_STATE, latestEmail, runId, seriousViolations, signIn } from "./he
 
 test.use({ storageState: ADMIN_STATE })
 
-// Demo players (pnpm db:seed --demo) who play League of Legends.
+// Demo players (pnpm db:seed --demo) who play tennis.
 const COHOST = { email: "maya.chen@demo.baseline.local", name: "Maya Chen" }
 const PLAYER = { email: "kenji.kim@demo.baseline.local", name: "Kenji Kim" }
-const DISCORD = "https://discord.gg/e2e-squad"
+const MAP = "https://maps.example.com/e2e-courts"
 
 async function signedIn(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
@@ -16,13 +16,13 @@ async function signedIn(browser: Browser, email: string): Promise<Page> {
   return page
 }
 
-test("a host's team runs an online tournament, and an invited player signs up through the email", async ({
+test("a host's team runs an in-person tournament, and an invited player signs up through the email", async ({
   page,
   browser,
 }) => {
   const run = runId()
   const hostName = `E2E Squad ${run}`
-  const tournamentName = `E2E Online Cup ${run}`
+  const tournamentName = `E2E Open Cup ${run}`
 
   // An admin sets up a host page (hosting is invite-only, so admins create hosts).
   await page.goto("/manage")
@@ -31,7 +31,7 @@ test("a host's team runs an online tournament, and an invited player signs up th
   const handle = `e2e-squad-${run}`
   await expect(page.getByLabel("Handle")).toHaveValue(handle)
   await expect(page.getByLabel("Available")).toBeVisible()
-  await page.getByLabel("About (optional)").fill("Weekly ARAM nights and online cups.")
+  await page.getByLabel("About (optional)").fill("Weekly night sessions and open cups.")
   await page.getByRole("button", { name: "Create host page" }).click()
   await page.waitForURL(`**/manage/${handle}`)
   await expect(page.getByRole("heading", { name: new RegExp(hostName) })).toBeVisible()
@@ -71,14 +71,14 @@ test("a host's team runs an online tournament, and an invited player signs up th
   await cohost.getByLabel("Format").selectOption({ label: "1v1" })
   // Community hosts can charge an entry fee too (they keep half of what's left after prizes); this one is free.
   await cohost.getByLabel("Entry fee per player").fill("0")
-  await cohost.getByLabel("Where to play").fill(`Join ${DISCORD} and check in at #lobby.`)
+  await cohost.getByLabel("Where to play").fill(`Play at the E2E courts (${MAP}) and check in at the front desk.`)
   await cohost.getByLabel(/^Max players$/).fill("8")
   await cohost.getByLabel("Other prizes (optional)").fill("Champion's jersey")
   await cohost.getByRole("button", { name: "Create draft" }).click()
   await cohost.waitForURL(new RegExp(`/manage/${handle}/tournaments/[0-9a-f-]{36}$`))
   const manageUrl = new URL(cohost.url()).pathname
   const tournamentId = manageUrl.split("/").pop()!
-  await expect(cohost.getByText("How players join")).toBeVisible()
+  await expect(cohost.getByText("Where to play").first()).toBeVisible()
   await cohost.getByRole("button", { name: "Publish" }).click()
   await cohost.getByRole("alertdialog").getByRole("button", { name: "Publish" }).click()
   await expect(cohost.getByText("Tournament published")).toBeVisible()
@@ -99,7 +99,7 @@ test("a host's team runs an online tournament, and an invited player signs up th
   const link = mail.Text.match(/https?:\/\/\S+\/tournaments\/\S+\/register/)?.[0]
   expect(link).toBeTruthy()
 
-  // The player follows the link, signs up, and only now sees how to join.
+  // The player follows the link, signs up, and only now sees where to play.
   const player = await signedIn(browser, PLAYER.email)
   await player.goto(new URL(link!).pathname)
   await player.getByRole("button", { name: "Register" }).click()
@@ -109,15 +109,15 @@ test("a host's team runs an online tournament, and an invited player signs up th
   await expect(player.getByText(`Hosted by ${hostName}`)).toBeVisible()
   await expect(player.getByText("Champion's jersey")).toBeVisible()
   const joinDetails = player.getByRole("region", { name: "Where to play" })
-  await expect(joinDetails.getByRole("link", { name: DISCORD })).toHaveAttribute("href", DISCORD)
+  await expect(joinDetails.getByRole("link", { name: MAP })).toHaveAttribute("href", MAP)
   const confirmation = await latestEmail(PLAYER.email, new RegExp(`^You're in: ${tournamentName}$`))
-  expect(confirmation.Text).toContain(DISCORD)
+  expect(confirmation.Text).toContain(MAP)
 
   // Someone who isn't in doesn't get the details.
   await cohost.context().clearCookies()
   await cohost.goto(`/tournaments/${slug}`)
-  await expect(cohost.getByText("registered players get the join details")).toBeVisible()
-  await expect(cohost.getByText(DISCORD)).toHaveCount(0)
+  await expect(cohost.getByText("Registered players get the court details")).toBeVisible()
+  await expect(cohost.getByText(MAP)).toHaveCount(0)
 
   // The host sees them signed up.
   await signIn(cohost, COHOST.email)
