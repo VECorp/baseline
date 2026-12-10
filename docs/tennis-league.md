@@ -44,7 +44,9 @@ A local tennis league app. Each user registers with their information, which cre
 
 - Anything not listed above that Nexus doesn't already have.
 
-## Open questions (answer before "go")
+## Open questions (not answered before "go")
+
+Pick the simplest choice that fits how Nexus already models the same thing, write each choice in `docs/DECISIONS.md` so it is easy to change later, and list them in the PR description.
 
 1. What information does a player register with (Nexus uses Riot ID, rank, main role, debut year)? For tennis, e.g. rating (NTRP/UTR?), plays (right/left), backhand (one/two-handed), age, hometown, photo?
 2. Which tennis formats should tournaments offer: singles only, or singles and doubles (and mixed doubles)?
