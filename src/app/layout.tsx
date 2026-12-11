@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Chakra_Petch, Geist, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -12,7 +12,6 @@ const fontSans = Geist({ subsets: ["latin"], variable: "--font-sans" })
 const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 // Display face for headlines and stat numbers: squared letterforms with cut corners read as a game UI,
 // and stay legible in uppercase at every size.
-const fontDisplay = Chakra_Petch({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
@@ -34,11 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontSans.variable, fontMono.variable, fontDisplay.variable)}
-    >
+    <html lang="en" suppressHydrationWarning className={cn("antialiased", fontSans.variable, fontMono.variable)}>
       <body className="min-h-svh bg-background font-sans text-foreground">
         <ThemeProvider>
           <TooltipProvider>

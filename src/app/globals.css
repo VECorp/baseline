@@ -7,7 +7,7 @@
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
-  --font-display: var(--font-display);
+  --font-display: var(--font-sans);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-ink: var(--brand-ink);
@@ -68,22 +68,22 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.5 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   /* Red text on a red tint (destructive buttons and badges) needs to be deeper to stay readable (WCAG AA). */
   --destructive-ink: oklch(0.505 0.213 27.518);
-  /* Brand violet: an electric accent used sparingly on the neutral base. White text on it passes AA (5.7:1),
-     and so does the violet itself as text on white. */
-  --brand: oklch(0.541 0.247 293);
+  /* Brand green: a calm court-green accent used sparingly on the neutral base. White text on it passes AA (5.7:1),
+     and so does the green itself as text on white. */
+  --brand: oklch(0.5 0.115 152);
   --brand-foreground: oklch(1 0 0);
-  /* Brand violet deep enough for small text on violet tints too (6.1:1 on a 10% tint, 7.1:1 on white). */
-  --brand-ink: oklch(0.49 0.24 293);
-  /* Brand violet for text and glows on the dark stage, in both themes (9:1 on it). */
-  --brand-bright: oklch(0.78 0.15 293);
-  /* Behind artwork, in both themes: heroes, covers, the slideshow. A deep indigo night, so the art and its glows pop. */
-  --stage: oklch(0.15 0.03 285);
+  /* Brand green deep enough for small text on green tints too (6.1:1 on a 10% tint, 7.1:1 on white). */
+  --brand-ink: oklch(0.45 0.11 152);
+  /* Brand green for text and glows on the dark stage, in both themes (9:1 on it). */
+  --brand-bright: oklch(0.82 0.15 135);
+  /* Behind artwork, in both themes: heroes, covers, the slideshow. A deep court green. */
+  --stage: oklch(0.24 0.02 160);
   /* Signal red for anything happening right now. White text on it passes AA. */
   --live: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
@@ -105,45 +105,45 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Dark: a near-black with a faint cool indigo cast (a game client at night, not warm or navy), so violet glows. */
+/* Dark: a near-black with a faint green cast (not warm, not navy). */
 .dark {
-  --background: oklch(0.155 0.012 285);
-  --foreground: oklch(0.975 0.004 285);
-  --card: oklch(0.195 0.016 285);
-  --card-foreground: oklch(0.975 0.004 285);
-  --popover: oklch(0.21 0.017 285);
-  --popover-foreground: oklch(0.975 0.004 285);
-  --primary: oklch(0.955 0.006 285);
-  --primary-foreground: oklch(0.195 0.016 285);
-  --secondary: oklch(0.26 0.018 285);
-  --secondary-foreground: oklch(0.975 0.004 285);
-  --muted: oklch(0.26 0.018 285);
+  --background: oklch(0.155 0.012 160);
+  --foreground: oklch(0.975 0.004 160);
+  --card: oklch(0.195 0.016 160);
+  --card-foreground: oklch(0.975 0.004 160);
+  --popover: oklch(0.21 0.017 160);
+  --popover-foreground: oklch(0.975 0.004 160);
+  --primary: oklch(0.955 0.006 160);
+  --primary-foreground: oklch(0.195 0.016 160);
+  --secondary: oklch(0.26 0.018 160);
+  --secondary-foreground: oklch(0.975 0.004 160);
+  --muted: oklch(0.26 0.018 160);
   /* 7.4:1 on cards, 6.3:1 on muted. */
-  --muted-foreground: oklch(0.72 0.02 285);
-  --accent: oklch(0.26 0.018 285);
-  --accent-foreground: oklch(0.975 0.004 285);
+  --muted-foreground: oklch(0.72 0.02 160);
+  --accent: oklch(0.26 0.018 160);
+  --accent-foreground: oklch(0.975 0.004 160);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-ink: var(--destructive);
-  /* A lighter violet: 6.4:1 as text on cards, and dark text on it 6.8:1. */
-  --brand: oklch(0.7 0.18 293);
-  --brand-foreground: oklch(0.16 0.03 290);
+  /* A lighter green: 6.4:1 as text on cards, and dark text on it 6.8:1. */
+  --brand: oklch(0.72 0.14 150);
+  --brand-foreground: oklch(0.16 0.03 150);
   --brand-ink: var(--brand);
   --live: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.03 285 / 10%);
-  --input: oklch(0.9 0.03 285 / 15%);
+  --border: oklch(0.9 0.03 160 / 10%);
+  --input: oklch(0.9 0.03 160 / 15%);
   --ring: oklch(0.6 0.04 290);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.185 0.015 285);
-  --sidebar-foreground: oklch(0.975 0.004 285);
+  --sidebar: oklch(0.185 0.015 160);
+  --sidebar-foreground: oklch(0.975 0.004 160);
   --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: var(--brand-foreground);
-  --sidebar-accent: oklch(0.26 0.018 285);
-  --sidebar-accent-foreground: oklch(0.975 0.004 285);
-  --sidebar-border: oklch(0.9 0.03 285 / 10%);
+  --sidebar-accent: oklch(0.26 0.018 160);
+  --sidebar-accent-foreground: oklch(0.975 0.004 160);
+  --sidebar-border: oklch(0.9 0.03 160 / 10%);
   --sidebar-ring: oklch(0.6 0.04 290);
 }
 
@@ -159,34 +159,21 @@
   }
 }
 
-/* Display type (Chakra Petch): squared letterforms with cut corners, like a game client's UI. Upright, uppercase. */
+/* Display type: the one sans family, semibold and tight. */
 @utility headline {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
-/* Section titles, led by a small brand-color hexagon (the shape of the Baseline mark) like a HUD marker. */
+/* Section titles: plain, semibold. */
 @utility section-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.015em;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   text-wrap: balance;
-
-  &::before {
-    content: "";
-    display: inline-block;
-    width: 0.46em;
-    height: 0.53em;
-    margin-right: 0.42em;
-    vertical-align: 0.06em;
-    background: var(--brand);
-    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  }
 }
 
 /* Small all-caps label: dates, kickers above headlines, chip text. */
@@ -198,88 +185,53 @@
   text-transform: uppercase;
 }
 
-/* Stat numbers: the display face, heavy and evenly spaced. */
+/* Stat numbers: tabular, semibold. */
 @utility scoreboard {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 
-/*
- * Two corners cut off (top left, bottom right), like a game UI's panels and labels.
- * The cut is --chamfer (default 0.4em). A clip path hides focus rings: show focus another way.
- */
+/* Square corners are gone: these keep their names so every place that used them stays in step. */
 @utility chamfer {
-  clip-path: polygon(
-    var(--chamfer, 0.4em) 0,
-    100% 0,
-    100% calc(100% - var(--chamfer, 0.4em)),
-    calc(100% - var(--chamfer, 0.4em)) 100%,
-    0 100%,
-    0 var(--chamfer, 0.4em)
-  );
+  border-radius: 0.5rem;
 }
 
-/* A pointy-top hexagon, the shape of the Baseline mark's frame: icon tiles and markers. Make it 15% taller than wide. */
+/* A round marker, where a hexagon used to sit: icon tiles. */
 @utility hex {
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  border-radius: 0.5rem;
 }
 
-/* A tag with chamfered corners, padded so the cuts clear the text. */
 @utility tag-chamfer {
-  @apply chamfer;
-  padding-inline: 0.8em;
+  border-radius: 0.375rem;
+  padding-inline: 0.6em;
 }
 
-/*
- * A dark tag that stays readable over any artwork or photo: white on at least
- * 75% near-black, whatever is behind it. Corners cut like the other tags.
- */
+/* A dark tag that stays readable over any artwork or photo: white on at least 75% near-black. */
 @utility chip-glass {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   height: 1.625rem;
-  @apply tag-chamfer;
-  background: rgb(9 8 18 / 0.75);
+  border-radius: 9999px;
+  padding-inline: 0.65rem;
+  background: rgb(10 14 12 / 0.72);
   color: #fff;
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  backdrop-filter: blur(10px) saturate(1.4);
 }
 
-/* A panel with its bottom-right corner cut off (--cut, default 1.25rem): media tiles and banners. */
 @utility cut-corner {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut, 1.25rem)), calc(100% - var(--cut, 1.25rem)) 100%, 0 100%);
+  border-radius: 0.75rem;
 }
 
-/*
- * A thin glowing line along a dark banner's bottom edge, like the edge of a HUD
- * panel: --edge, else the brand color. The element must be positioned.
- */
+/* A hairline along a dark banner's bottom edge (no glow). */
 @utility hud-edge {
-  &::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: 30;
-    height: 2px;
-    pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in oklab, var(--edge, var(--brand)) 85%, transparent) 30%,
-      color-mix(in oklab, var(--edge, var(--brand)) 85%, transparent) 70%,
-      transparent
-    );
-    box-shadow: 0 0 14px 1px color-mix(in oklab, var(--edge, var(--brand)) 55%, transparent);
-  }
+  border-bottom: 1px solid color-mix(in oklab, var(--edge, var(--brand)) 40%, transparent);
 }
 
 /* A faint square grid fading out toward the edges, in the text color. Put it on its own decorative layer: the fade masks the whole element. */
@@ -301,44 +253,23 @@
 }
 
 /*
- * Interactive tiles (tournament covers, court surfaces, player cards) lift and glow on
- * hover and keyboard focus. The glow takes --glow (any color), else the brand.
+ * Interactive tiles (tournament covers, court surfaces, player cards) lift a little on
+ * hover and keyboard focus.
  */
 @utility lift {
-  transition:
-    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 260ms ease,
-    border-color 200ms ease;
+  transition: border-color 150ms ease-out;
   &:hover,
   &:focus-visible {
-    border-color: color-mix(in oklab, var(--glow, var(--brand)) 55%, transparent);
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--glow, var(--brand)) 35%, transparent),
-      0 18px 40px -14px color-mix(in oklab, var(--glow, var(--brand)) 55%, transparent);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    &:hover,
-    &:focus-visible {
-      transform: translateY(-4px);
-    }
+    border-color: color-mix(in oklab, var(--foreground) 30%, transparent);
   }
 }
 
 /* Artwork inside a .group tile eases in a little on hover (covers, banners). */
+/* Kept as a no-op so markup using it stays valid: nothing zooms. */
 @utility art-zoom {
-  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  @media (prefers-reduced-motion: no-preference) {
-    :where(.group):hover &,
-    :where(.group):focus-visible & {
-      transform: scale(1.06);
-    }
-  }
+  transform: none;
 }
 
-/*
- * A bar fills to its width the first time it renders (no JS). Its width can be
- * inline; the starting width is !important so it wins for the first frame only.
- */
 @utility grow-in {
   @media (prefers-reduced-motion: no-preference) {
     transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1);

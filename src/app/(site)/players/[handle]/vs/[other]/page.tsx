@@ -120,7 +120,7 @@ async function HeadToHead({ params }: { params: PageProps<"/players/[handle]/vs/
           <SideArt card={a.card} side="left" />
           <SideArt card={b.card} side="right" />
         </div>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/22 to-black/15" />
         <div className="mx-auto max-w-5xl px-3 pt-5 pb-8 sm:px-6 sm:pt-7 sm:pb-10">
           <div className="flex justify-center">
             <Link
@@ -146,7 +146,7 @@ async function HeadToHead({ params }: { params: PageProps<"/players/[handle]/vs/
               </p>
               <span
                 aria-hidden
-                className="mt-2 rounded-md bg-brand px-2 py-0.5 font-display text-base leading-none font-bold text-brand-foreground uppercase shadow-[0_8px_24px_-6px_var(--brand)] sm:text-lg"
+                className="mt-2 rounded-md bg-brand px-2 py-0.5 font-sans text-base leading-none font-semibold text-brand-foreground shadow-[0_8px_24px_-6px_var(--brand)] sm:text-lg"
               >
                 VS
               </span>

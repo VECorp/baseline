@@ -6,8 +6,8 @@ import type { CardTheme } from "./profile-input"
 /**
  * Player card themes: the single source of truth for both the web card (via
  * CSS variables) and the generated share images. The app chrome stays neutral;
- * cards are where color lives. Every theme is a dark card with a colored
- * banner, so a card looks the same on a light or dark page and in its image.
+ * cards are where color lives. On the site a card follows the page's light or dark
+ * mode and uses its theme only as an accent color; the share image is a flat dark card in the theme's deep color.
  * The keys are stored values (the card_theme enum) and never change; labels
  * and looks can.
  */
@@ -30,7 +30,7 @@ export type CardThemeTokens = {
   accent: string
   /** Text on the accent color. */
   accentFg: string
-  /** The avatar's ring (a conic gradient that turns on hover). */
+  /** The avatar's ring. */
   ring: string
   /** Stat tiles inside the card. */
   tile: string
@@ -41,95 +41,93 @@ export type CardThemeTokens = {
 export const CARD_THEME_TOKENS: Record<CardTheme, CardThemeTokens> = {
   classic: {
     label: "Classic",
-    banner: "radial-gradient(120% 150% at 88% 0%, #8a8fb0 0%, #363a52 42%, #13141d 100%)",
-    bannerPattern: "repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 14px)",
-    surface: "linear-gradient(180deg, #17171f 0%, #0f0f16 100%)",
-    base: "#17171f",
+    banner: "#2a2e3d",
+    bannerPattern: "none",
+    surface: "#2a2e3d",
+    base: "#2a2e3d",
     border: "rgba(220, 222, 255, 0.1)",
     fg: "#f5f6fb",
     muted: "#a6a9bf",
-    accent: "#e4e6f2",
-    accentFg: "#111219",
-    ring: "conic-gradient(from 200deg, #ffffff, #8b8fab, #f5f6fb, #565a73, #ffffff)",
+    accent: "#3f4559",
+    accentFg: "#ffffff",
+    ring: "#3f4559",
     tile: "rgba(220, 222, 255, 0.05)",
-    swatch: "linear-gradient(135deg, #e4e6f2, #565a73 50%, #13141d)",
+    swatch: "#3f4559",
   },
   gold: {
     label: "Gold",
-    banner: "radial-gradient(120% 150% at 88% 0%, #f7d774 0%, #b8871b 30%, #4a3407 68%, #1a1204 100%)",
-    bannerPattern: "repeating-linear-gradient(135deg, rgba(255, 236, 170, 0.09) 0 2px, transparent 2px 10px)",
-    surface: "linear-gradient(180deg, #1d1708 0%, #110d05 100%)",
-    base: "#1d1708",
+    banner: "#4a3a0c",
+    bannerPattern: "none",
+    surface: "#4a3a0c",
+    base: "#4a3a0c",
     border: "rgba(242, 201, 76, 0.22)",
     fg: "#fdf6dc",
     muted: "#d6c48d",
-    accent: "#f2c94c",
+    accent: "#c9a227",
     accentFg: "#1c1405",
-    ring: "conic-gradient(from 200deg, #fff3c4, #c9a227, #fff6d6, #a07c1a, #fff3c4)",
+    ring: "#c9a227",
     tile: "rgba(242, 201, 76, 0.08)",
-    swatch: "linear-gradient(135deg, #fff3c4, #c9a227 50%, #3a2e0c)",
+    swatch: "#c9a227",
   },
   hardwood: {
     label: "Ember",
-    banner: "linear-gradient(160deg, #e8924a 0%, #a24a17 45%, #4a1d07 100%)",
-    bannerPattern: "repeating-linear-gradient(120deg, rgba(255, 214, 160, 0.09) 0 1px, transparent 1px 12px)",
-    surface: "linear-gradient(180deg, #20130a 0%, #140b05 100%)",
-    base: "#20130a",
+    banner: "#4a2410",
+    bannerPattern: "none",
+    surface: "#4a2410",
+    base: "#4a2410",
     border: "rgba(253, 186, 116, 0.2)",
     fg: "#fff7ed",
     muted: "#f2c9a0",
-    accent: "#fdba74",
-    accentFg: "#431407",
-    ring: "conic-gradient(from 200deg, #fde68a, #d97706, #fff7ed, #9a3412, #fde68a)",
+    accent: "#d9772b",
+    accentFg: "#ffffff",
+    ring: "#d9772b",
     tile: "rgba(253, 186, 116, 0.08)",
-    swatch: "linear-gradient(135deg, #fbbf24, #d97706 45%, #7c3a10)",
+    swatch: "#d9772b",
   },
   ice: {
     label: "Frost",
-    banner: "radial-gradient(120% 150% at 88% 0%, #a6e8ff 0%, #2a8fd6 32%, #0a3a66 70%, #041526 100%)",
-    bannerPattern: "repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 16px)",
-    surface: "linear-gradient(180deg, #0b1927 0%, #060f19 100%)",
-    base: "#0b1927",
+    banner: "#0f3350",
+    bannerPattern: "none",
+    surface: "#0f3350",
+    base: "#0f3350",
     border: "rgba(125, 211, 252, 0.2)",
     fg: "#f0f9ff",
     muted: "#a5d8f3",
-    accent: "#7dd3fc",
-    accentFg: "#062033",
-    ring: "conic-gradient(from 200deg, #f0f9ff, #38bdf8, #ffffff, #0369a1, #f0f9ff)",
+    accent: "#2a8fd6",
+    accentFg: "#ffffff",
+    ring: "#2a8fd6",
     tile: "rgba(125, 211, 252, 0.08)",
-    swatch: "linear-gradient(135deg, #bae6fd, #38bdf8 45%, #0c4a6e)",
+    swatch: "#2a8fd6",
   },
   neon: {
     label: "Neon",
-    banner:
-      "radial-gradient(90% 120% at 92% 0%, #22d3ee 0%, transparent 55%), radial-gradient(110% 140% at 8% 110%, #ec4899 0%, transparent 62%), linear-gradient(135deg, #4c0f85 0%, #170524 100%)",
-    bannerPattern: "repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.1) 0 1px, transparent 1px 12px)",
-    surface: "linear-gradient(180deg, #170926 0%, #0d0416 100%)",
-    base: "#170926",
+    banner: "#2e1450",
+    bannerPattern: "none",
+    surface: "#2e1450",
+    base: "#2e1450",
     border: "rgba(240, 171, 252, 0.22)",
     fg: "#faf5ff",
     muted: "#d8b4fe",
-    accent: "#f0abfc",
-    accentFg: "#2e0a46",
-    ring: "conic-gradient(from 200deg, #f0abfc, #a855f7, #22d3ee, #ec4899, #f0abfc)",
+    accent: "#a855f7",
+    accentFg: "#ffffff",
+    ring: "#a855f7",
     tile: "rgba(240, 171, 252, 0.08)",
-    swatch: "linear-gradient(135deg, #f0abfc, #a855f7 45%, #22d3ee)",
+    swatch: "#a855f7",
   },
   turf: {
     label: "Jade",
-    banner: "linear-gradient(160deg, #4ade80 0%, #15803d 40%, #064e2b 75%, #03220f 100%)",
-    bannerPattern:
-      "repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 18px), repeating-linear-gradient(-60deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 18px)",
-    surface: "linear-gradient(180deg, #08190f 0%, #051009 100%)",
-    base: "#08190f",
+    banner: "#123824",
+    bannerPattern: "none",
+    surface: "#123824",
+    base: "#123824",
     border: "rgba(134, 239, 172, 0.2)",
     fg: "#f0fdf4",
     muted: "#a7e9be",
-    accent: "#86efac",
-    accentFg: "#052e16",
-    ring: "conic-gradient(from 200deg, #dcfce7, #16a34a, #f0fdf4, #14532d, #dcfce7)",
+    accent: "#2f7d4f",
+    accentFg: "#ffffff",
+    ring: "#2f7d4f",
     tile: "rgba(134, 239, 172, 0.08)",
-    swatch: "linear-gradient(135deg, #86efac, #16a34a 45%, #14532d)",
+    swatch: "#2f7d4f",
   },
 }
 

@@ -211,7 +211,7 @@ async function PlayerProfile({
 
         <aside className="flex flex-col gap-10">
           <section aria-labelledby="about-heading" className="rounded-2xl border bg-card p-5">
-            <h2 id="about-heading" className="font-display text-xl leading-none font-bold uppercase">
+            <h2 id="about-heading" className="font-sans text-xl leading-none font-semibold">
               About {firstName}
             </h2>
             {card.bio ? <p className="mt-3 text-sm text-pretty italic">&ldquo;{card.bio}&rdquo;</p> : null}

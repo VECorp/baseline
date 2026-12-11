@@ -34,7 +34,7 @@ export function PlayerHero({
   return (
     <section
       style={cardThemeStyle(card.theme)}
-      className="hud-edge relative isolate overflow-hidden bg-stage text-white [--edge:var(--pc-accent)]"
+      className="relative isolate overflow-hidden bg-stage text-white [--edge:var(--pc-accent)] hud-edge"
     >
       <div aria-hidden className="absolute inset-0 -z-10">
         <GameArt
@@ -43,8 +43,8 @@ export function PlayerHero({
           style={{ palette: CARD_THEME_ART[card.theme], pattern: GAME_ART.pattern }}
         />
         <div className="absolute inset-0 opacity-50 [background:var(--pc-banner-pattern)]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/5" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/15 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/25 to-black/5" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/15 to-transparent" />
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pt-16 pb-12 sm:px-6 sm:pt-24 sm:pb-16">
@@ -119,7 +119,7 @@ export function PlayerHero({
         </div>
 
         {/* The numbers on a glass strip with cut corners, like a game client's stat panel. */}
-        <dl className="mt-6 grid grid-cols-3 overflow-hidden bg-black/50 backdrop-blur-md [--chamfer:0.875rem] chamfer sm:mt-8 sm:grid-cols-6">
+        <dl className="mt-6 grid grid-cols-3 overflow-hidden chamfer bg-black/50 backdrop-blur-md [--chamfer:0.875rem] sm:mt-8 sm:grid-cols-6">
           <HeroStat label="Record" value={`${stats.wins}-${stats.losses}`} />
           <HeroStat label="Win %" value={formatWinRate(rate)} bar={rate} />
           <HeroStat label="Events" value={String(stats.tournaments)} />

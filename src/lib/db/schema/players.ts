@@ -71,8 +71,5 @@ export const playerGames = pgTable(
     backhand: text(),
     ...timestamps,
   },
-  (t) => [
-    primaryKey({ columns: [t.userId, t.gameId] }),
-    index().on(t.gameId),
-  ]
+  (t) => [primaryKey({ columns: [t.userId, t.gameId] }), index().on(t.gameId)]
 )

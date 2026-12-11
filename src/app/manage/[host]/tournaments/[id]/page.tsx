@@ -49,7 +49,7 @@ async function Overview({ params }: { params: PageProps<"/manage/[host]/tourname
     <Card key="registration" className="[--card-spacing:--spacing(5)]">
       <CardHeader>
         <CardDescription>Registration</CardDescription>
-        <CardTitle className="font-display text-4xl font-bold tabular-nums">
+        <CardTitle className="font-sans text-4xl font-semibold tabular-nums">
           {taken} <span className="text-base font-normal text-muted-foreground">/ {capacity} players</span>
         </CardTitle>
       </CardHeader>
@@ -70,7 +70,7 @@ async function Overview({ params }: { params: PageProps<"/manage/[host]/tourname
       <Card key="fees" className="[--card-spacing:--spacing(5)]">
         <CardHeader>
           <CardDescription>Entry fees</CardDescription>
-          <CardTitle className="font-display text-4xl font-bold tabular-nums">{formatMoney(money.netCents)}</CardTitle>
+          <CardTitle className="font-sans text-4xl font-semibold tabular-nums">{formatMoney(money.netCents)}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-1.5 text-sm text-muted-foreground">
           <p>
@@ -90,7 +90,7 @@ async function Overview({ params }: { params: PageProps<"/manage/[host]/tourname
       <Card key="cut" className="[--card-spacing:--spacing(5)]">
         <CardHeader>
           <CardDescription>{isAdmin ? "Host and Baseline shares" : "Your share"}</CardDescription>
-          <CardTitle className="font-display text-4xl font-bold tabular-nums">{formatMoney(cut.hostCents)}</CardTitle>
+          <CardTitle className="font-sans text-4xl font-semibold tabular-nums">{formatMoney(cut.hostCents)}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-1.5 text-sm text-muted-foreground">
           <p>

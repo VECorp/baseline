@@ -63,7 +63,7 @@ export function SectionNav({
               className={cn(
                 // Tags with cut corners, like a game UI's; the section you're reading is lit in the brand color.
                 // A clip path hides rings, so keyboard focus shows as an underline.
-                "flex h-8 items-center tag-chamfer font-display text-sm font-bold tracking-[0.04em] whitespace-nowrap text-muted-foreground uppercase transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4",
+                "flex h-8 items-center tag-chamfer font-sans text-sm font-semibold tracking-[0.04em] whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4",
                 current === item.id && "bg-brand text-brand-foreground hover:bg-brand hover:text-brand-foreground"
               )}
             >

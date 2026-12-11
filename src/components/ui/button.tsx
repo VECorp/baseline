@@ -8,8 +8,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        brand:
-          "bg-brand font-semibold text-brand-foreground shadow-[0_10px_28px_-12px_var(--brand)] hover:bg-[color-mix(in_oklch,var(--brand),white_12%)]",
+        brand: "bg-brand font-semibold text-brand-foreground hover:bg-[color-mix(in_oklch,var(--brand),white_12%)]",
         /** For actions on artwork (heroes, banners): white on frosted glass. */
         glass:
           "border-white/20 bg-black/35 text-white backdrop-blur-md hover:bg-black/55 focus-visible:border-white/60 focus-visible:ring-white/40",

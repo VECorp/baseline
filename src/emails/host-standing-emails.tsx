@@ -62,7 +62,8 @@ export function HostSuspendedEmail({ hostName, reason, appUrl }: { hostName: str
       </P>
       <DetailRows rows={[{ label: "Why", value: reason }]} />
       <P>
-        Baseline runs its tournaments for now, and its team can&apos;t open the host workspace until it&apos;s reinstated.
+        Baseline runs its tournaments for now, and its team can&apos;t open the host workspace until it&apos;s
+        reinstated.
       </P>
       <Muted>If you think this is a mistake, reply to this email and tell us what happened.</Muted>
     </EmailLayout>
@@ -99,8 +100,8 @@ export function TournamentMovedEmail({
   return (
     <EmailLayout preview={`${hostName} runs ${tournamentName} now`} heading="A tournament to run" appUrl={appUrl}>
       <P>
-        Baseline moved <strong>{tournamentName}</strong> from {fromHostName} to <strong>{hostName}</strong>, so your team
-        runs it from now on: registrations, brackets, results and prizes.
+        Baseline moved <strong>{tournamentName}</strong> from {fromHostName} to <strong>{hostName}</strong>, so your
+        team runs it from now on: registrations, brackets, results and prizes.
       </P>
       <PrimaryButton href={url}>Open the tournament</PrimaryButton>
       <FallbackLink href={url} />

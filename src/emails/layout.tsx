@@ -14,15 +14,15 @@ import {
 } from "@react-email/components"
 import type { ReactNode } from "react"
 
-// Neutral palette (shadcn neutral) and the brand violet, inlined because email clients ignore stylesheets.
+// Neutral palette (shadcn neutral) and the brand green, inlined because email clients ignore stylesheets.
 export const colors = {
   background: "#fafafa",
   card: "#ffffff",
   border: "#e5e5e5",
   foreground: "#0a0a0a",
   muted: "#737373",
-  /** The brand violet (--brand in globals.css): white text on it passes AA. */
-  brand: "#7c3aed",
+  /** The brand green (--brand in globals.css): white text on it passes AA. */
+  brand: "#2f7d4f",
 }
 
 const font = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
@@ -54,7 +54,7 @@ export function EmailLayout({
               margin: "0 0 16px 4px",
             }}
           >
-            {/* The app icon (the Baseline mark on its violet tile, src/app/apple-icon.tsx). Decorative. */}
+            {/* The app icon (the Baseline mark on its green tile, src/app/apple-icon.tsx). Decorative. */}
             <Img
               src={`${appUrl}/apple-icon`}
               width={28}

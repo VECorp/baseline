@@ -67,7 +67,7 @@ export function ShareCardDialog({
       </DialogTrigger>
       <DialogContent className="gap-5 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl leading-none font-bold uppercase">
+          <DialogTitle className="font-sans text-2xl leading-none font-semibold">
             {firstName}&apos;s player card
           </DialogTitle>
           <DialogDescription>Post it, send it to the group chat, or keep it for the trophy case.</DialogDescription>

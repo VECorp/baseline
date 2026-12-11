@@ -131,7 +131,7 @@ export function TournamentCard({
       style={{ "--glow": artFor(t.rules).palette.vivid } as CSSProperties}
       // min-w-0 lets the card shrink inside grid tracks so long labels truncate instead of overflowing.
       className={cn(
-        "group flex min-w-0 lift flex-col overflow-hidden rounded-xl border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "group flex min-w-0 flex-col overflow-hidden rounded-xl border lift bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         className
       )}
     >
@@ -146,7 +146,7 @@ export function TournamentCard({
         <span className="flex min-w-0 flex-1 flex-col gap-1 px-3.5 py-3">
           <span
             className={cn(
-              "line-clamp-2 font-display text-xl leading-[1.1] font-bold uppercase transition-colors group-hover:text-brand-ink",
+              "line-clamp-2 font-sans text-xl leading-[1.1] font-semibold transition-colors group-hover:text-brand-ink",
               t.status === "canceled" && "line-through decoration-2"
             )}
           >
@@ -206,7 +206,7 @@ export function FeaturedTournamentCard({
       href={`/tournaments/${t.slug}`}
       style={{ "--glow": artFor(t.rules).palette.vivid } as CSSProperties}
       className={cn(
-        "group relative grid min-w-0 lift overflow-hidden rounded-2xl border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:grid-cols-[minmax(0,1fr)_16.5rem]",
+        "group relative grid min-w-0 overflow-hidden rounded-2xl border lift bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:grid-cols-[minmax(0,1fr)_16.5rem]",
         className
       )}
     >
@@ -226,8 +226,8 @@ export function FeaturedTournamentCard({
             <GameArt modeName={t.rules.modeName} formatName={t.rules.formatName} variant="banner" seed={t.slug} />
           )}
         </span>
-        <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
-        <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/60 to-transparent" />
+        <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/45 via-black/25 to-black/10" />
+        <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/45 to-transparent" />
         <span className="absolute inset-x-0 top-0 flex flex-wrap items-start gap-1.5 p-4 sm:p-5">
           <StatusChip state={t.state} />
           <span className="chip-glass">
@@ -235,7 +235,7 @@ export function FeaturedTournamentCard({
             In person
           </span>
         </span>
-        <span className="max-w-xl font-display text-[2rem] leading-[1] font-bold text-balance uppercase [text-shadow:0_2px_24px_rgb(0_0_0/0.5)] sm:text-[2.75rem]">
+        <span className="max-w-xl font-sans text-[2rem] leading-[1] font-semibold text-balance [text-shadow:0_2px_24px_rgb(0_0_0/0.5)] sm:text-[2.75rem]">
           {t.name}
         </span>
         <span className="text-sm text-white/85 sm:text-base">

@@ -82,7 +82,7 @@ function BracketTree({ division, timezone, highlightEntryIds, onMatchSelect, isS
           const cellPx = CELL_PX * 2 ** ri
           return (
             <div key={round.round} className="flex w-60 shrink-0 flex-col">
-              <div className="mb-2 h-5 font-display text-base leading-5 font-bold tracking-wide text-muted-foreground uppercase">
+              <div className="mb-2 h-5 font-sans text-base leading-5 font-semibold tracking-wide text-muted-foreground">
                 {round.label}
               </div>
               {round.matches.map((match) => {

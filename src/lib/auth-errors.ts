@@ -17,7 +17,9 @@ export function oauthProblem(code: string | null, description: string | null): O
     case "account_already_linked_to_different_user":
       return { message: "That Google account is already linked to a different Baseline account." }
     case "email_does_not_match":
-      return { message: "That Google account uses a different email. Pick the Google account with your Baseline email." }
+      return {
+        message: "That Google account uses a different email. Pick the Google account with your Baseline email.",
+      }
     case "email_not_verified":
     case "email_not_found":
       return {

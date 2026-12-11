@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from "react"
+import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react"
 import { LuPause, LuPlay } from "react-icons/lu"
 
 import { cn } from "@/lib/utils"
@@ -14,20 +14,6 @@ export type CarouselSlide = {
   /** Fills the slide behind its content. Decorative. */
   art: ReactNode
   content: ReactNode
-}
-
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)"
-
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(reducedMotionQuery)
-      query.addEventListener("change", onChange)
-      return () => query.removeEventListener("change", onChange)
-    },
-    () => window.matchMedia(reducedMotionQuery).matches,
-    () => false
-  )
 }
 
 /**
@@ -52,7 +38,8 @@ export function Carousel({
   // Held still while a mouse is over it or focus is in it (touch taps don't count as hovering).
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const reduced = usePrefersReducedMotion()
+  // Slides change only when someone picks one: no autoplay.
+  const reduced = true
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const many = slides.length > 1
   const running = many && !paused && !hovered && !focused && !reduced
@@ -102,7 +89,7 @@ export function Carousel({
       }}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
-      className={cn("hud-edge relative isolate grid touch-pan-y overflow-hidden bg-stage text-white", className)}
+      className={cn("relative isolate grid touch-pan-y overflow-hidden bg-stage text-white hud-edge", className)}
     >
       {slides.map((slide, i) => {
         const current = i === index
@@ -128,8 +115,8 @@ export function Carousel({
               >
                 {slide.art}
               </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/30 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/25 to-black/10" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/30 to-transparent" />
             </div>
             {slide.content}
           </div>
@@ -156,7 +143,7 @@ export function Carousel({
                       aria-current={i === index ? "true" : undefined}
                       className={cn(
                         "group flex h-6 w-full items-center outline-none focus-visible:ring-3 focus-visible:ring-white/60",
-                        "lg:h-auto lg:flex-col lg:items-stretch lg:gap-2 lg:bg-black/45 lg:py-2.5 lg:pr-4 lg:pl-3.5 lg:text-left lg:backdrop-blur-md lg:transition-colors lg:[--chamfer:0.5rem] lg:chamfer lg:hover:bg-black/65",
+                        "lg:h-auto lg:flex-col lg:items-stretch lg:gap-2 lg:chamfer lg:bg-black/45 lg:py-2.5 lg:pr-4 lg:pl-3.5 lg:text-left lg:backdrop-blur-md lg:transition-colors lg:[--chamfer:0.5rem] lg:hover:bg-black/65",
                         i === index && "lg:bg-black/70"
                       )}
                     >
@@ -176,7 +163,7 @@ export function Carousel({
                         <span
                           className={cn(
                             // The schedule's cut corners hide focus rings, so keyboard focus underlines the name.
-                            "block truncate font-display text-base leading-tight font-bold uppercase decoration-2 underline-offset-4 group-focus-visible:underline",
+                            "block truncate font-sans text-base leading-tight font-semibold decoration-2 underline-offset-4 group-focus-visible:underline",
                             i === index ? "text-white" : "text-white/75 group-hover:text-white"
                           )}
                         >

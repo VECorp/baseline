@@ -66,7 +66,7 @@ export function LivePrize({
       </p>
       <p
         className={cn(
-          "font-display text-5xl leading-none font-bold text-brand tabular-nums transition-[text-shadow] duration-700 motion-reduce:transition-none",
+          "font-sans text-5xl leading-none font-semibold text-brand tabular-nums transition-[text-shadow] duration-700 motion-reduce:transition-none",
           grew && "[text-shadow:0_0_24px_color-mix(in_oklab,var(--brand)_55%,transparent)]"
         )}
         aria-hidden

@@ -19,7 +19,7 @@ export function OpponentList({
 }) {
   return (
     <div className="overflow-hidden rounded-2xl border bg-card">
-      <h3 className="border-b px-4 py-3 font-display text-lg leading-none font-bold uppercase">{title}</h3>
+      <h3 className="border-b px-4 py-3 font-sans text-lg leading-none font-semibold">{title}</h3>
       {rows.length ? (
         <ul className="divide-y">
           {rows.map((o) => (

@@ -42,7 +42,7 @@ function GeneratedCover({ tournament: t }: { tournament: CoverTournament }) {
           </span>
         ) : null}
         <span
-          className="font-display leading-[0.9] font-bold whitespace-nowrap uppercase"
+          className="font-sans leading-[0.9] font-semibold whitespace-nowrap"
           style={{
             fontSize: `${formatSize(formatName)}cqw`,
             textShadow: `0 0.5cqw 3cqw ${palette.deep}, 0 0 9cqw ${palette.vivid}99`,

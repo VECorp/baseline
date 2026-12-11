@@ -14,7 +14,7 @@ function Row({ division, p }: { division: DivisionView; p: Placement }) {
   const handle = entry.kind === "player" ? entry.members[0]?.handle : null
   return (
     <li className="flex items-center gap-3 px-4 py-2.5">
-      <span className="w-12 shrink-0 font-display text-lg font-bold tabular-nums">
+      <span className="w-12 shrink-0 font-sans text-lg font-semibold tabular-nums">
         {formatPlacement(p.placeFrom, p.placeTo)}
       </span>
       <EntryAvatar entry={entry} />

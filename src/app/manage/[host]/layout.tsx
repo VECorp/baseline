@@ -76,8 +76,8 @@ async function WorkspaceGate({
               <LuCirclePause className="text-amber-600 dark:text-amber-500" aria-hidden />
               <AlertTitle>{host.name} is paused</AlertTitle>
               <AlertDescription>
-                {host.statusReason ?? "Baseline is reviewing its strikes."} Its tournaments keep running, but it can&apos;t
-                create or publish new ones until Baseline reinstates it.
+                {host.statusReason ?? "Baseline is reviewing its strikes."} Its tournaments keep running, but it
+                can&apos;t create or publish new ones until Baseline reinstates it.
               </AlertDescription>
             </Alert>
           ) : host.status === "suspended" ? (

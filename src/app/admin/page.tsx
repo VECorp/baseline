@@ -110,7 +110,7 @@ async function OverviewStats() {
             <Card className="transition-colors [--card-spacing:--spacing(5)] hover:bg-muted/40">
               <CardHeader>
                 <CardDescription>{stat.label}</CardDescription>
-                <CardTitle className="font-display text-4xl font-bold tabular-nums">{stat.value}</CardTitle>
+                <CardTitle className="font-sans text-4xl font-semibold tabular-nums">{stat.value}</CardTitle>
               </CardHeader>
             </Card>
           </Link>

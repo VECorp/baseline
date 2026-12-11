@@ -94,7 +94,7 @@ async function Dashboard({ params }: { params: PageProps<"/manage/[host]">["para
               <Card className="transition-colors [--card-spacing:--spacing(5)] hover:bg-muted/40">
                 <CardHeader>
                   <CardDescription>{card.label}</CardDescription>
-                  <CardTitle className="font-display text-4xl font-bold tabular-nums">{card.value}</CardTitle>
+                  <CardTitle className="font-sans text-4xl font-semibold tabular-nums">{card.value}</CardTitle>
                 </CardHeader>
               </Card>
             </Link>
@@ -178,8 +178,8 @@ function Strikes({
         <CardHeader>
           <CardDescription className="text-pretty">
             {pluralize(strikes.length, "strike")} {strikes.length === 1 ? "counts" : "count"} against {hostName}. Each
-            counts for {STRIKE_MONTHS} months, and {STRIKES_TO_PAUSE} pause a host until Baseline reviews them. If one was
-            a mistake, reply to the email it came with.
+            counts for {STRIKE_MONTHS} months, and {STRIKES_TO_PAUSE} pause a host until Baseline reviews them. If one
+            was a mistake, reply to the email it came with.
           </CardDescription>
         </CardHeader>
         <CardContent>

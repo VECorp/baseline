@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
  * Everything sits on the dark art, so it reads the same in light and dark mode.
  */
 export function Hero({
-  art,
+  art: _art,
   kicker,
   title,
   children,
@@ -30,12 +30,7 @@ export function Hero({
   className?: string
 }) {
   return (
-    <section className={cn("hud-edge relative isolate overflow-hidden bg-stage text-white", className)}>
-      <div aria-hidden className="absolute inset-0 -z-10">
-        {art}
-      </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/30 to-transparent" />
+    <section className={cn("relative isolate overflow-hidden bg-stage text-white hud-edge", className)}>
       <div
         className={cn(
           "mx-auto flex max-w-6xl flex-col justify-end px-4 sm:px-6",
@@ -48,7 +43,7 @@ export function Hero({
           {kicker ? <div className="mb-3 flex flex-wrap items-center gap-1.5">{kicker}</div> : null}
           <h1
             className={cn(
-              "headline leading-[0.95] [text-shadow:0_2px_28px_rgb(0_0_0/0.45)]",
+              "headline leading-[0.95]",
               size === "lg" ? "text-[2.6rem] sm:text-6xl lg:text-[4.25rem]" : "text-[2.6rem] sm:text-[3.5rem]"
             )}
           >
@@ -89,7 +84,7 @@ export function HeroTicker({ items, className }: { items: ReactNode[]; className
   return (
     <ul
       className={cn(
-        "inline-flex w-fit max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 bg-black/60 px-3.5 py-1.5 text-[0.8rem] font-semibold tracking-[0.06em] text-white uppercase backdrop-blur-sm [--chamfer:0.5rem] chamfer sm:text-sm",
+        "inline-flex w-fit max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 chamfer bg-black/60 px-3.5 py-1.5 text-[0.8rem] font-semibold tracking-[0.06em] text-white uppercase backdrop-blur-sm [--chamfer:0.5rem] sm:text-sm",
         className
       )}
     >

@@ -26,7 +26,7 @@ export function LinkTabs({ label, tabs, className }: { label: string; tabs: Link
             aria-current={tab.active ? "page" : undefined}
             className={cn(
               // Segments with cut corners, like the site's tags; a clip path hides rings, so keyboard focus underlines the label.
-              "flex h-8 shrink-0 items-center gap-1.5 bg-muted tag-chamfer text-sm font-medium whitespace-nowrap text-foreground/70 transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4 dark:text-muted-foreground dark:hover:text-foreground",
+              "flex h-8 shrink-0 items-center gap-1.5 tag-chamfer bg-muted text-sm font-medium whitespace-nowrap text-foreground/70 transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4 dark:text-muted-foreground dark:hover:text-foreground",
               tab.active &&
                 "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground dark:text-primary-foreground dark:hover:text-primary-foreground"
             )}

@@ -355,7 +355,7 @@ function EntrantsSection({ entrants, isTeams, played }: { entrants: Entrant[]; i
               {[...teams.entries()].map(([name, members]) => (
                 <li key={name} className="rounded-2xl border bg-card p-4">
                   <p className="flex items-center justify-between gap-2">
-                    <span className="font-display text-xl leading-none font-bold uppercase">Team {name}</span>
+                    <span className="font-sans text-xl leading-none font-semibold">Team {name}</span>
                     <span className="text-xs text-muted-foreground">{pluralize(members.length, "player")}</span>
                   </p>
                   <ul className="mt-3 flex flex-col gap-1">

@@ -75,7 +75,7 @@ async function Payouts({ params }: { params: PageProps<"/manage/[host]/tournamen
         <Card className="[--card-spacing:--spacing(5)]">
           <CardHeader>
             <CardDescription>To pay</CardDescription>
-            <CardTitle className="font-display text-4xl font-bold tabular-nums">{formatMoney(sum(owed))}</CardTitle>
+            <CardTitle className="font-sans text-4xl font-semibold tabular-nums">{formatMoney(sum(owed))}</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
             {owed.length ? pluralize(owed.length, "payout") : review.length ? "Nothing new to pay" : "All settled"}
@@ -86,7 +86,7 @@ async function Payouts({ params }: { params: PageProps<"/manage/[host]/tournamen
           <CardHeader>
             <CardDescription>Paid</CardDescription>
             {/* Payouts under review were paid too; the money already went out. */}
-            <CardTitle className="font-display text-4xl font-bold tabular-nums">
+            <CardTitle className="font-sans text-4xl font-semibold tabular-nums">
               {formatMoney(sum(paid) + sum(review))}
             </CardTitle>
           </CardHeader>
@@ -98,7 +98,7 @@ async function Payouts({ params }: { params: PageProps<"/manage/[host]/tournamen
           <Card className="[--card-spacing:--spacing(5)]">
             <CardHeader>
               <CardDescription>Entry fees</CardDescription>
-              <CardTitle className="font-display text-4xl font-bold tabular-nums">
+              <CardTitle className="font-sans text-4xl font-semibold tabular-nums">
                 {formatMoney(money.netCents)}
               </CardTitle>
             </CardHeader>

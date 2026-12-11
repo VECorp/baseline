@@ -14,7 +14,7 @@ export function PlayerCardLink({ player, className }: { player: PlayerCardData; 
       href={`/players/${player.handle}` as Route}
       style={{ "--glow": CARD_THEME_TOKENS[player.theme].accent } as CSSProperties}
       className={cn(
-        "group block h-full lift rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "group block h-full rounded-2xl lift outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         className
       )}
     >

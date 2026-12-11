@@ -2,7 +2,11 @@ import { EmailLayout, FallbackLink, Muted, P, PrimaryButton } from "./layout"
 
 export function VerifyEmail({ name, url, appUrl }: { name: string; url: string; appUrl: string }) {
   return (
-    <EmailLayout preview="Confirm your email to finish setting up Baseline" heading="Confirm your email" appUrl={appUrl}>
+    <EmailLayout
+      preview="Confirm your email to finish setting up Baseline"
+      heading="Confirm your email"
+      appUrl={appUrl}
+    >
       <P>Hey {name}, welcome to Baseline!</P>
       <P>Confirm your email address so we can send you registration receipts, bracket updates and match times.</P>
       <PrimaryButton href={url}>Confirm email</PrimaryButton>

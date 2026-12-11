@@ -58,9 +58,7 @@ export function GameStatsPanel({
           <TennisBallIcon className="relative size-5 drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-xl leading-none font-bold uppercase">
-            {game ? `NTRP ${game.rank}` : "Unrated"}
-          </p>
+          <p className="font-sans text-xl leading-none font-semibold">{game ? `NTRP ${game.rank}` : "Unrated"}</p>
           {game ? (
             <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
               {[game.role, game.backhand, years === 0 ? "First year playing" : `${pluralize(years, "year")} playing`]

@@ -1,5 +1,5 @@
-// Demo community for local development: players with generated (non-real)
-// avatars, profiles and tennis details. Run with `pnpm db:seed --demo`.
+// Demo community for local development: players with
+// profiles and tennis details (no photos: they show initials until a player uploads one). Run with `pnpm db:seed --demo`.
 // Never in production.
 import { hashPassword } from "better-auth/crypto"
 import { and, asc, eq, isNull, like } from "drizzle-orm"
@@ -8,8 +8,7 @@ import { db } from "@/lib/db"
 import { account, playerProfiles, playerGames, skillLevels, games, user } from "@/lib/db/schema"
 import { BACKHANDS, GAME } from "@/lib/game/tennis"
 import { CARD_THEMES } from "@/lib/players/profile-input"
-import { putPublicFile } from "@/lib/storage"
-import { demoAvatarWebp, hashSeed } from "./lib/demo-avatar"
+import { hashSeed } from "./lib/demo-avatar"
 
 export const DEMO_PASSWORD = "demo-password"
 /** A ready-made super admin for local development only (never created against a hosted database). */
@@ -211,18 +210,11 @@ export async function seedDemo() {
       await tx
         .insert(account)
         .values({ id: `${userId}_cred`, accountId: userId, providerId: "credential", userId, password: passwordHash })
-      const photo = await putPublicFile(
-        `players/${userId}/photo.webp`,
-        await demoAvatarWebp(email, 1 + Math.floor(rand() * 98)),
-        "image/webp"
-      )
       await tx.insert(playerProfiles).values({
         userId,
         handle: `${FIRST[i]}-${LAST[i]}`.toLowerCase(),
         fullName,
         birthDate,
-        photoUrl: photo.url,
-        photoKey: photo.key,
         hometown: pick(HOMETOWNS),
         nickname: rand() < 0.55 ? pick(NICKNAMES) : null,
         bio: rand() < 0.7 ? pick(BIOS) : null,
@@ -290,5 +282,4 @@ async function seedDemoGameDetails() {
     added++
   }
   if (added) console.log(`+ tennis details for ${added} demo players`)
-
 }

@@ -98,7 +98,7 @@ export function DisplayName({ name, fontSize }: { name: string; fontSize: number
         columnGap: fontSize * 0.24,
         fontSize,
         lineHeight: 1,
-        textTransform: "uppercase",
+        textTransform: "none",
         ...DISPLAY,
       }}
     >
@@ -141,7 +141,7 @@ export function CardArt({ player, photo, width }: { player: PlayerCardData; phot
         width,
         borderRadius: 4.5 * u,
         overflow: "hidden",
-        backgroundImage: t.surface,
+        backgroundColor: t.surface,
         border: `${Math.max(1, 0.3 * u)}px solid ${t.border}`,
         boxShadow: `0 ${3 * u}px ${8 * u}px -${2 * u}px rgba(0,0,0,0.6)`,
         color: t.fg,
@@ -155,7 +155,7 @@ export function CardArt({ player, photo, width }: { player: PlayerCardData; phot
           position: "relative",
           width: "100%",
           height: bannerHeight,
-          backgroundImage: t.banner,
+          backgroundColor: t.banner,
           overflow: "hidden",
         }}
       >
@@ -165,29 +165,6 @@ export function CardArt({ player, photo, width }: { player: PlayerCardData; phot
           height={60 * u}
           alt=""
           style={{ position: "absolute", right: -6 * u, top: -12 * u, transform: "rotate(-14deg)" }}
-        />
-        <div
-          style={{
-            display: "flex",
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: bannerHeight * 0.6,
-            backgroundImage: "linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.35))",
-          }}
-        />
-        {/* Its bottom-right corner cut off in the body's color, like the web card's (.cut-corner). */}
-        <div
-          style={{
-            display: "flex",
-            position: "absolute",
-            right: 0,
-            bottom: 0,
-            width: 5 * u,
-            height: 5 * u,
-            backgroundImage: `linear-gradient(to top left, ${t.base} 50%, rgba(0,0,0,0) 50%)`,
-          }}
         />
         <div
           style={{
@@ -262,7 +239,7 @@ export function CardArt({ player, photo, width }: { player: PlayerCardData; phot
               height: avatar,
               borderRadius: 999,
               padding: 0.9 * u,
-              backgroundImage: `linear-gradient(135deg, ${t.fg}, ${t.accent} 45%, ${t.fg} 70%, ${t.accent})`,
+              backgroundColor: t.accent,
             }}
           >
             <div

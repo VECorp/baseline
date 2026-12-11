@@ -92,7 +92,7 @@ async function TournamentList({ searchParams }: { searchParams: PageProps<"/tour
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <FilterChipRow label="Filter by court surface" className="pb-1">
             <FilterChip href={href({ view })} active={!mode}>
-              All modes
+              All surfaces
             </FilterChip>
             {game.modes.map((m) => (
               <FilterChip key={m.id} href={href({ mode: m.slug, view })} active={mode?.id === m.id}>

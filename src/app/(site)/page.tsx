@@ -22,7 +22,6 @@ import { PlayerCardLink } from "@/components/player-card/player-card-link"
 import { CardGridSkeleton } from "@/components/skeletons"
 import { Carousel, type CarouselSlide } from "@/components/site/carousel"
 import { HeroTicker } from "@/components/site/hero"
-import { BaselineMark } from "@/components/site/logo"
 import { SectionHeading } from "@/components/site/section-heading"
 import { Shelf } from "@/components/site/shelf"
 import { Countdown } from "@/components/tournaments/countdown"
@@ -72,8 +71,6 @@ export default function HomePage() {
       </Suspense>
 
       <section aria-labelledby="intro-heading" className="relative overflow-hidden border-b">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid" />
-        <BaselineMark className="pointer-events-none absolute -top-28 right-[-120px] hidden w-[560px] [mask-image:linear-gradient(to_right,transparent,black_40%),linear-gradient(to_bottom,black_50%,transparent)] [mask-composite:intersect] text-foreground/[0.05] md:block" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:py-20">
           <div>
             <Badge variant="secondary" className="mb-5 gap-1.5">
@@ -168,10 +165,10 @@ export default function HomePage() {
                 data-step={`0${index + 1}`}
                 className="absolute -top-5 -right-1 scoreboard text-[6.5rem] text-foreground/[0.045] transition-colors group-hover:text-brand/10 before:content-[attr(data-step)]"
               />
-              <span className="relative flex h-[3.2rem] w-11 items-center justify-center bg-brand text-brand-foreground hex">
+              <span className="relative flex h-[3.2rem] w-11 items-center justify-center hex bg-brand text-brand-foreground">
                 <step.icon className="size-5" aria-hidden />
               </span>
-              <h3 className="relative mt-5 font-display text-2xl leading-[1.1] font-bold uppercase">{step.title}</h3>
+              <h3 className="relative mt-5 font-sans text-2xl leading-[1.1] font-semibold">{step.title}</h3>
               <p className="relative mt-1.5 text-sm text-muted-foreground">{step.body}</p>
             </li>
           ))}
@@ -179,9 +176,9 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="cta-heading" className="px-4 pb-14 sm:px-6 md:pb-20">
-        <div className="relative isolate mx-auto max-w-6xl overflow-hidden bg-stage text-white [--chamfer:1.5rem] chamfer">
+        <div className="relative isolate mx-auto max-w-6xl overflow-hidden chamfer bg-stage text-white [--chamfer:1.5rem]">
           <GameArt variant="banner" seed="join" style={BRAND_ART} className="-z-10" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/50 to-black/10" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/50 via-black/28 to-black/10" />
           <div className="flex flex-col items-start gap-5 px-6 py-12 sm:px-10 md:flex-row md:items-center md:justify-between md:py-14">
             <div className="max-w-xl">
               <h2 id="cta-heading" className="headline text-4xl leading-[0.95] sm:text-5xl">
@@ -384,11 +381,11 @@ function ModeTile({ mode }: { mode: HomeMode }) {
   const { palette } = artFor({ modeName: mode.name })
   return (
     <li
-      className="group relative isolate flex min-h-72 lift flex-col justify-end overflow-hidden rounded-2xl bg-stage text-white has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50"
+      className="group relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-2xl lift bg-stage text-white has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50"
       style={{ "--glow": palette.vivid } as CSSProperties}
     >
       <GameArt modeName={mode.name} variant="cover" seed={`mode-${mode.slug}`} className="-z-10 art-zoom" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/0" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/25 to-black/0" />
       <div className="flex flex-col items-start gap-3 p-5 sm:p-6">
         <span className="chip-glass">
           {mode.upcoming ? (

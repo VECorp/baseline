@@ -17,14 +17,14 @@ export type ArtStyle = { palette: ArtPalette; pattern: ArtPattern }
 
 const PALETTES = {
   // Hard court: the blue of a hard court with a lime ball.
-  hard: { deep: "#040c1a", mid: "#0f3a6b", vivid: "#2f7fd6", accent: "#d4e84a", line: "#eaf3ff" },
+  hard: { deep: "#0c2745", mid: "#0f3a6b", vivid: "#2f7fd6", accent: "#d4e84a", line: "#eaf3ff" },
   // Clay: terracotta with white lines.
-  clay: { deep: "#1a0b05", mid: "#6e2f12", vivid: "#d2693a", accent: "#f6e7d4", line: "#fff1e6" },
+  clay: { deep: "#3f1a0a", mid: "#6e2f12", vivid: "#d2693a", accent: "#f6e7d4", line: "#fff1e6" },
   // Grass: deep green with cream trim.
-  grass: { deep: "#03110c", mid: "#0b3b2b", vivid: "#2f9e5e", accent: "#e9e3b4", line: "#e3fff3" },
-  indoor: { deep: "#0b0614", mid: "#2c1a5a", vivid: "#6d5bd0", accent: "#d4e84a", line: "#f0ecff" },
-  dusk: { deep: "#170406", mid: "#5a1530", vivid: "#c24a6b", accent: "#f6c445", line: "#ffe6ee" },
-  sun: { deep: "#1a0e05", mid: "#7a4410", vivid: "#f0a12b", accent: "#2fc4e8", line: "#fff1d6" },
+  grass: { deep: "#0d3326", mid: "#0b3b2b", vivid: "#2f9e5e", accent: "#e9e3b4", line: "#e3fff3" },
+  indoor: { deep: "#1f1646", mid: "#2c1a5a", vivid: "#6d5bd0", accent: "#d4e84a", line: "#f0ecff" },
+  dusk: { deep: "#3d1022", mid: "#5a1530", vivid: "#c24a6b", accent: "#f6c445", line: "#ffe6ee" },
+  sun: { deep: "#4d2a0a", mid: "#7a4410", vivid: "#f0a12b", accent: "#2fc4e8", line: "#fff1d6" },
 } satisfies Record<string, ArtPalette>
 
 /** The built-in court surfaces, by name, lowercase. */
@@ -43,7 +43,7 @@ export const GAME_ART: ArtStyle = { palette: PALETTES.hard, pattern: "doubles" }
 
 /** Baseline's own pages (lists, the home page): dark court green with a lime accent on a mesh. */
 export const BRAND_ART: ArtStyle = {
-  palette: { deep: "#050d09", mid: "#12301f", vivid: "#2f9e5e", accent: "#d4e84a", line: "#e9fff1" },
+  palette: { deep: "#0f2e1e", mid: "#12301f", vivid: "#2f9e5e", accent: "#d4e84a", line: "#e9fff1" },
   pattern: "mesh",
 }
 
