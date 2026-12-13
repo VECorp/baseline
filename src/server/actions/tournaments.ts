@@ -107,7 +107,7 @@ export const removeTournamentCover = tournamentAction(
   }
 )
 
-/** Baseline admins put a tournament in the home page's featured carousel, or take it out. */
+/** Baseline admins feature a tournament at the top of the home page's list, or take it out. */
 export const featureTournament = tournamentAction(
   z.object({ tournamentId: z.uuid(), featured: z.boolean() }),
   { key: "tournamentId", need: "admin" },

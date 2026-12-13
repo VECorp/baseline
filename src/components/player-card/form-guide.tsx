@@ -37,7 +37,9 @@ export function FormGuide({
               : size === "md"
                 ? "size-7 text-xs"
                 : "size-4 text-[0.55rem] sm:size-7 sm:text-xs",
-            letter === "W" ? "bg-emerald-400 text-emerald-950" : "bg-rose-400 text-rose-950"
+            letter === "W"
+              ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-700/20 ring-inset dark:bg-emerald-400/10 dark:text-emerald-300"
+              : "bg-rose-50 text-rose-800 ring-1 ring-rose-700/20 ring-inset dark:bg-rose-400/10 dark:text-rose-300"
           )}
         >
           {letter}

@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { LuTrophy } from "react-icons/lu"
 
 import { formatMoney } from "@/lib/format"
 import type { PrizeSnapshot } from "@/lib/tournaments/prizes"
@@ -58,16 +57,13 @@ export function LivePrize({
 
   return (
     <section aria-labelledby="live-prize-label" className="flex flex-col gap-1">
-      <p
-        id="live-prize-label"
-        className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase"
-      >
-        <LuTrophy className="size-3.5 text-amber-500" aria-hidden /> {label}
+      <p id="live-prize-label" className="text-sm text-muted-foreground">
+        {label}
       </p>
       <p
         className={cn(
-          "font-sans text-5xl leading-none font-semibold text-brand tabular-nums transition-[text-shadow] duration-700 motion-reduce:transition-none",
-          grew && "[text-shadow:0_0_24px_color-mix(in_oklab,var(--brand)_55%,transparent)]"
+          "text-4xl leading-none font-semibold tabular-nums transition-colors duration-700 motion-reduce:transition-none",
+          grew && "text-brand-ink"
         )}
         aria-hidden
       >

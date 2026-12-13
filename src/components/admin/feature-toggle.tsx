@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { featureTournament } from "@/server/actions/tournaments"
 
-/** Puts a published tournament in the home page's featured carousel, or takes it out. */
+/** Features a published tournament at the top of the home page's list, or takes it out. */
 export function FeatureToggle({
   tournamentId,
   name,

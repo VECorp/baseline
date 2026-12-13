@@ -14,7 +14,7 @@ function Row({ division, p }: { division: DivisionView; p: Placement }) {
   const handle = entry.kind === "player" ? entry.members[0]?.handle : null
   return (
     <li className="flex items-center gap-3 px-4 py-2.5">
-      <span className="w-12 shrink-0 font-sans text-lg font-semibold tabular-nums">
+      <span className="w-12 shrink-0 text-sm font-semibold tabular-nums">
         {formatPlacement(p.placeFrom, p.placeTo)}
       </span>
       <EntryAvatar entry={entry} />
@@ -29,7 +29,7 @@ function Row({ division, p }: { division: DivisionView; p: Placement }) {
         <span className="min-w-0 truncate text-sm font-medium">{entry.name}</span>
       )}
       {p.placeFrom === 1 && p.placeTo === 1 ? (
-        <LuTrophy className="size-4 shrink-0 text-amber-500" aria-label="Champion" />
+        <LuTrophy className="size-4 shrink-0 text-brand-ink" aria-label="Champion" />
       ) : null}
       {p.prizeCents ? (
         <span className="ml-auto shrink-0 text-sm font-medium tabular-nums">{formatMoney(p.prizeCents)}</span>

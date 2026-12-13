@@ -5,7 +5,7 @@ import { ResultMark } from "@/components/player/result-mark"
 import { formatDate } from "@/lib/format"
 import type { MatchHistoryRow } from "@/server/queries/player-history"
 
-const HOW = { walkover: "Walkover", forfeit: "Forfeit", dq: "DQ", played: null } as const
+const HOW = { walkover: "W/O", forfeit: "Forfeit", dq: "DQ", played: null } as const
 
 function Opponent({ match }: { match: MatchHistoryRow }) {
   return match.opponent ? (
@@ -20,57 +20,63 @@ function Opponent({ match }: { match: MatchHistoryRow }) {
   )
 }
 
-/**
- * Matches from one player's side: result, opponent, score, where and when.
- * Head-to-head lists leave out the opponent (it's always the same player)
- * and lead with the tournament instead.
- */
-export function MatchList({
-  rows,
-  timezone,
-  showOpponent = true,
-}: {
-  rows: MatchHistoryRow[]
-  timezone: string
-  showOpponent?: boolean
-}) {
+/** A player's matches as a results table, newest first: result, opponent, tournament, date and score. */
+export function MatchList({ rows, timezone }: { rows: MatchHistoryRow[]; timezone: string }) {
   return (
-    <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
-      {rows.map((m) => {
-        const tournament = (
-          <Link href={`/tournaments/${m.tournamentSlug}` as Route} className="underline-offset-4 hover:underline">
-            {m.tournamentName}
-          </Link>
-        )
-        return (
-          <li key={m.matchId} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
-            <ResultMark won={m.won} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm">
-                {showOpponent ? (
-                  <>
-                    vs <Opponent match={m} />
-                  </>
-                ) : (
-                  <span className="font-medium">{tournament}</span>
-                )}
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {showOpponent ? tournament : m.format} · {formatDate(m.completedAt, timezone)}
-              </p>
-            </div>
-            <span
-              className={
-                HOW[m.resultType]
-                  ? "shrink-0 text-sm text-muted-foreground"
-                  : "shrink-0 scoreboard text-xl text-foreground/90"
-              }
-            >
-              {HOW[m.resultType] ?? m.score ?? ""}
-            </span>
-          </li>
-        )
-      })}
-    </ul>
+    <div className="overflow-hidden rounded-lg border bg-card">
+      <table className="w-full text-sm">
+        <caption className="sr-only">Matches</caption>
+        <thead className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
+          <tr>
+            <th scope="col" className="w-12 py-2.5 pl-4 font-medium">
+              <span className="sr-only">Result</span>
+            </th>
+            <th scope="col" className="px-3 py-2.5 font-medium">
+              Opponent
+            </th>
+            <th scope="col" className="hidden px-3 py-2.5 font-medium md:table-cell">
+              Tournament
+            </th>
+            <th scope="col" className="hidden px-3 py-2.5 font-medium sm:table-cell">
+              Date
+            </th>
+            <th scope="col" className="py-2.5 pr-4 pl-3 text-right font-medium">
+              Score
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {rows.map((m) => (
+            <tr key={m.matchId}>
+              <td className="py-3 pl-4">
+                <ResultMark won={m.won} />
+              </td>
+              <td className="max-w-0 px-3 py-3">
+                <span className="block truncate">
+                  <Opponent match={m} />
+                </span>
+                <span className="block truncate text-xs text-muted-foreground md:hidden">
+                  {m.tournamentName} · {formatDate(m.completedAt, timezone)}
+                </span>
+              </td>
+              <td className="hidden max-w-0 px-3 py-3 md:table-cell">
+                <Link
+                  href={`/tournaments/${m.tournamentSlug}` as Route}
+                  className="block truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  {m.tournamentName}
+                </Link>
+              </td>
+              <td className="hidden px-3 py-3 whitespace-nowrap text-muted-foreground tabular-nums sm:table-cell">
+                {formatDate(m.completedAt, timezone)}
+              </td>
+              <td className="py-3 pr-4 pl-3 text-right font-semibold whitespace-nowrap tabular-nums">
+                {HOW[m.resultType] ?? m.score ?? ""}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

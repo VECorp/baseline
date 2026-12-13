@@ -95,7 +95,7 @@ export type ManagedTournamentRow = {
   maxEntries: number
   entryFeeCents: number
   confirmedPlayers: number
-  /** In the home page's featured carousel. */
+  /** Featured at the top of the home page's list. */
   featured: boolean
 }
 
@@ -237,7 +237,7 @@ export type TournamentSummary = {
   /** Prizes beyond money, e.g. "Trophy + $50 gift card". */
   prizeNote: string | null
   thirdPlaceMatch: boolean
-  /** An admin picked it for the home page's featured carousel. */
+  /** An admin featured it at the top of the home page's list. */
   featured: boolean
   /** The game, format and mode it's played in, among others. Join details are only for registered players. */
   rules: TournamentRules

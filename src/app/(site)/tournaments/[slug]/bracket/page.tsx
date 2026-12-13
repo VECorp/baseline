@@ -1,12 +1,10 @@
 import type { Metadata, Route } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { after } from "next/server"
 import { cache, Suspense } from "react"
 import { LuCalendar, LuChevronLeft, LuGitFork, LuMapPin } from "react-icons/lu"
 
-import { GameArt } from "@/components/art/game-art"
 import { BracketView } from "@/components/bracket/bracket-view"
 import { MyMatches } from "@/components/bracket/my-matches"
 import { ScheduleList } from "@/components/bracket/schedule-list"
@@ -46,7 +44,7 @@ function BracketSkeleton() {
     <div role="status" aria-busy="true" aria-label="Loading">
       <Skeleton className="h-[12rem] rounded-none sm:h-[13.5rem]" />
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <Skeleton className="h-96 w-full rounded-2xl" />
+        <Skeleton className="h-96 w-full rounded-lg" />
       </div>
     </div>
   )
@@ -72,18 +70,11 @@ async function PublicBracket({ params }: { params: PageProps<"/tournaments/[slug
       {live ? <AutoRefresh seconds={30} /> : null}
       <Hero
         size="sm"
-        art={
-          t.coverUrl ? (
-            <Image src={t.coverUrl} alt="" fill preload sizes="100vw" className="object-cover" />
-          ) : (
-            <GameArt modeName={t.rules.modeName} formatName={t.rules.formatName} variant="banner" seed={t.slug} />
-          )
-        }
         kicker={
           <>
             <Link
               href={`/tournaments/${t.slug}` as Route}
-              className="chip-glass transition-colors outline-none hover:bg-black/60 focus-visible:underline focus-visible:underline-offset-2"
+              className="chip-glass transition-colors outline-none hover:bg-muted focus-visible:underline focus-visible:underline-offset-2"
             >
               <LuChevronLeft className="size-3.5" aria-hidden /> Overview
             </Link>
@@ -94,7 +85,7 @@ async function PublicBracket({ params }: { params: PageProps<"/tournaments/[slug
       >
         <HeroTicker
           items={[
-            <span key="bracket" className="flex items-center gap-1.5 text-brand-bright">
+            <span key="bracket" className="flex items-center gap-1.5 font-medium text-foreground">
               <LuGitFork className="size-3.5" aria-hidden /> Bracket
             </span>,
             <span key="when" className="flex items-center gap-1.5">

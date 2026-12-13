@@ -16,7 +16,7 @@ import {
 import { isPublicPlayer } from "./public-players"
 
 export type HomeTournaments = {
-  /** The carousel: what admins featured, or the next few coming up when nothing is. */
+  /** What admins featured, or the next few coming up when nothing is; the home list leads with these. */
   spotlight: TournamentSummary[]
   /** Whether admins picked the spotlight (or it's just what's next). */
   featured: boolean
@@ -28,7 +28,7 @@ const SPOTLIGHT = 5
 const FALLBACK_SPOTLIGHT = 3
 const UPCOMING = 4
 
-/** The home page's tournaments, loaded once per request for its carousel and its list. */
+/** The home page's tournaments: the featured (or soonest) first, then the rest of the calendar. */
 export const getHomeTournaments = cache(async (): Promise<HomeTournaments> => {
   const [featured, soonest] = await Promise.all([
     listFeaturedTournaments(SPOTLIGHT),

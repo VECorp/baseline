@@ -3,10 +3,7 @@ import { LuLock } from "react-icons/lu"
 import { BADGES, BadgeIcon, type BadgeKey } from "@/lib/players/badges"
 import { cn } from "@/lib/utils"
 
-/**
- * Every badge there is, like a game's trophy case: the ones a player earned lit
- * up in their card's color, the rest locked with what it takes to earn them.
- */
+/** Every badge there is: the ones a player earned first, the rest locked with what it takes to earn them. */
 export function Achievements({ earned, className }: { earned: { key: string }[]; className?: string }) {
   const have = new Set(earned.map((badge) => badge.key))
   const keys = Object.keys(BADGES) as BadgeKey[]
@@ -20,16 +17,14 @@ export function Achievements({ earned, className }: { earned: { key: string }[];
           <li
             key={key}
             className={cn(
-              "group relative flex items-start gap-2.5 overflow-hidden rounded-xl border p-2.5 transition-colors",
-              unlocked ? "bg-card hover:border-(--pc-accent)/50" : "border-dashed bg-transparent"
+              "relative flex items-start gap-2.5 overflow-hidden rounded-lg border p-2.5",
+              unlocked ? "bg-card" : "border-dashed bg-transparent"
             )}
           >
             <span
               className={cn(
                 "relative flex size-9 shrink-0 items-center justify-center rounded-lg",
-                unlocked
-                  ? "bg-stage text-(--pc-accent) shadow-[0_0_18px_-4px_var(--pc-accent)] ring-1 ring-(--pc-accent)/40"
-                  : "bg-muted text-muted-foreground"
+                unlocked ? "bg-brand/10 text-brand-ink" : "bg-muted text-muted-foreground"
               )}
             >
               <BadgeIcon badgeKey={key} className="size-4.5" />

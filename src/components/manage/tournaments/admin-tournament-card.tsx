@@ -26,8 +26,8 @@ export function AdminTournamentCard({
             <p className="text-muted-foreground">
               {listed
                 ? tournament.featured
-                  ? "It's in the home page's carousel."
-                  : "Star it to put it in the home page's carousel."
+                  ? "It's featured on the home page."
+                  : "Star it to feature it on the home page."
                 : "Publish it first: only tournaments on the site can be featured."}
             </p>
           </div>

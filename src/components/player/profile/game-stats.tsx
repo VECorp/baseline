@@ -1,41 +1,16 @@
 import type { Route } from "next"
 import Link from "next/link"
-import { LuChevronRight, LuCrown } from "react-icons/lu"
+import type { ReactNode } from "react"
 
-import { GameArt } from "@/components/art/game-art"
-import { TennisBallIcon } from "@/components/icons/tennis-ball"
 import { formatPlacement, formatPoints, formatWinRate, pluralize } from "@/lib/format"
 import { winRate, yearsSince, type CardGame } from "@/lib/players/card"
 import type { GameStats } from "@/server/queries/player-history"
 import type { PlayerRank } from "@/server/queries/rankings"
 
-function StatsGrid({ stats }: { stats: GameStats }) {
-  const items = [
-    { label: "Record", value: `${stats.wins}-${stats.losses}` },
-    { label: "Win %", value: formatWinRate(winRate(stats)) },
-    { label: "Events", value: String(stats.tournaments) },
-    { label: "Titles", value: String(stats.titles) },
-    {
-      label: "Best",
-      value: stats.bestFinish ? formatPlacement(stats.bestFinish.placeFrom, stats.bestFinish.placeTo) : "-",
-    },
-    { label: "Streak", value: stats.streak ? `${stats.streak.won ? "W" : "L"}${stats.streak.length}` : "-" },
-  ]
-  return (
-    <dl className="grid grid-cols-3 gap-y-4 border-t px-4 py-4 sm:grid-cols-6">
-      {items.map((item) => (
-        <div key={item.label} className="flex flex-col-reverse gap-1">
-          <dt className="text-[0.68rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-            {item.label}
-          </dt>
-          <dd className="scoreboard text-[1.7rem]">{item.value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-/** A player's tennis at a glance: rating, hand, backhand and experience, their ranking and their numbers. */
+/**
+ * A player's tennis as a pro tour's bio table: how they play on one side, their
+ * career numbers on the other, each a label and its value on one line.
+ */
 export function GameStatsPanel({
   game,
   stats,
@@ -50,61 +25,59 @@ export function GameStatsPanel({
   thisYear: number
 }) {
   const years = game ? yearsSince(game.debutYear, thisYear) : 0
-  return (
-    <div className="overflow-hidden rounded-2xl border bg-card">
-      <div className="flex items-center gap-3 p-4">
-        <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl text-white ring-1 ring-white/10">
-          <GameArt variant="swatch" emblem={false} />
-          <TennisBallIcon className="relative size-5 drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-sans text-xl leading-none font-semibold">{game ? `NTRP ${game.rank}` : "Unrated"}</p>
-          {game ? (
-            <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
-              {[game.role, game.backhand, years === 0 ? "First year playing" : `${pluralize(years, "year")} playing`]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          ) : null}
-        </div>
-        {game ? (
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">Since {game.debutYear}</span>
-        ) : null}
-      </div>
-      {stats ? (
-        <>
-          <RankStrip rank={rank} />
-          <StatsGrid stats={stats} />
-          {stats.gamesWon !== null && stats.gamesLost !== null ? (
-            <p className="border-t px-4 py-2.5 text-sm text-muted-foreground">
-              {pluralize(stats.gamesWon, "set")} won · {stats.gamesLost} lost
-            </p>
-          ) : null}
-        </>
+  const profile: [string, ReactNode][] = [
+    ["NTRP rating", game?.rank ?? "Unrated"],
+    ["Plays", game?.role ?? "-"],
+    ["Backhand", game?.backhand ?? "-"],
+    ["Playing since", game ? `${game.debutYear} (${years === 0 ? "first year" : pluralize(years, "year")})` : "-"],
+    [
+      "Ranking",
+      rank ? (
+        <Link href={"/leaderboards" as Route} className="underline-offset-4 hover:underline">
+          No. {rank.rank} · {formatPoints(rank.points)} pts
+        </Link>
       ) : (
-        <p className="border-t px-4 py-3 text-sm text-muted-foreground">No tournaments yet.</p>
+        "Unranked"
+      ),
+    ],
+  ]
+  const career: [string, ReactNode][] = stats
+    ? [
+        ["Record", `${stats.wins}-${stats.losses}`],
+        ["Win %", formatWinRate(winRate(stats))],
+        ["Tournaments", String(stats.tournaments)],
+        ["Titles", String(stats.titles)],
+        ["Best finish", stats.bestFinish ? formatPlacement(stats.bestFinish.placeFrom, stats.bestFinish.placeTo) : "-"],
+        ["Streak", stats.streak ? `${stats.streak.length} ${stats.streak.won ? "won" : "lost"}` : "-"],
+        ...(stats.gamesWon !== null && stats.gamesLost !== null
+          ? [["Sets won-lost", `${stats.gamesWon}-${stats.gamesLost}`] as [string, ReactNode]]
+          : []),
+      ]
+    : []
+  return (
+    <div className="grid overflow-hidden rounded-lg border bg-card sm:grid-cols-2 sm:divide-x">
+      <Rows caption="Profile" rows={profile} />
+      {stats ? (
+        <Rows caption="Career" rows={career} />
+      ) : (
+        <p className="border-t px-4 py-3 text-sm text-muted-foreground sm:border-t-0">No tournaments yet.</p>
       )}
     </div>
   )
 }
 
-/** Where they stand in the rankings, linking to the full ranking. */
-function RankStrip({ rank }: { rank: PlayerRank | undefined }) {
-  if (!rank) return null
+function Rows({ caption, rows }: { caption: string; rows: [string, ReactNode][] }) {
   return (
-    <Link
-      href={"/leaderboards" as Route}
-      className="group flex items-center gap-2.5 border-t bg-gradient-to-r from-amber-400/10 to-transparent px-4 py-2.5 text-sm transition-colors hover:bg-muted/50"
-    >
-      <LuCrown className="size-4 shrink-0 text-amber-500" aria-hidden />
-      <span className="min-w-0 truncate">
-        <span className="font-semibold">No. {rank.rank}</span> in the rankings
-      </span>
-      <span className="ml-auto shrink-0 text-muted-foreground tabular-nums">{formatPoints(rank.points)} pts</span>
-      <LuChevronRight
-        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-        aria-hidden
-      />
-    </Link>
+    <div className="border-t first:border-t-0 sm:border-t-0">
+      <p className="border-b bg-muted/50 px-4 py-2 text-xs font-medium text-muted-foreground">{caption}</p>
+      <dl className="divide-y">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-2.5 text-sm">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="truncate text-right font-medium tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }

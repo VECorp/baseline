@@ -1,9 +1,8 @@
 import type { Metadata, Route } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { after } from "next/server"
-import { cache, type CSSProperties, Suspense } from "react"
+import { cache, Suspense } from "react"
 import {
   LuBadgeCheck,
   LuCalendar,
@@ -16,7 +15,6 @@ import {
   LuUsers,
 } from "react-icons/lu"
 
-import { GameArt } from "@/components/art/game-art"
 import { Standings } from "@/components/bracket/standings"
 import { HostAvatar } from "@/components/hosts/host-avatar"
 import { PlayerAvatar } from "@/components/player/player-avatar"
@@ -31,7 +29,6 @@ import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDateTime, formatMoney, pluralize } from "@/lib/format"
-import { artFor } from "@/lib/game/art"
 import { slugify } from "@/lib/slug"
 import { streamKind } from "@/lib/tournaments/input"
 import { formatLabel } from "@/lib/tournaments/labels"
@@ -68,11 +65,11 @@ export default function TournamentPage({ params }: PageProps<"/tournaments/[slug
 function DetailSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Loading">
-      <Skeleton className="h-[18rem] rounded-none sm:h-[20rem] lg:h-[23rem]" />
+      <Skeleton className="h-[14rem] rounded-none border-b" />
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_22rem]">
-        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 rounded-lg" />
         {/* The ticket (prize, fee, register) comes first on phones. */}
-        <Skeleton className="order-first h-56 rounded-2xl lg:order-none" />
+        <Skeleton className="order-first h-56 rounded-lg lg:order-none" />
       </div>
     </div>
   )
@@ -114,15 +111,8 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
   ]
 
   return (
-    <article style={{ "--glow": artFor(t.rules).palette.vivid } as CSSProperties}>
+    <article>
       <Hero
-        art={
-          t.coverUrl ? (
-            <Image src={t.coverUrl} alt="" fill preload sizes="100vw" className="object-cover" />
-          ) : (
-            <GameArt modeName={t.rules.modeName} formatName={t.rules.formatName} variant="banner" seed={t.slug} />
-          )
-        }
         kicker={
           <>
             <StatusChip state={t.state} />
@@ -130,7 +120,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
               // More tournaments on this surface.
               <Link
                 href={`/tournaments?mode=${slugify(t.rules.modeName)}` as Route}
-                className="chip-glass transition-colors outline-none hover:bg-black/60 focus-visible:underline focus-visible:underline-offset-2"
+                className="chip-glass transition-colors outline-none hover:bg-muted focus-visible:underline focus-visible:underline-offset-2"
               >
                 {t.rules.modeName}
               </Link>
@@ -140,7 +130,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
             </span>
           </>
         }
-        title={<span className={cn(t.status === "canceled" && "line-through decoration-4")}>{t.name}</span>}
+        title={<span className={cn(t.status === "canceled" && "line-through")}>{t.name}</span>}
       >
         <HeroTicker
           items={[
@@ -157,14 +147,14 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
             </span>,
           ]}
         />
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/80">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
           <p className="flex items-center gap-2">
             <HostAvatar host={t.host} className="size-6 rounded-md after:rounded-md [&_svg]:size-3.5" />
             <span>
-              Hosted by <span className="font-semibold text-white">{t.host.name}</span>
+              Hosted by <span className="font-semibold text-foreground">{t.host.name}</span>
               {t.host.verified ? (
                 <>
-                  <LuBadgeCheck className="ml-1 inline size-4 align-[-0.2em] text-brand-bright" aria-hidden />
+                  <LuBadgeCheck className="ml-1 inline size-4 align-[-0.2em] text-brand-ink" aria-hidden />
                   <span className="sr-only">(verified host)</span>
                 </>
               ) : null}
@@ -172,7 +162,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
           </p>
           <a
             href={`/tournaments/${t.slug}/calendar`}
-            className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-white hover:underline"
+            className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
           >
             <LuCalendarPlus className="size-4" aria-hidden /> Add to calendar
           </a>
@@ -181,7 +171,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
               href={t.streamUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-white hover:underline"
+              className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
             >
               <LuTv className="size-4" aria-hidden /> Watch live
               {streamKind(t.streamUrl) === "twitch" ? " on Twitch" : ""}
@@ -198,7 +188,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
           {results.length ? (
             <section id="results" aria-labelledby="results-heading" className="scroll-mt-28">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 id="results-heading" className="section-title text-[1.75rem]">
+                <h2 id="results-heading" className="section-title text-xl">
                   Results
                 </h2>
                 <Link
@@ -216,7 +206,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
 
           {t.description ? (
             <section id="about" aria-labelledby="about-heading" className="scroll-mt-28">
-              <h2 id="about-heading" className="section-title text-[1.75rem]">
+              <h2 id="about-heading" className="section-title text-xl">
                 About
               </h2>
               <p className="mt-3 text-pretty whitespace-pre-line text-muted-foreground sm:text-lg">{t.description}</p>
@@ -224,7 +214,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
           ) : null}
 
           <section id="prizes" aria-labelledby="prizes-heading" className="scroll-mt-28">
-            <h2 id="prizes-heading" className="section-title text-[1.75rem]">
+            <h2 id="prizes-heading" className="section-title text-xl">
               Prizes
             </h2>
             <p className="mt-1 mb-4 text-sm text-muted-foreground">
@@ -251,11 +241,11 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
             {t.prizeNote ? (
               <p
                 className={cn(
-                  "flex items-center gap-3 rounded-xl border bg-card px-4 py-3",
+                  "flex items-center gap-3 rounded-lg border bg-card px-4 py-3",
                   t.payoutPlaces.length && "mt-3"
                 )}
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-brand-ink">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                   <LuGift className="size-4" aria-hidden />
                 </span>
                 <span className="font-medium">{t.prizeNote}</span>
@@ -268,13 +258,8 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
 
         <aside
           aria-label="Registration"
-          className="relative order-first flex flex-col gap-4 overflow-hidden rounded-2xl border bg-card p-5 shadow-[0_24px_60px_-30px_var(--glow)] lg:sticky lg:top-32 lg:order-none"
+          className="relative order-first flex flex-col gap-4 overflow-hidden rounded-lg border bg-card p-5 lg:sticky lg:top-32 lg:order-none"
         >
-          {/* The court surface's light along the ticket's top edge. */}
-          <span
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-(--glow) via-brand to-(--glow)"
-          />
           {livePrize ? (
             <>
               <LivePrize slug={t.slug} initial={livePrize} teamSize={t.rules.teamSize} live={signingUp} />
@@ -282,7 +267,9 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
             </>
           ) : null}
           <div className="flex items-baseline justify-between">
-            <span className="scoreboard text-5xl">{t.entryFeeCents ? formatMoney(t.entryFeeCents) : "Free"}</span>
+            <span className="text-3xl font-semibold tabular-nums">
+              {t.entryFeeCents ? formatMoney(t.entryFeeCents) : "Free"}
+            </span>
             <span className="text-sm text-muted-foreground">{t.entryFeeCents ? "per player" : "entry"}</span>
           </div>
           {signingUp ? (
@@ -340,12 +327,12 @@ function EntrantsSection({ entrants, isTeams, played }: { entrants: Entrant[]; i
   }
   return (
     <section id="players" aria-labelledby="players-heading" className="scroll-mt-28">
-      <h2 id="players-heading" className="section-title text-[1.75rem]">
+      <h2 id="players-heading" className="section-title text-xl">
         {played ? "Who played" : "Who's playing"}{" "}
-        <span className="font-semibold text-muted-foreground">· {pluralize(entrants.length, "player")}</span>
+        <span className="font-normal text-muted-foreground">{pluralize(entrants.length, "player")}</span>
       </h2>
       {entrants.length === 0 ? (
-        <p className="mt-4 rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+        <p className="mt-4 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
           Nobody yet. Be the first to sign up!
         </p>
       ) : (
@@ -353,9 +340,9 @@ function EntrantsSection({ entrants, isTeams, played }: { entrants: Entrant[]; i
           {teams.size ? (
             <ul className="grid gap-3 sm:grid-cols-2">
               {[...teams.entries()].map(([name, members]) => (
-                <li key={name} className="rounded-2xl border bg-card p-4">
+                <li key={name} className="rounded-lg border bg-card p-4">
                   <p className="flex items-center justify-between gap-2">
-                    <span className="font-sans text-xl leading-none font-semibold">Team {name}</span>
+                    <span className="font-semibold">Team {name}</span>
                     <span className="text-xs text-muted-foreground">{pluralize(members.length, "player")}</span>
                   </p>
                   <ul className="mt-3 flex flex-col gap-1">
@@ -392,15 +379,11 @@ function EntrantLink({ entrant: e, boxed = false }: { entrant: Entrant; boxed?: 
     <Link
       href={`/players/${e.handle}` as Route}
       className={cn(
-        "group flex items-center gap-2.5 rounded-xl p-2 transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex items-center gap-2.5 rounded-lg p-2 transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50",
         boxed && "border bg-card hover:border-foreground/20"
       )}
     >
-      <PlayerAvatar
-        name={e.fullName}
-        photoUrl={e.photoUrl}
-        className="size-9 ring-2 ring-transparent transition-shadow group-hover:ring-(--glow)"
-      />
+      <PlayerAvatar name={e.fullName} photoUrl={e.photoUrl} className="size-9" />
       <span className="truncate text-sm font-medium">{e.fullName}</span>
     </Link>
   )

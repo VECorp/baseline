@@ -1,9 +1,7 @@
 import Image from "next/image"
 import type { ReactNode } from "react"
 
-import { GameArt } from "@/components/art/game-art"
 import { LiveDot } from "@/components/tournaments/status-badge"
-import { artFor } from "@/lib/game/art"
 import { REGISTRATION_LABEL, type RegistrationState } from "@/lib/tournaments/registration-state"
 import { cn } from "@/lib/utils"
 import type { TournamentSummary } from "@/server/queries/tournaments"
@@ -12,52 +10,22 @@ type CoverTournament = Pick<TournamentSummary, "slug" | "coverUrl"> & {
   rules: Pick<TournamentSummary["rules"], "formatName" | "modeName">
 }
 
-/** The format as poster type: 1v1 and 5v5 fill the cover, longer names scale down to fit. */
-function formatSize(label: string) {
-  if (label.length <= 3) return 28
-  if (label.length <= 5) return 21
-  if (label.length <= 8) return 15
-  if (label.length <= 12) return 11
-  return 9
-}
-
 /**
- * Cover art without an upload: the court surface's artwork with the format in big
- * poster type and the mode above it, so a grid of tournaments reads at a glance
- * (Clay doubles, Grass singles...).
+ * A cover without an upload: a plain panel naming the surface and format in
+ * quiet type, so a page never shows an empty box.
  */
 function GeneratedCover({ tournament: t }: { tournament: CoverTournament }) {
   const { formatName, modeName } = t.rules
-  const { palette } = artFor({ modeName, formatName })
   return (
-    <>
-      <GameArt modeName={modeName} formatName={formatName} variant="cover" seed={t.slug} />
-      <div className="absolute inset-0 flex flex-col justify-end p-[6cqw] text-white">
-        {modeName ? (
-          <span
-            className="truncate text-[3.5cqw] font-bold tracking-[0.14em] uppercase"
-            style={{ color: palette.accent, textShadow: `0 0.3cqw 2cqw ${palette.deep}` }}
-          >
-            {modeName}
-          </span>
-        ) : null}
-        <span
-          className="font-sans leading-[0.9] font-semibold whitespace-nowrap"
-          style={{
-            fontSize: `${formatSize(formatName)}cqw`,
-            textShadow: `0 0.5cqw 3cqw ${palette.deep}, 0 0 9cqw ${palette.vivid}99`,
-          }}
-        >
-          {formatName}
-        </span>
-      </div>
-    </>
+    <div className="flex size-full flex-col items-center justify-center gap-1 bg-muted text-center">
+      <span className="text-[4.5cqw] font-semibold text-foreground/80">{formatName}</span>
+      {modeName ? <span className="text-[3cqw] text-muted-foreground">{modeName} court</span> : null}
+    </div>
   )
 }
 
 /**
- * A tournament's cover (16:9): the host's upload, or generated art. It eases in
- * on hover inside a .group. Overlays (chips) go in `children`.
+ * A tournament's cover (16:9): the host's upload, or generated art. Overlays (chips) go in `children`.
  */
 export function TournamentCover({
   tournament,
@@ -74,7 +42,7 @@ export function TournamentCover({
 }) {
   return (
     <div className={cn("@container relative aspect-video overflow-hidden bg-muted", className)}>
-      <div aria-hidden className="absolute inset-0 art-zoom">
+      <div aria-hidden className="absolute inset-0">
         {tournament.coverUrl ? (
           <Image src={tournament.coverUrl} alt="" fill preload={preload} sizes={sizes} className="object-cover" />
         ) : (
@@ -95,11 +63,11 @@ const CHIP_DOT: Partial<Record<RegistrationState["kind"], string>> = {
   canceled: "bg-zinc-500",
 }
 
-/** Where registration stands, as a chip that reads over any artwork. */
+/** Where registration stands, as a small chip with a status dot. */
 export function StatusChip({ state, className }: { state: RegistrationState; className?: string }) {
   if (state.kind === "live") {
     return (
-      <span className={cn("chip-glass border-transparent! bg-live!", className)}>
+      <span className={cn("chip-glass border-transparent! bg-live! text-white!", className)}>
         <LiveDot /> Live now
       </span>
     )

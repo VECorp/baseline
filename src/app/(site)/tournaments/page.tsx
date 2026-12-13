@@ -3,16 +3,13 @@ import { redirect } from "next/navigation"
 import { Suspense } from "react"
 import { LuTrophy } from "react-icons/lu"
 
-import { GameArt } from "@/components/art/game-art"
 import { ListPagination } from "@/components/list-pagination"
-import { CardGridSkeleton } from "@/components/skeletons"
 import { FilterChip } from "@/components/site/filter-chip"
 import { FilterChipRow } from "@/components/site/filter-chip-row"
-import { Hero, HeroChip } from "@/components/site/hero"
+import { Hero } from "@/components/site/hero"
 import { LinkTabs } from "@/components/site/link-tabs"
-import { TournamentCard } from "@/components/tournaments/tournament-card"
+import { TournamentList as TournamentRows } from "@/components/tournaments/tournament-list"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
-import { BRAND_ART } from "@/lib/game/art"
 import { getGame } from "@/server/queries/game"
 import { getAppTimezone } from "@/server/queries/settings"
 import {
@@ -29,13 +26,10 @@ export const metadata: Metadata = {
 export default function TournamentsPage({ searchParams }: PageProps<"/tournaments">) {
   return (
     <>
-      <Hero
-        size="sm"
-        art={<GameArt variant="banner" seed="tournaments" style={BRAND_ART} />}
-        kicker={<HeroChip tone="brand">Compete</HeroChip>}
-        title="Tournaments"
-      >
-        <p className="max-w-xl text-pretty">Find your next bracket. Sign up and you&apos;re in.</p>
+      <Hero size="sm" title="Tournaments">
+        <p className="max-w-xl text-pretty">
+          Local singles and doubles on hard, clay and grass. Sign up and you&apos;re in.
+        </p>
       </Hero>
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8">
         <Suspense
@@ -46,7 +40,11 @@ export default function TournamentsPage({ searchParams }: PageProps<"/tournament
                   <div key={i} className="h-8 w-24 animate-pulse rounded-full bg-muted" />
                 ))}
               </div>
-              <CardGridSkeleton count={6} className="md:grid-cols-2 lg:grid-cols-3" itemClassName="h-80" />
+              <div className="divide-y rounded-lg border">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <div key={i} className="h-[6.5rem] animate-pulse bg-muted/40" />
+                ))}
+              </div>
             </div>
           }
         >
@@ -153,11 +151,7 @@ async function TournamentList({ searchParams }: { searchParams: PageProps<"/tour
         </Empty>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {tournaments.map((t) => (
-              <TournamentCard key={t.id} tournament={t} timezone={timezone} />
-            ))}
-          </div>
+          <TournamentRows tournaments={tournaments} timezone={timezone} />
           <ListPagination
             page={page}
             pageSize={PUBLIC_TOURNAMENTS_PAGE_SIZE}

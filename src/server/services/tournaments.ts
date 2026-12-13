@@ -320,7 +320,7 @@ export async function setTournamentPublished(tx: Executor, id: string, publish: 
   }
 }
 
-/** Puts a published tournament in the home page's featured carousel (newest picks first), or takes it out. */
+/** Features a published tournament at the top of the home page's list (newest picks first), or takes it out. */
 export async function setTournamentFeatured(tx: Executor, id: string, featured: boolean, now: Date) {
   const [current] = await tx
     .select({ status: tournaments.status, featuredAt: tournaments.featuredAt })

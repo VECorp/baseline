@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test"
 test("anyone can find a player, compare two players and check the leaderboards", async ({ page }) => {
   await page.goto("/players")
   await page.getByLabel("Search players by name").fill("Leila")
-  const card = page.getByRole("article", { name: "Leila Rossi's player card" })
-  await expect(card).toBeVisible()
-  await card.click()
+  const players = page.getByRole("table", { name: "Players" })
+  await expect(players.getByRole("row")).toHaveCount(2)
+  await players.getByRole("link", { name: "Leila Rossi" }).click()
   await page.waitForURL("**/players/leila-rossi")
   await expect(page.getByRole("heading", { name: "Leila Rossi", level: 1 })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Tennis", level: 2 })).toBeVisible()

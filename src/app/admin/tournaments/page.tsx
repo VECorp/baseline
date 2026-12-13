@@ -77,7 +77,7 @@ async function TournamentsTable({ searchParams }: { searchParams: PageProps<"/ad
             {q
               ? "Try a different search."
               : view === "featured"
-                ? "Star a published tournament to put it in the home page's carousel. Until you do, it shows the biggest upcoming ones."
+                ? "Star a published tournament to list it first on the home page. Until you do, the soonest ones lead."
                 : "Create one and publish it when you're ready."}
           </EmptyDescription>
         </EmptyHeader>

@@ -1,198 +1,108 @@
 import type { Route } from "next"
-import Image from "next/image"
 import Link from "next/link"
-import type { CSSProperties } from "react"
 import { Suspense } from "react"
-import {
-  LuArrowRight,
-  LuCalendar,
-  LuCalendarClock,
-  LuMapPin,
-  LuIdCard,
-  LuStar,
-  LuTicket,
-  LuTrophy,
-  LuUsers,
-  LuWallet,
-} from "react-icons/lu"
+import { LuArrowRight } from "react-icons/lu"
 
-import { GameArt } from "@/components/art/game-art"
 import { ButtonLink } from "@/components/button-link"
-import { PlayerCardLink } from "@/components/player-card/player-card-link"
-import { CardGridSkeleton } from "@/components/skeletons"
-import { Carousel, type CarouselSlide } from "@/components/site/carousel"
-import { HeroTicker } from "@/components/site/hero"
 import { SectionHeading } from "@/components/site/section-heading"
-import { Shelf } from "@/components/site/shelf"
-import { Countdown } from "@/components/tournaments/countdown"
-import {
-  FeaturedTournamentCard,
-  leadTournament,
-  TournamentCard,
-  topPrize,
-} from "@/components/tournaments/tournament-card"
-import { StatusChip } from "@/components/tournaments/tournament-cover"
-import { Badge } from "@/components/ui/badge"
+import { TournamentList } from "@/components/tournaments/tournament-list"
 import { Skeleton } from "@/components/ui/skeleton"
-import { formatCompactMoney, formatDateTime, formatMoney } from "@/lib/format"
-import { artFor, BRAND_ART } from "@/lib/game/art"
-import { formatLabel } from "@/lib/tournaments/labels"
-import { seatCapacity, seatsTaken } from "@/lib/tournaments/registration-state"
-import { cn } from "@/lib/utils"
-import { listDirectoryPlayers } from "@/server/queries/directory"
-import { getCommunityStats, getHomeModes, getHomeTournaments, type HomeMode } from "@/server/queries/home"
+import { formatCompactMoney, formatPoints } from "@/lib/format"
+import { getCommunityStats, getHomeModes, getHomeTournaments } from "@/server/queries/home"
+import { getRankings } from "@/server/queries/rankings"
 import { getAppTimezone } from "@/server/queries/settings"
-import type { TournamentSummary } from "@/server/queries/tournaments"
 
 const STEPS = [
   {
-    icon: LuIdCard,
-    title: "Build your card",
-    body: "Add your photo, your NTRP rating and the hand you play with. Your player card tracks every win, streak and title.",
+    title: "Make your player card",
+    body: "Add your photo, NTRP rating, hand and backhand. An admin approves new players before their first tournament.",
   },
   {
-    icon: LuTicket,
-    title: "Join a tournament",
-    body: "Pick a court surface and a format and grab your spot. Sign up solo or with a partner.",
+    title: "Sign up for a tournament",
+    body: "Pick a surface and a format, solo or with a partner. Pay the entry fee by Zelle or PayPal.",
   },
   {
-    icon: LuTrophy,
-    title: "Play and get paid",
-    body: "Fair brackets, court details when it's time to play, live results and prize money for the podium.",
+    title: "Play for prize money",
+    body: "Brackets are seeded from ratings and results. Your record, ranking and titles update as you play.",
   },
 ]
 
 export default function HomePage() {
   return (
     <>
-      <h1 className="sr-only">Baseline: a local tennis league with real prize money</h1>
-      <Suspense fallback={<Skeleton className="h-[30rem] rounded-none sm:h-[34rem] lg:h-[36rem]" />}>
-        <Spotlight />
-      </Suspense>
-
-      <section aria-labelledby="intro-heading" className="relative overflow-hidden border-b">
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:py-20">
+      <section aria-labelledby="intro-heading" className="border-b bg-card">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-end">
           <div>
-            <Badge variant="secondary" className="mb-5 gap-1.5">
-              <span className="size-1.5 rounded-full bg-brand" aria-hidden />
-              Tennis · In person · Real prize money
-            </Badge>
-            <h2 id="intro-heading" className="headline text-[2.1rem] leading-[0.98] sm:text-5xl lg:text-[3.25rem]">
-              Climb the bracket. Defend your <span className="text-brand">baseline.</span>
-            </h2>
-            <p className="mt-5 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
-              Local tennis tournaments for every level, from 2.5 to 5.0+. We build fair brackets from your rating and
-              record. You bring the game.
+            <h1 id="intro-heading" className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
+              Local tennis tournaments, with real prize money.
+            </h1>
+            <p className="mt-4 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
+              Singles and doubles on hard, clay and grass, for every level from 2.5 to 5.0+.
             </p>
-            <div className="mt-8 flex flex-col gap-2.5 sm:flex-row">
-              <ButtonLink href="/tournaments" size="lg" variant="brand" className="px-4">
-                Browse tournaments
-                <LuArrowRight data-icon="inline-end" aria-hidden />
+            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+              <ButtonLink href="/tournaments" size="lg" className="px-4">
+                See tournaments
               </ButtonLink>
               <ButtonLink href="/me/card" size="lg" variant="outline" className="px-4">
-                Create your player card
+                Make your player card
               </ButtonLink>
             </div>
           </div>
-          <Suspense
-            fallback={<CardGridSkeleton count={4} className="grid-cols-2 md:grid-cols-2" itemClassName="h-28" />}
-          >
+          <Suspense fallback={<Skeleton className="h-36 rounded-lg" />}>
             <CommunityNumbers />
           </Suspense>
         </div>
       </section>
 
-      <section aria-labelledby="upcoming-heading" className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 md:pt-20">
-        <SectionHeading
-          id="upcoming-heading"
-          title="On now and coming up"
-          description="Follow live brackets, or grab a spot while there's room."
-          action={<ViewAll href="/tournaments" label="All tournaments" />}
-        />
-        <Suspense
-          fallback={
-            <div className="mt-6 flex flex-col gap-4">
-              <Skeleton className="h-80 rounded-2xl" />
-              <CardGridSkeleton count={3} className="md:grid-cols-2 lg:grid-cols-3" itemClassName="h-80" />
-            </div>
-          }
-        >
-          <Upcoming />
-        </Suspense>
-      </section>
-
-      <section aria-labelledby="modes-heading" className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 md:pt-20">
-        <SectionHeading
-          id="modes-heading"
-          title="Pick your surface"
-          description="Every tournament is played in person at local courts. Choose a surface, then a format."
-        />
-        <Suspense fallback={<CardGridSkeleton count={2} className="mt-6 gap-4" itemClassName="h-72 rounded-2xl" />}>
-          <GameModes />
-        </Suspense>
-      </section>
-
-      <section aria-labelledby="players-heading" className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 md:pt-20">
-        <SectionHeading
-          id="players-heading"
-          title="Top players"
-          description="The most wins on Baseline. Every card is a profile: open one."
-          action={<ViewAll href="/leaderboards" label="Leaderboards" />}
-        />
-        <Suspense
-          fallback={<CardGridSkeleton count={4} className="mt-6 grid-cols-2 lg:grid-cols-4" itemClassName="h-80" />}
-        >
-          <TopPlayers />
-        </Suspense>
-      </section>
-
-      <section aria-labelledby="how-heading" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-        <SectionHeading id="how-heading" title="How it works" description="Three steps from sign-up to the podium." />
-        <ol className="relative mt-8 grid gap-4 md:grid-cols-3">
-          {/* The track the steps sit on. */}
-          <span
-            aria-hidden
-            className="absolute top-11 right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-transparent via-brand/50 to-transparent md:block"
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <section aria-labelledby="upcoming-heading" className="min-w-0">
+          <SectionHeading
+            id="upcoming-heading"
+            title="Upcoming tournaments"
+            action={<ViewAll href="/tournaments" label="All tournaments" />}
           />
-          {STEPS.map((step, index) => (
-            <li
-              key={step.title}
-              className="group relative overflow-hidden rounded-2xl border bg-card p-6 transition-colors hover:border-brand/40"
-            >
-              {/* The big step number is decoration (the list is numbered), drawn by CSS so it isn't text. */}
-              <span
-                aria-hidden
-                data-step={`0${index + 1}`}
-                className="absolute -top-5 -right-1 scoreboard text-[6.5rem] text-foreground/[0.045] transition-colors group-hover:text-brand/10 before:content-[attr(data-step)]"
-              />
-              <span className="relative flex h-[3.2rem] w-11 items-center justify-center hex bg-brand text-brand-foreground">
-                <step.icon className="size-5" aria-hidden />
-              </span>
-              <h3 className="relative mt-5 font-sans text-2xl leading-[1.1] font-semibold">{step.title}</h3>
-              <p className="relative mt-1.5 text-sm text-muted-foreground">{step.body}</p>
-            </li>
-          ))}
-        </ol>
+          <Suspense fallback={<Skeleton className="mt-4 h-[32rem] rounded-lg" />}>
+            <Upcoming />
+          </Suspense>
+        </section>
+
+        <section aria-labelledby="rankings-heading" className="min-w-0">
+          <SectionHeading
+            id="rankings-heading"
+            title="Rankings"
+            action={<ViewAll href="/leaderboards" label="Full ranking" />}
+          />
+          <Suspense fallback={<Skeleton className="mt-4 h-[32rem] rounded-lg" />}>
+            <TopTen />
+          </Suspense>
+        </section>
+      </div>
+
+      <section aria-labelledby="surfaces-heading" className="border-t bg-card">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
+          <SectionHeading id="surfaces-heading" title="Surfaces" description="Every tournament is played in person." />
+          <Suspense fallback={<Skeleton className="mt-6 h-40 rounded-lg" />}>
+            <Surfaces />
+          </Suspense>
+        </div>
       </section>
 
-      <section aria-labelledby="cta-heading" className="px-4 pb-14 sm:px-6 md:pb-20">
-        <div className="relative isolate mx-auto max-w-6xl overflow-hidden chamfer bg-stage text-white [--chamfer:1.5rem]">
-          <GameArt variant="banner" seed="join" style={BRAND_ART} className="-z-10" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/50 via-black/28 to-black/10" />
-          <div className="flex flex-col items-start gap-5 px-6 py-12 sm:px-10 md:flex-row md:items-center md:justify-between md:py-14">
-            <div className="max-w-xl">
-              <h2 id="cta-heading" className="headline text-4xl leading-[0.95] sm:text-5xl">
-                Every player needs a player card
-              </h2>
-              <p className="mt-3 text-white/80">
-                It takes two minutes. Your record, streaks and titles fill in as you play.
-              </p>
-            </div>
-            <ButtonLink href="/me/card" variant="brand" size="lg" className="px-5">
-              Make my player card
-              <LuArrowRight data-icon="inline-end" aria-hidden />
-            </ButtonLink>
-          </div>
+      <section aria-labelledby="how-heading" className="border-t">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
+          <SectionHeading id="how-heading" title="How it works" />
+          <ol className="mt-6 grid gap-8 md:grid-cols-3">
+            {STEPS.map((step, index) => (
+              <li key={step.title} className="border-t pt-5">
+                <span className="text-sm font-medium text-muted-foreground tabular-nums">{index + 1}</span>
+                <h3 className="mt-1 text-lg font-semibold">{step.title}</h3>
+                <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+          <ButtonLink href="/me/card" variant="brand" size="lg" className="mt-10 px-5">
+            Make your player card
+            <LuArrowRight data-icon="inline-end" aria-hidden />
+          </ButtonLink>
         </div>
       </section>
     </>
@@ -201,129 +111,40 @@ export default function HomePage() {
 
 function ViewAll({ href, label }: { href: "/tournaments" | "/leaderboards"; label: string }) {
   return (
-    <ButtonLink href={href} variant="ghost" className="text-muted-foreground hover:text-foreground">
-      {label} <LuArrowRight data-icon="inline-end" aria-hidden />
-    </ButtonLink>
-  )
-}
-
-/** The carousel: featured tournaments, or the next few when nothing is featured. */
-async function Spotlight() {
-  const [{ spotlight, featured }, timezone] = await Promise.all([getHomeTournaments(), getAppTimezone()])
-  if (!spotlight.length) {
-    return (
-      <div className="relative isolate h-[22rem] overflow-hidden bg-stage sm:h-[26rem]">
-        <GameArt variant="banner" seed="home" style={BRAND_ART} className="-z-10" />
-      </div>
-    )
-  }
-  const slides: CarouselSlide[] = spotlight.map((t, index) => ({
-    id: t.id,
-    label: t.name,
-    art: t.coverUrl ? (
-      <Image src={t.coverUrl} alt="" fill preload={index === 0} sizes="100vw" className="object-cover" />
-    ) : (
-      <GameArt modeName={t.rules.modeName} formatName={t.rules.formatName} variant="banner" seed={t.slug} />
-    ),
-    caption: formatDateTime(t.startsAt, timezone),
-    content: <SpotlightSlide tournament={t} timezone={timezone} featured={featured} />,
-  }))
-  return <Carousel label={featured ? "Featured tournaments" : "Coming up"} slides={slides} />
-}
-
-function SpotlightSlide({
-  tournament: t,
-  timezone,
-  featured,
-}: {
-  tournament: TournamentSummary
-  timezone: string
-  featured: boolean
-}) {
-  const prize = topPrize(t)
-  const capacity = seatCapacity(t.maxEntries, t.rules.teamSize)
-  const taken = seatsTaken(t.occupancy, t.rules.teamSize)
-  return (
-    // On big screens the "Up next" schedule sits at the right, so the slide keeps clear of it.
-    <div className="mx-auto flex min-h-[31rem] max-w-6xl flex-col justify-end gap-4 px-4 pt-24 pb-28 sm:min-h-[34rem] sm:px-6 sm:pb-32 lg:min-h-[37rem] lg:pr-[22rem] lg:pb-16">
-      <div className="flex flex-wrap items-center gap-1.5">
-        {featured ? (
-          <span className="chip-glass bg-brand text-brand-foreground backdrop-blur-none">
-            <LuStar className="size-3.5 fill-current" aria-hidden /> Featured
-          </span>
-        ) : null}
-        <StatusChip state={t.state} />
-      </div>
-      <h2 className="max-w-4xl headline text-[2.6rem] leading-[0.95] [text-shadow:0_4px_40px_rgb(0_0_0/0.5)] sm:text-6xl lg:text-7xl">
-        {t.name}
-      </h2>
-      <HeroTicker
-        items={[
-          <span key="when" className="flex items-center gap-1.5">
-            <LuCalendar className="size-3.5 shrink-0" aria-hidden />
-            {formatDateTime(t.startsAt, timezone)}
-          </span>,
-          <span key="format">{formatLabel(t.rules)}</span>,
-          <span key="where" className="flex items-center gap-1.5">
-            <LuMapPin className="size-3.5 shrink-0" aria-hidden />
-            In person
-          </span>,
-        ]}
-      />
-      <dl className="flex flex-wrap gap-x-8 gap-y-3 pt-1">
-        <SlideFact label="Entry" value={t.entryFeeCents ? formatMoney(t.entryFeeCents) : "Free"} />
-        {prize ? (
-          <SlideFact
-            label={prize.label === "1st place" ? "1st place" : "Winner takes"}
-            value={formatMoney(prize.cents)}
-            accent
-          />
-        ) : null}
-        <SlideFact label="Players" value={`${taken}/${capacity}`} />
-      </dl>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
-        <ButtonLink href={`/tournaments/${t.slug}`} variant="brand" size="lg" className="px-5">
-          {t.state.kind === "open" ? "Grab a spot" : "View tournament"}
-          <LuArrowRight data-icon="inline-end" aria-hidden />
-        </ButtonLink>
-        <Countdown to={t.startsAt} className="text-sm text-white/80" timeClassName="text-white" />
-      </div>
-    </div>
-  )
-}
-
-function SlideFact({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
-  return (
-    <div className="flex flex-col-reverse">
-      <dt className="text-[0.7rem] font-semibold tracking-[0.1em] text-white/70 uppercase">{label}</dt>
-      <dd className={accent ? "scoreboard text-4xl text-amber-300" : "scoreboard text-4xl"}>{value}</dd>
-    </div>
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+    >
+      {label} <LuArrowRight className="size-3.5" aria-hidden />
+    </Link>
   )
 }
 
 async function CommunityNumbers() {
   const stats = await getCommunityStats()
-  const tiles = [
-    { icon: LuUsers, value: String(stats.players), label: "Players" },
-    { icon: LuCalendarClock, value: String(stats.upcoming), label: "Tournaments coming up" },
-    { icon: LuTrophy, value: String(stats.played), label: "Tournaments played" },
-    { icon: LuWallet, value: formatCompactMoney(stats.prizeCents), label: "Prize money won" },
+  const items = [
+    { value: String(stats.players), label: "Players" },
+    { value: String(stats.upcoming), label: "Coming up" },
+    { value: String(stats.played), label: "Played" },
+    { value: formatCompactMoney(stats.prizeCents), label: "Prize money won" },
   ]
   return (
-    <dl className="grid grid-cols-2 gap-3">
-      {tiles.map((tile) => (
+    <dl className="grid grid-cols-2 overflow-hidden rounded-lg border sm:grid-cols-4 lg:grid-cols-2">
+      {items.map((item, index) => (
         <div
-          key={tile.label}
-          className="group flex flex-col-reverse gap-1 rounded-2xl border bg-card/80 p-4 backdrop-blur transition-colors hover:border-brand/40 sm:p-5"
+          key={item.label}
+          className={
+            "flex flex-col-reverse gap-1 p-4 " +
+            [
+              "",
+              "border-l",
+              "border-t sm:border-t-0 sm:border-l lg:border-t lg:border-l-0",
+              "border-t border-l sm:border-t-0 lg:border-t",
+            ][index]
+          }
         >
-          <dt className="text-sm text-muted-foreground">{tile.label}</dt>
-          <dd className="flex items-center justify-between gap-2">
-            <span className="scoreboard text-4xl sm:text-5xl">{tile.value}</span>
-            <tile.icon
-              className="size-5 text-muted-foreground transition-colors group-hover:text-brand-ink"
-              aria-hidden
-            />
-          </dd>
+          <dt className="text-sm text-muted-foreground">{item.label}</dt>
+          <dd className="text-3xl font-semibold tabular-nums">{item.value}</dd>
         </div>
       ))}
     </dl>
@@ -331,112 +152,101 @@ async function CommunityNumbers() {
 }
 
 async function Upcoming() {
-  const [{ upcoming, spotlight }, timezone] = await Promise.all([getHomeTournaments(), getAppTimezone()])
+  const [{ spotlight, upcoming: rest }, timezone] = await Promise.all([getHomeTournaments(), getAppTimezone()])
+  // What admins featured (or the soonest few) leads, then the rest of the calendar.
+  const upcoming = [...spotlight, ...rest]
   if (!upcoming.length) {
     return (
-      <p className="mt-6 rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-        {spotlight.length
-          ? "That's everything on the calendar for now. New tournaments drop all the time."
-          : "No tournaments on the calendar right now. New ones drop all the time."}
+      <p className="mt-4 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+        No tournaments on the calendar right now. New ones are added all the time.
       </p>
     )
   }
-  const lead = leadTournament(upcoming)!
-  const rest = upcoming.filter((t) => t !== lead)
+  return <TournamentList tournaments={upcoming.slice(0, 6)} timezone={timezone} className="mt-4" />
+}
+
+async function TopTen() {
+  const rows = await getRankings({ formatId: null }, 10)
+  if (!rows.length) {
+    return (
+      <p className="mt-4 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+        Rankings start after the first finished tournament.
+      </p>
+    )
+  }
   return (
-    <div className="mt-6 flex flex-col gap-4">
-      <FeaturedTournamentCard tournament={lead} timezone={timezone} />
-      {rest.length ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {rest.map((t) => (
-            <TournamentCard key={t.id} tournament={t} timezone={timezone} />
+    <div className="mt-4 overflow-hidden rounded-lg border bg-card">
+      <table className="w-full text-sm">
+        <caption className="sr-only">Top 10 in the rankings</caption>
+        <thead className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
+          <tr>
+            <th scope="col" className="w-12 py-2.5 pl-4 font-medium">
+              Rank
+            </th>
+            <th scope="col" className="px-3 py-2.5 font-medium">
+              Player
+            </th>
+            <th scope="col" className="py-2.5 pr-4 text-right font-medium">
+              Points
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {rows.map((row) => (
+            <tr key={row.userId}>
+              <td className="py-2.5 pl-4 font-semibold tabular-nums">{row.rank}</td>
+              <td className="max-w-0 px-3 py-2.5">
+                <Link
+                  href={`/players/${row.handle}` as Route}
+                  className="block truncate font-medium underline-offset-4 hover:underline"
+                >
+                  {row.fullName}
+                </Link>
+              </td>
+              <td className="py-2.5 pr-4 text-right font-semibold tabular-nums">{formatPoints(row.points)}</td>
+            </tr>
           ))}
-        </div>
-      ) : null}
+        </tbody>
+      </table>
     </div>
   )
 }
 
-async function GameModes() {
-  const modes = await getHomeModes()
-  if (!modes.length) return null
-  return (
-    <ul className={cn("mt-6 grid gap-4 md:grid-cols-2", modes.length > 2 && "lg:grid-cols-3")}>
-      {modes.map((mode) => (
-        <ModeTile key={mode.slug} mode={mode} />
-      ))}
-    </ul>
-  )
-}
-
-/** /tournaments narrowed to a mode, and a format in it. */
-function modeHref(mode: string, format?: string) {
+/** /tournaments narrowed to a surface, and a format on it. */
+function surfaceHref(mode: string, format?: string) {
   const search = new URLSearchParams({ mode })
   if (format) search.set("format", format)
   return `/tournaments?${search}` as Route
 }
 
-/** A court surface on its own art: what's coming up in it, and a way in by format. */
-function ModeTile({ mode }: { mode: HomeMode }) {
-  const { palette } = artFor({ modeName: mode.name })
+async function Surfaces() {
+  const modes = await getHomeModes()
+  if (!modes.length) return null
   return (
-    <li
-      className="group relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-2xl lift bg-stage text-white has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50"
-      style={{ "--glow": palette.vivid } as CSSProperties}
-    >
-      <GameArt modeName={mode.name} variant="cover" seed={`mode-${mode.slug}`} className="-z-10 art-zoom" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/25 to-black/0" />
-      <div className="flex flex-col items-start gap-3 p-5 sm:p-6">
-        <span className="chip-glass">
-          {mode.upcoming ? (
-            <>
-              <span aria-hidden className="size-1.5 rounded-full bg-emerald-400" />
-              {mode.upcoming} coming up
-            </>
-          ) : (
-            "Nothing on the calendar yet"
-          )}
-        </span>
-        <h3 className="headline text-4xl leading-[0.95] [text-shadow:0_2px_24px_rgb(0_0_0/0.5)] sm:text-5xl">
-          {/* The whole tile opens the mode; the format chips sit above this link. */}
-          <Link href={modeHref(mode.slug)} className="outline-none after:absolute after:inset-0 after:content-['']">
-            {mode.name}
-          </Link>
-        </h3>
-        {mode.description ? <p className="max-w-md text-sm text-pretty text-white/80">{mode.description}</p> : null}
-        <ul aria-label={`${mode.name} formats`} className="relative z-10 flex flex-wrap gap-1.5 pt-1">
-          {mode.formats.map((format) => (
-            <li key={format.slug}>
-              <Link
-                href={modeHref(mode.slug, format.slug)}
-                className="chip-glass transition-colors outline-none hover:bg-brand hover:text-brand-foreground focus-visible:bg-brand focus-visible:text-brand-foreground"
-              >
-                {format.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </li>
-  )
-}
-
-async function TopPlayers() {
-  const { players } = await listDirectoryPlayers({ sort: "wins", page: 1, pageSize: 10 })
-  if (!players.length) {
-    return (
-      <p className="mt-6 rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-        Nobody has played yet. The first winners show up here.
-      </p>
-    )
-  }
-  return (
-    <Shelf label="Top players" className="mt-6">
-      {players.map((p) => (
-        <li key={p.handle} className="w-[72%] shrink-0 snap-start sm:w-[16rem] lg:w-[calc((100%-3rem)/4)]">
-          <PlayerCardLink player={p.card} />
+    <ul className="mt-6 grid overflow-hidden rounded-lg border max-md:divide-y md:grid-cols-3 md:divide-x">
+      {modes.map((mode) => (
+        <li key={mode.slug} className="flex flex-col gap-2 p-5">
+          <h3 className="text-lg font-semibold">
+            <Link href={surfaceHref(mode.slug)} className="underline-offset-4 hover:underline">
+              {mode.name}
+            </Link>
+          </h3>
+          {mode.description ? <p className="text-sm text-pretty text-muted-foreground">{mode.description}</p> : null}
+          <p className="text-sm">{mode.upcoming ? `${mode.upcoming} coming up` : "Nothing on the calendar yet"}</p>
+          <ul aria-label={`${mode.name} formats`} className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm">
+            {mode.formats.map((format) => (
+              <li key={format.slug}>
+                <Link
+                  href={surfaceHref(mode.slug, format.slug)}
+                  className="font-medium text-brand-ink underline-offset-4 hover:underline"
+                >
+                  {format.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
-    </Shelf>
+    </ul>
   )
 }

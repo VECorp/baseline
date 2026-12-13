@@ -17,7 +17,6 @@ import { SectionNav, type SectionNavItem } from "@/components/site/section-nav"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDate, formatPlacement, pluralize } from "@/lib/format"
 import { BADGE_COUNT } from "@/lib/players/badges"
-import { cardThemeStyle } from "@/lib/players/card-themes"
 import {
   getMatchHistory,
   getGameStats,
@@ -55,14 +54,14 @@ export default function PlayerPage({ params, searchParams }: PageProps<"/players
 function ProfileSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Loading">
-      <Skeleton className="h-[25rem] rounded-none sm:h-[27rem]" />
+      <Skeleton className="h-[22rem] rounded-none border-b sm:h-[20rem]" />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex flex-col gap-3">
           <Skeleton className="h-9 w-48" />
-          <Skeleton className="h-44 rounded-2xl" />
-          <Skeleton className="h-44 rounded-2xl" />
+          <Skeleton className="h-44 rounded-lg" />
+          <Skeleton className="h-44 rounded-lg" />
         </div>
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-96 rounded-lg" />
       </div>
     </div>
   )
@@ -104,14 +103,15 @@ async function PlayerProfile({
   ]
 
   return (
-    <div style={cardThemeStyle(card.theme)}>
+    <div>
       <PlayerHero
         card={card}
         joined={formatDate(player.memberSince, timezone, { month: "short", year: "numeric" })}
+        rank={ranks.get(player.userId)}
         actions={
           <>
             <ShareCardDialog handle={player.handle} name={card.fullName} />
-            <ButtonLink href={`/players/${player.handle}#h2h` as Route} variant="glass" size="lg" className="px-4">
+            <ButtonLink href={`/players/${player.handle}#h2h` as Route} variant="outline" size="lg" className="px-4">
               <LuSwords data-icon="inline-start" aria-hidden /> Compare
             </ButtonLink>
           </>
@@ -122,7 +122,7 @@ async function PlayerProfile({
       <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-8 sm:px-6 md:py-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-12">
           <section id="game" aria-labelledby="game-heading" className="scroll-mt-28">
-            <h2 id="game-heading" className="section-title text-[1.75rem]">
+            <h2 id="game-heading" className="text-xl font-semibold">
               Tennis
             </h2>
             <div className="mt-4">
@@ -132,8 +132,8 @@ async function PlayerProfile({
 
           {matchHistory.total ? (
             <section id="matches" aria-labelledby="matches-heading" className="scroll-mt-28">
-              <h2 id="matches-heading" className="section-title text-[1.75rem]">
-                Matches <span className="font-semibold text-muted-foreground">· {matchHistory.total}</span>
+              <h2 id="matches-heading" className="text-xl font-semibold">
+                Matches <span className="font-normal text-muted-foreground tabular-nums">{matchHistory.total}</span>
               </h2>
               <div className="mt-4 flex flex-col gap-2">
                 <MatchList rows={matchHistory.rows} timezone={timezone} />
@@ -152,8 +152,8 @@ async function PlayerProfile({
 
           {tournaments.length ? (
             <section id="tournaments" aria-labelledby="tournaments-heading" className="scroll-mt-28">
-              <h2 id="tournaments-heading" className="section-title text-[1.75rem]">
-                Tournaments <span className="font-semibold text-muted-foreground">· {tournaments.length}</span>
+              <h2 id="tournaments-heading" className="text-xl font-semibold">
+                Tournaments <span className="font-normal text-muted-foreground tabular-nums">{tournaments.length}</span>
               </h2>
               <div className="mt-4">
                 <TournamentHistory rows={tournaments} timezone={timezone} />
@@ -163,7 +163,7 @@ async function PlayerProfile({
 
           <section id="h2h" aria-labelledby="h2h-heading" className="flex scroll-mt-28 flex-col gap-4">
             <div>
-              <h2 id="h2h-heading" className="section-title text-[1.75rem]">
+              <h2 id="h2h-heading" className="text-xl font-semibold">
                 Head-to-head
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -199,7 +199,7 @@ async function PlayerProfile({
 
           {teammates.length ? (
             <section id="teammates" aria-labelledby="teammates-heading" className="scroll-mt-28">
-              <h2 id="teammates-heading" className="section-title text-[1.75rem]">
+              <h2 id="teammates-heading" className="text-xl font-semibold">
                 Top teammates
               </h2>
               <div className="mt-4">
@@ -210,8 +210,8 @@ async function PlayerProfile({
         </div>
 
         <aside className="flex flex-col gap-10">
-          <section aria-labelledby="about-heading" className="rounded-2xl border bg-card p-5">
-            <h2 id="about-heading" className="font-sans text-xl leading-none font-semibold">
+          <section aria-labelledby="about-heading" className="rounded-lg border bg-card p-5">
+            <h2 id="about-heading" className="text-base font-semibold">
               About {firstName}
             </h2>
             {card.bio ? <p className="mt-3 text-sm text-pretty italic">&ldquo;{card.bio}&rdquo;</p> : null}
@@ -231,7 +231,7 @@ async function PlayerProfile({
           </section>
           <section id="achievements" aria-labelledby="achievements-heading" className="scroll-mt-28">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 id="achievements-heading" className="section-title text-[1.75rem]">
+              <h2 id="achievements-heading" className="text-xl font-semibold">
                 Achievements
               </h2>
               <p className="text-sm text-muted-foreground tabular-nums">

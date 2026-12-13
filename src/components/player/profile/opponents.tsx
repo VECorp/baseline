@@ -18,7 +18,7 @@ export function OpponentList({
   empty: string
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card">
+    <div className="overflow-hidden rounded-lg border bg-card">
       <h3 className="border-b px-4 py-3 font-sans text-lg leading-none font-semibold">{title}</h3>
       {rows.length ? (
         <ul className="divide-y">
@@ -35,7 +35,7 @@ export function OpponentList({
                     {pluralize(o.matches, "match", "matches")}
                   </span>
                 </span>
-                <span className="shrink-0 scoreboard text-xl">
+                <span className="shrink-0 text-sm font-semibold tabular-nums">
                   {o.wins}-{o.losses}
                 </span>
               </Link>
@@ -51,7 +51,7 @@ export function OpponentList({
 
 export function TeammateList({ rows }: { rows: TeammateRecord[] }) {
   return (
-    <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+    <ul className="divide-y overflow-hidden rounded-lg border bg-card">
       {rows.map((t) => (
         <li key={t.userId}>
           <Link

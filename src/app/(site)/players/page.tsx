@@ -3,15 +3,13 @@ import { Suspense } from "react"
 import { LuUsers } from "react-icons/lu"
 import { z } from "zod"
 
-import { GameArt } from "@/components/art/game-art"
 import { ListPagination } from "@/components/list-pagination"
-import { PlayerCardLink } from "@/components/player-card/player-card-link"
 import { DirectoryFilters } from "@/components/players/directory-filters"
-import { Hero, HeroChip } from "@/components/site/hero"
+import { PlayerTable } from "@/components/players/player-table"
+import { Hero } from "@/components/site/hero"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { pluralize } from "@/lib/format"
-import { BRAND_ART } from "@/lib/game/art"
 import {
   DIRECTORY_PAGE_SIZE,
   DIRECTORY_SORTS,
@@ -36,13 +34,8 @@ const querySchema = z.object({
 export default function PlayersPage({ searchParams }: PageProps<"/players">) {
   return (
     <>
-      <Hero
-        size="sm"
-        art={<GameArt variant="banner" seed="players" style={BRAND_ART} />}
-        kicker={<HeroChip tone="brand">Community</HeroChip>}
-        title="Players"
-      >
-        <p className="max-w-xl text-pretty">Everyone in the community. Open a card for the full profile.</p>
+      <Hero size="sm" title="Players">
+        <p className="max-w-xl text-pretty">Everyone in the league, with their rating, record and titles.</p>
       </Hero>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-8">
         <Suspense fallback={<Skeleton className="h-10 w-full rounded-lg lg:w-2/3" />}>
@@ -63,14 +56,12 @@ async function Filters() {
 
 function GridSkeleton() {
   return (
-    <div
-      className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
-      role="status"
-      aria-busy="true"
-      aria-label="Loading"
-    >
-      {Array.from({ length: 8 }, (_, i) => (
-        <Skeleton key={i} className="h-72 rounded-2xl" />
+    <div className="divide-y rounded-lg border" role="status" aria-busy="true" aria-label="Loading">
+      {Array.from({ length: 10 }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 px-4 py-3">
+          <Skeleton className="size-10 rounded-full" />
+          <Skeleton className="h-4 w-40" />
+        </div>
       ))}
     </div>
   )
@@ -109,13 +100,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/players">["
         {pluralize(total, "player")}
         {query.sort === "win_rate" ? ` · players with ${MIN_MATCHES_FOR_WIN_RATE}+ matches are ranked first` : ""}
       </p>
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {players.map((p) => (
-          <li key={p.handle}>
-            <PlayerCardLink player={p.card} />
-          </li>
-        ))}
-      </ul>
+      <PlayerTable players={players.map((p) => p.card)} />
       <ListPagination
         page={query.page}
         pageSize={DIRECTORY_PAGE_SIZE}

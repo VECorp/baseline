@@ -53,7 +53,7 @@ export function SectionNav({
 
   return (
     <nav aria-label={label} className={cn("sticky top-14 z-30 border-b bg-background/85 backdrop-blur-md", className)}>
-      <ul className="mx-auto flex max-w-6xl [scrollbar-width:none] items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6 [&::-webkit-scrollbar]:hidden">
+      <ul className="mx-auto flex max-w-6xl [scrollbar-width:none] items-center gap-6 overflow-x-auto px-4 sm:px-6 [&::-webkit-scrollbar]:hidden">
         {items.map((item) => (
           <li key={item.id} className="shrink-0">
             <a
@@ -61,10 +61,9 @@ export function SectionNav({
               onClick={(event) => jump(event, item.id)}
               aria-current={current === item.id ? "true" : undefined}
               className={cn(
-                // Tags with cut corners, like a game UI's; the section you're reading is lit in the brand color.
-                // A clip path hides rings, so keyboard focus shows as an underline.
-                "flex h-8 items-center tag-chamfer font-sans text-sm font-semibold tracking-[0.04em] whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4",
-                current === item.id && "bg-brand text-brand-foreground hover:bg-brand hover:text-brand-foreground"
+                // Plain tabs; the section you're reading is underlined.
+                "-mb-px flex h-11 items-center border-b-2 border-transparent text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:underline-offset-4",
+                current === item.id && "border-foreground text-foreground"
               )}
             >
               {item.label}
