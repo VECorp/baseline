@@ -1,22 +1,18 @@
 import type { Metadata, Route } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { cache, Suspense } from "react"
-import { LuChevronLeft } from "react-icons/lu"
 
-import { GameArt } from "@/components/art/game-art"
 import { PlayerCardLink } from "@/components/player-card/player-card-link"
-import { initials } from "@/components/player/player-avatar"
-import { MatchList } from "@/components/player/profile/match-list"
+import { HeadToHeadHeader } from "@/components/player/head-to-head-header"
+import { HeadToHeadPicker } from "@/components/player/head-to-head-picker"
 import { Skeleton } from "@/components/ui/skeleton"
-import { formatPoints, formatWinRate } from "@/lib/format"
-import { GAME_ART } from "@/lib/game/art"
+import { formatDate, formatMoney, formatPoints, formatWinRate } from "@/lib/format"
 import { winRate, type PlayerCardData } from "@/lib/players/card"
-import { CARD_THEME_ART, cardThemeStyle } from "@/lib/players/card-themes"
 import { cn } from "@/lib/utils"
-import { getHeadToHead } from "@/server/queries/player-history"
-import { getPublicPlayer } from "@/server/queries/players"
+import { getHeadToHead, type MatchHistoryRow } from "@/server/queries/player-history"
+import { COUNTED_RESULTS } from "@/server/queries/player-stats"
+import { getPublicPlayer, listPlayerOptions, type PlayerOption } from "@/server/queries/players"
 import { getPlayerRanks, type PlayerRank } from "@/server/queries/rankings"
 import { getAppTimezone } from "@/server/queries/settings"
 
@@ -40,211 +36,304 @@ export default function HeadToHeadPage({ params }: PageProps<"/players/[handle]/
 function HeadToHeadSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Loading">
-      <Skeleton className="h-[22rem] rounded-none sm:h-[24rem]" />
-      <div className="mx-auto grid max-w-4xl grid-cols-2 gap-6 px-4 py-8 sm:px-6">
-        <Skeleton className="h-96 rounded-2xl" />
-        <Skeleton className="h-96 rounded-2xl" />
+      <Skeleton className="h-[22rem] rounded-none border-b sm:h-[24rem]" />
+      <div className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-10 sm:px-6">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-96 rounded-lg" />
       </div>
     </div>
   )
 }
 
-/** Half of the versus screen's backdrop: one player's theme art, the halves meeting on a slant. */
-function SideArt({ card, side }: { card: PlayerCardData; side: "left" | "right" }) {
-  return (
-    <div
-      className={cn(
-        "relative overflow-hidden",
-        side === "left"
-          ? "[clip-path:polygon(0_0,100%_0,88%_100%,0_100%)]"
-          : // Pulled under the left half; 10.7% of its 112% width is where the left half's edge starts.
-            "-ml-[12%] [clip-path:polygon(10.7%_0,100%_0,100%_100%,0_100%)]"
-      )}
-    >
-      <GameArt
-        variant="banner"
-        seed={card.handle}
-        emblem={false}
-        style={{ palette: CARD_THEME_ART[card.theme], pattern: GAME_ART.pattern }}
-      />
-    </div>
-  )
-}
+const option = (card: PlayerCardData): PlayerOption => ({
+  handle: card.handle,
+  fullName: card.fullName,
+  nickname: card.nickname,
+  photoUrl: card.photoUrl,
+})
 
-/** A player on the versus screen: photo in their ring, nickname, name and overall record. */
-function SideInfo({ card }: { card: PlayerCardData }) {
-  return (
-    <div style={cardThemeStyle(card.theme)} className="flex min-w-0 flex-col items-center text-center">
-      <span className="relative block size-20 shrink-0 sm:size-32">
-        <span aria-hidden className="absolute inset-0 rounded-full [background:var(--pc-ring)]" />
-        <span className="absolute inset-[3px] overflow-hidden rounded-full border-[3px] border-stage bg-black/50 sm:inset-[4px] sm:border-4">
-          {card.photoUrl ? (
-            <Image src={card.photoUrl} alt="" fill preload sizes="128px" className="object-cover object-[50%_22%]" />
-          ) : (
-            <span className="flex size-full items-center justify-center text-2xl font-bold text-white/85 sm:text-3xl">
-              {initials(card.fullName)}
-            </span>
-          )}
-        </span>
-      </span>
-      <p className="mt-3 max-w-full truncate text-[0.65rem] font-bold tracking-[0.12em] text-(--pc-accent) uppercase sm:text-xs">
-        {card.nickname ? `“${card.nickname}”` : (card.game?.rank ?? "Baseline")}
-      </p>
-      <p className="max-w-full headline text-[1.35rem] leading-[0.95] text-white sm:text-5xl">{card.fullName}</p>
-      <p className="mt-1 text-xs text-white/75 tabular-nums sm:text-sm">
-        {card.stats.wins}-{card.stats.losses} overall
-      </p>
-    </div>
-  )
-}
+const firstName = (card: PlayerCardData) => card.fullName.split(" ")[0]
 
 async function HeadToHead({ params }: { params: PageProps<"/players/[handle]/vs/[other]">["params"] }) {
   const { handle, other } = await params
   if (handle.toLowerCase() === other.toLowerCase()) redirect(`/players/${handle}` as Route)
-  const [a, b, timezone] = await Promise.all([loadPlayer(handle), loadPlayer(other), getAppTimezone()])
+  const [a, b, timezone, suggestions] = await Promise.all([
+    loadPlayer(handle),
+    loadPlayer(other),
+    getAppTimezone(),
+    listPlayerOptions(),
+  ])
   if (!a || !b) notFound()
   const [h2h, ranks] = await Promise.all([getHeadToHead(a.userId, b.userId), getPlayerRanks([a.userId, b.userId])])
-  const [aFirst, bFirst] = [a.card.fullName.split(" ")[0], b.card.fullName.split(" ")[0]]
+  const [aFirst, bFirst] = [firstName(a.card), firstName(b.card)]
   const summary = !h2h.matches.length
     ? "They haven't played each other yet."
     : h2h.wins === h2h.losses
       ? h2h.wins
         ? `All square at ${h2h.wins}-${h2h.losses}.`
-        : "No counted results yet (only forfeits or walkovers)."
+        : "No counted results yet (only walkovers)."
       : `${h2h.wins > h2h.losses ? aFirst : bFirst} leads ${Math.max(h2h.wins, h2h.losses)}-${Math.min(h2h.wins, h2h.losses)}.`
 
   return (
     <div>
-      <section aria-labelledby="h2h-heading" className="relative isolate overflow-hidden bg-stage text-white">
-        <div aria-hidden className="absolute inset-0 -z-10 grid grid-cols-2">
-          <SideArt card={a.card} side="left" />
-          <SideArt card={b.card} side="right" />
-        </div>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/22 to-black/15" />
-        <div className="mx-auto max-w-5xl px-3 pt-5 pb-8 sm:px-6 sm:pt-7 sm:pb-10">
-          <div className="flex justify-center">
-            <Link
-              href={`/players/${a.handle}` as Route}
-              className="inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur transition-colors hover:bg-black/60 hover:text-white"
-            >
-              <LuChevronLeft className="size-3.5" aria-hidden /> {a.card.fullName}
-            </Link>
-          </div>
-          <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-8">
-            <SideInfo card={a.card} />
-            <div className="flex flex-col items-center">
-              <h1
-                id="h2h-heading"
-                className="text-[0.65rem] font-bold tracking-[0.12em] text-white/80 uppercase sm:text-xs"
-              >
-                Head-to-head
-              </h1>
-              <p className="mt-1 scoreboard text-5xl whitespace-nowrap [text-shadow:0_4px_30px_rgb(0_0_0/0.6)] sm:text-8xl">
-                {h2h.wins}
-                <span className="mx-1 text-white/50 sm:mx-2">-</span>
-                {h2h.losses}
-              </p>
-              <span
-                aria-hidden
-                className="mt-2 rounded-md bg-brand px-2 py-0.5 font-sans text-base leading-none font-semibold text-brand-foreground shadow-[0_8px_24px_-6px_var(--brand)] sm:text-lg"
-              >
-                VS
-              </span>
-            </div>
-            <SideInfo card={b.card} />
-          </div>
-          <p className="mx-auto mt-6 max-w-sm text-center text-sm text-white/85">{summary}</p>
-        </div>
-      </section>
-
-      <div className="mx-auto flex max-w-4xl flex-col gap-10 px-4 py-8 sm:px-6 md:py-10">
-        <div className="grid grid-cols-2 gap-3 sm:gap-6">
-          <PlayerCardLink player={a.card} />
-          <PlayerCardLink player={b.card} />
-        </div>
-
-        <section aria-labelledby="tape-heading">
-          <h2 id="tape-heading" className="section-title text-[1.75rem]">
-            Tale of the tape
-          </h2>
-          <TaleOfTheTape
-            names={[aFirst, bFirst]}
-            cards={[a.card, b.card]}
-            ranks={[ranks.get(a.userId), ranks.get(b.userId)]}
+      <HeadToHeadHeader
+        title="Head-to-head"
+        players={[a.card, b.card]}
+        record={h2h}
+        summary={summary}
+        picker={
+          <HeadToHeadPicker
+            key={`${a.handle}/${b.handle}`}
+            suggestions={suggestions}
+            first={option(a.card)}
+            second={option(b.card)}
           />
+        }
+      />
+
+      <div className="mx-auto flex max-w-4xl flex-col gap-12 px-4 py-10 sm:px-6">
+        <section aria-labelledby="compare-heading">
+          <h2 id="compare-heading" className="text-lg font-semibold">
+            Player comparison
+          </h2>
+          <Comparison cards={[a.card, b.card]} ranks={[ranks.get(a.userId), ranks.get(b.userId)]} />
         </section>
 
-        {h2h.matches.length ? (
-          <section aria-labelledby="h2h-matches-heading">
-            <h2 id="h2h-matches-heading" className="section-title text-[1.75rem]">
-              Matches <span className="font-semibold text-muted-foreground">· {h2h.matches.length}</span>
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">Results from {aFirst}&apos;s side.</p>
-            <div className="mt-4">
-              <MatchList rows={h2h.matches} timezone={timezone} showOpponent={false} />
-            </div>
-          </section>
-        ) : null}
+        <section aria-labelledby="h2h-matches-heading">
+          <h2 id="h2h-matches-heading" className="text-lg font-semibold">
+            Matches <span className="font-normal text-muted-foreground tabular-nums">{h2h.matches.length}</span>
+          </h2>
+          {h2h.matches.length ? (
+            <>
+              <BySurface matches={h2h.matches} names={[aFirst, bFirst]} />
+              <Matches matches={h2h.matches} cards={[a.card, b.card]} timezone={timezone} />
+            </>
+          ) : (
+            <p className="mt-3 rounded-lg border px-4 py-8 text-center text-sm text-muted-foreground">
+              {aFirst} and {bFirst} haven&apos;t met in a Baseline tournament yet.{" "}
+              <Link href="/tournaments" className="font-medium text-foreground underline underline-offset-4">
+                See upcoming tournaments
+              </Link>
+            </p>
+          )}
+        </section>
+
+        <section aria-labelledby="cards-heading">
+          <h2 id="cards-heading" className="text-lg font-semibold">
+            Player cards
+          </h2>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-6">
+            <PlayerCardLink player={a.card} />
+            <PlayerCardLink player={b.card} />
+          </div>
+        </section>
       </div>
     </div>
   )
 }
 
-/** The two players side by side: their rating and playing hand, ranking and numbers. */
-function TaleOfTheTape({
-  names,
+type Row = {
+  label: string
+  values: [string, string]
+  /** Which side's value is better (0 or 1), when the row compares numbers. */
+  better?: 0 | 1 | null
+}
+
+/** Which side has the higher (or, with `lower`, the lower) number; null on a tie or a missing value. */
+function leader(values: [number | null | undefined, number | null | undefined], lower = false): 0 | 1 | null {
+  const [x, y] = values
+  if (x == null || y == null || x === y) return null
+  return x > y !== lower ? 0 : 1
+}
+
+/** The two players' details and numbers, value, label, value, like a pro tour's H2H bio. */
+function Comparison({
   cards,
   ranks,
 }: {
-  names: [string, string]
   cards: [PlayerCardData, PlayerCardData]
   ranks: [PlayerRank | undefined, PlayerRank | undefined]
 }) {
-  const rows: { label: string; values: [string, string] }[] = [
-    { label: "Rating", values: [cards[0].game?.rank ?? "-", cards[1].game?.rank ?? "-"] },
-    { label: "Plays", values: [cards[0].game?.role ?? "-", cards[1].game?.role ?? "-"] },
-    { label: "Backhand", values: [cards[0].game?.backhand ?? "-", cards[1].game?.backhand ?? "-"] },
-    {
-      label: "Playing since",
-      values: [String(cards[0].game?.debutYear ?? "-"), String(cards[1].game?.debutYear ?? "-")],
-    },
+  const both = <T,>(pick: (card: PlayerCardData, i: 0 | 1) => T) => [pick(cards[0], 0), pick(cards[1], 1)] as [T, T]
+  const rates = both((c) => winRate(c.stats))
+  const rows: Row[] = [
     {
       label: "Ranking",
-      values: ranks.map((rank) => (rank ? `No. ${rank.rank} · ${formatPoints(rank.points)} pts` : "Unranked")) as [
-        string,
-        string,
-      ],
+      values: both((_, i) => (ranks[i] ? `No. ${ranks[i].rank}` : "Unranked")),
+      better: leader([ranks[0]?.rank, ranks[1]?.rank], true),
     },
     {
-      label: "Record",
-      values: cards.map((c) => `${c.stats.wins}-${c.stats.losses}`) as [string, string],
+      label: "Ranking points",
+      values: both((_, i) => (ranks[i] ? formatPoints(ranks[i].points) : "-")),
+      better: leader([ranks[0]?.points, ranks[1]?.points]),
     },
-    { label: "Win %", values: cards.map((c) => formatWinRate(winRate(c.stats))) as [string, string] },
-    { label: "Titles", values: cards.map((c) => String(c.stats.titles)) as [string, string] },
+    { label: "NTRP rating", values: both((c) => c.game?.rank ?? "-") },
+    { label: "Age", values: both((c) => String(c.age)) },
+    { label: "Plays", values: both((c) => c.game?.role ?? "-") },
+    { label: "Backhand", values: both((c) => c.game?.backhand ?? "-") },
+    { label: "Playing since", values: both((c) => String(c.game?.debutYear ?? "-")) },
+    { label: "Hometown", values: both((c) => c.hometown ?? "-") },
+    {
+      label: "Career W-L",
+      values: both((c) => `${c.stats.wins}-${c.stats.losses}`),
+      better: leader(both((c) => c.stats.wins)),
+    },
+    { label: "Win %", values: both((c) => formatWinRate(winRate(c.stats))), better: leader(rates) },
+    { label: "Titles", values: both((c) => String(c.stats.titles)), better: leader(both((c) => c.stats.titles)) },
+    {
+      label: "Tournaments",
+      values: both((c) => String(c.stats.tournaments)),
+      better: leader(both((c) => c.stats.tournaments)),
+    },
+    {
+      label: "Prize money",
+      values: both((c) => formatMoney(c.stats.winningsCents)),
+      better: leader(both((c) => c.stats.winningsCents)),
+    },
   ]
   return (
-    <div className="mt-4 overflow-hidden rounded-2xl border bg-card">
+    <div className="mt-4 overflow-hidden rounded-lg border bg-card">
       <table className="w-full table-fixed text-sm">
-        <thead className="sr-only">
+        <caption className="sr-only">
+          {cards[0].fullName} and {cards[1].fullName} compared
+        </caption>
+        <thead className="border-b bg-muted/50">
           <tr>
-            <th scope="col">{names[0]}</th>
-            <th scope="col">Stat</th>
-            <th scope="col">{names[1]}</th>
+            <th scope="col" className="truncate px-4 py-2.5 text-left font-semibold">
+              <span className="sm:hidden">{firstName(cards[0])}</span>
+              <span className="hidden sm:inline">{cards[0].fullName}</span>
+            </th>
+            <th scope="col" className="w-28 px-2 py-2.5 sm:w-40">
+              <span className="sr-only">Stat</span>
+            </th>
+            <th scope="col" className="truncate px-4 py-2.5 text-right font-semibold">
+              <span className="sm:hidden">{firstName(cards[1])}</span>
+              <span className="hidden sm:inline">{cards[1].fullName}</span>
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y">
           {rows.map((row) => (
             <tr key={row.label}>
-              <td className="truncate px-4 py-2.5 font-semibold tabular-nums">{row.values[0]}</td>
-              <th
-                scope="row"
-                className="w-28 px-2 py-2.5 text-center text-[0.68rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase sm:w-36"
-              >
+              <td className={cn("truncate px-4 py-3 tabular-nums", row.better === 0 && "font-semibold text-brand-ink")}>
+                {row.values[0]}
+              </td>
+              <th scope="row" className="px-2 py-3 text-center text-xs font-normal text-muted-foreground">
                 {row.label}
               </th>
-              <td className="truncate px-4 py-2.5 text-right font-semibold tabular-nums">{row.values[1]}</td>
+              <td
+                className={cn(
+                  "truncate px-4 py-3 text-right tabular-nums",
+                  row.better === 1 && "font-semibold text-brand-ink"
+                )}
+              >
+                {row.values[1]}
+              </td>
             </tr>
           ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+const counted = (m: MatchHistoryRow) => (COUNTED_RESULTS as readonly string[]).includes(m.resultType)
+
+/** Their record against each other on each surface they've met on, from the first player's side. */
+function BySurface({ matches, names }: { matches: MatchHistoryRow[]; names: [string, string] }) {
+  const surfaces = new Map<string, { wins: number; losses: number }>()
+  for (const m of matches) {
+    if (!m.surface || !counted(m)) continue
+    const record = surfaces.get(m.surface) ?? { wins: 0, losses: 0 }
+    if (m.won) record.wins++
+    else record.losses++
+    surfaces.set(m.surface, record)
+  }
+  if (!surfaces.size) return null
+  return (
+    <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+      {[...surfaces].map(([surface, record]) => (
+        <div key={surface} className="flex items-baseline gap-2">
+          <dt className="text-muted-foreground">{surface}</dt>
+          <dd className="font-semibold tabular-nums">
+            <span className="sr-only">
+              {names[0]} {record.wins}, {names[1]} {record.losses}
+            </span>
+            <span aria-hidden>
+              {record.wins}-{record.losses}
+            </span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+const ENDED = { walkover: "W/O", forfeit: "Forfeit", dq: "DQ", played: null } as const
+
+/** Every match between them, newest first: when, where, on what, who won and the score from the winner's side. */
+function Matches({
+  matches,
+  cards,
+  timezone,
+}: {
+  matches: MatchHistoryRow[]
+  cards: [PlayerCardData, PlayerCardData]
+  timezone: string
+}) {
+  return (
+    <div className="mt-4 overflow-hidden rounded-lg border bg-card">
+      <table className="w-full text-sm">
+        <caption className="sr-only">
+          Matches between {cards[0].fullName} and {cards[1].fullName}
+        </caption>
+        <thead className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
+          <tr>
+            <th scope="col" className="hidden px-4 py-2.5 font-medium sm:table-cell">
+              Date
+            </th>
+            <th scope="col" className="px-4 py-2.5 font-medium">
+              Tournament
+            </th>
+            <th scope="col" className="hidden px-4 py-2.5 font-medium sm:table-cell">
+              Surface
+            </th>
+            <th scope="col" className="px-4 py-2.5 font-medium">
+              Winner
+            </th>
+            <th scope="col" className="px-4 py-2.5 text-right font-medium">
+              Score
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {matches.map((m) => {
+            const winner = m.won ? cards[0] : cards[1]
+            // Scores come from the first player's side; show them from the winner's.
+            const score = ENDED[m.resultType] ?? (m.won ? m.score : m.score?.split("-").reverse().join("-")) ?? "-"
+            return (
+              <tr key={m.matchId}>
+                <td className="hidden px-4 py-3 whitespace-nowrap text-muted-foreground tabular-nums sm:table-cell">
+                  {formatDate(m.completedAt, timezone)}
+                </td>
+                <td className="px-4 py-3">
+                  <Link
+                    href={`/tournaments/${m.tournamentSlug}` as Route}
+                    className="font-medium underline-offset-4 hover:underline"
+                  >
+                    {m.tournamentName}
+                  </Link>
+                  <span className="block text-xs text-muted-foreground tabular-nums sm:hidden">
+                    {formatDate(m.completedAt, timezone)}
+                    {m.surface ? ` · ${m.surface}` : ""}
+                  </span>
+                </td>
+                <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{m.surface ?? "-"}</td>
+                <td className="px-4 py-3 whitespace-nowrap">{firstName(winner)}</td>
+                <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">{score}</td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>

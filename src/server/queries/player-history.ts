@@ -1,6 +1,6 @@
 import "server-only"
 
-import { and, asc, count, countDistinct, desc, eq, inArray, ne, sql } from "drizzle-orm"
+import { and, asc, count, countDistinct, desc, eq, inArray, max, ne, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 import { io } from "next/cache"
 
@@ -21,6 +21,7 @@ import {
   tournaments,
 } from "@/lib/db/schema"
 import { COUNTED_RESULTS } from "./player-stats"
+import { isPublicPlayer } from "./public-players"
 
 const LIVE_DIVISIONS = ["published", "in_progress", "completed"] as const
 const counted = (type: ResultType) => (COUNTED_RESULTS as readonly ResultType[]).includes(type)
@@ -171,6 +172,8 @@ export type MatchHistoryRow = {
   tournamentSlug: string
   /** How the tournament was played, e.g. "Doubles · Clay". */
   format: string
+  /** The court surface, e.g. "Clay", when the tournament set one. */
+  surface: string | null
   won: boolean
   resultType: ResultType
   /** Sets won from this player's side, e.g. "2-1". */
@@ -252,6 +255,7 @@ export async function getMatchHistory(
       tournamentName: r.tournamentName,
       tournamentSlug: r.tournamentSlug,
       format: formatLabel(r.formatName, r.modeName),
+      surface: r.modeName,
       won: r.won,
       resultType: r.resultType,
       score: scoreFromSide(r.score, r.participants, r.entryId),
@@ -387,6 +391,7 @@ export async function getHeadToHead(userId: string, otherId: string): Promise<He
       tournamentName: r.tournamentName,
       tournamentSlug: r.tournamentSlug,
       format: formatLabel(r.formatName, r.modeName),
+      surface: r.modeName,
       won: r.won,
       resultType: r.resultType,
       score: scoreFromSide(r.score, r.participants, r.entryId),
@@ -394,4 +399,53 @@ export async function getHeadToHead(userId: string, otherId: string): Promise<He
       opponent: opponents.get(r.opponentEntryId) ?? null,
     })),
   }
+}
+
+export type Rivalry = {
+  players: [PlayerRef, PlayerRef]
+  /** Every match between them, walkovers included. */
+  matches: number
+  /** Counted results from the first player's side. */
+  wins: number
+  losses: number
+}
+
+/** The matchups played most often between public players, busiest first (most recently played breaks ties). */
+export async function listRivalries(limit = 6): Promise<Rivalry[]> {
+  await io()
+  const opponent = alias(entryMembers, "opponent_members")
+  const decided = inArray(matchParticipants.resultType, [...COUNTED_RESULTS])
+  const pairs = await db
+    .select({
+      a: matchParticipants.userId,
+      b: opponent.userId,
+      matches: count(),
+      wins: sql<number>`count(*) filter (where ${matchParticipants.won} and ${decided})`.mapWith(Number),
+      losses: sql<number>`count(*) filter (where not ${matchParticipants.won} and ${decided})`.mapWith(Number),
+    })
+    .from(matchParticipants)
+    .innerJoin(opponent, eq(opponent.entryId, matchParticipants.opponentEntryId))
+    // Each pair once, from the side with the smaller id.
+    .where(sql`${matchParticipants.userId} < ${opponent.userId}`)
+    .groupBy(matchParticipants.userId, opponent.userId)
+    .orderBy(desc(count()), desc(max(matchParticipants.completedAt)))
+    // Room for pairs dropped below because a player isn't public.
+    .limit(limit * 4)
+  if (!pairs.length) return []
+  const profiles = await db
+    .select({
+      userId: playerProfiles.userId,
+      handle: playerProfiles.handle,
+      fullName: playerProfiles.fullName,
+      photoUrl: playerProfiles.photoUrl,
+    })
+    .from(playerProfiles)
+    .where(and(inArray(playerProfiles.userId, [...new Set(pairs.flatMap((p) => [p.a, p.b]))]), isPublicPlayer()))
+  const byId = new Map(profiles.map((p) => [p.userId, p]))
+  return pairs
+    .flatMap(({ a, b, ...record }) => {
+      const [first, second] = [byId.get(a), byId.get(b)]
+      return first && second ? [{ players: [first, second] as [PlayerRef, PlayerRef], ...record }] : []
+    })
+    .slice(0, limit)
 }

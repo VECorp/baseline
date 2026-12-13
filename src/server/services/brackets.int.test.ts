@@ -10,11 +10,12 @@ import {
   matchParticipants,
   payouts,
   placements,
+  playerProfiles,
   playerRatings,
   registrations,
   tournaments,
 } from "@/lib/db/schema"
-import { getGameStats, getHeadToHead } from "@/server/queries/player-history"
+import { getGameStats, getHeadToHead, listRivalries } from "@/server/queries/player-history"
 import {
   createPlayer,
   createTournamentFor,
@@ -269,5 +270,26 @@ describe("brackets", () => {
     expect(stats!.wins + stats!.losses).toBe(1)
     // The fixtures sweep every series 2-0.
     expect(stats!.gamesWon! + stats!.gamesLost!).toBe(2)
+    // Each match also tags the court surface.
+    expect(h2h.matches[0]).toHaveProperty("surface")
+  })
+
+  it("lists each rivalry once with its record, leaving out players who aren't public", async () => {
+    const { division, players } = await setup(2)
+    await publish(division)
+    await playDivision(division.id)
+    const [a, b] = players as [TestPlayer, TestPlayer]
+    const rivalries = await listRivalries()
+    expect(rivalries).toHaveLength(1)
+    const [rivalry] = rivalries
+    expect(rivalry.matches).toBe(1)
+    expect(rivalry.wins + rivalry.losses).toBe(1)
+    expect(rivalry.players.map((p) => p.userId).sort()).toEqual([a.id, b.id].sort())
+    // The record reads from the first player's side.
+    const h2h = await getHeadToHead(rivalry.players[0].userId, rivalry.players[1].userId)
+    expect([rivalry.wins, rivalry.losses]).toEqual([h2h.wins, h2h.losses])
+
+    await db.update(playerProfiles).set({ approvedAt: null }).where(eq(playerProfiles.userId, a.id))
+    expect(await listRivalries()).toEqual([])
   })
 })

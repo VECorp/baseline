@@ -59,7 +59,7 @@ function PlayerSearch({
       onInputValueChange={search}
       onValueChange={onChange}
     >
-      <ComboboxInput placeholder={label} aria-label={label} className="w-full" />
+      <ComboboxInput placeholder="Search a player" aria-label={label} className="w-full" />
       <ComboboxContent>
         <ComboboxEmpty>{query.trim() ? "No players found." : "Start typing a name."}</ComboboxEmpty>
         <ComboboxList>
@@ -76,34 +76,53 @@ function PlayerSearch({
   )
 }
 
-/** Pick two players, and open their head-to-head page as soon as both are chosen. */
-export function HeadToHeadPicker({ suggestions }: { suggestions: PlayerOption[] }) {
+/** Where the picker goes: the matchup once both are picked, else the H2H page holding the one chosen. */
+function destination(first: PlayerOption | null, second: PlayerOption | null): Route {
+  if (first && second) return `/players/${first.handle}/vs/${second.handle}` as Route
+  const params = new URLSearchParams()
+  if (first) params.set("a", first.handle)
+  if (second) params.set("b", second.handle)
+  const query = params.toString()
+  return (query ? `/head-to-head?${query}` : "/head-to-head") as Route
+}
+
+/**
+ * The two player search boxes under the head-to-head header, one under each
+ * player. Picking or swapping a player updates the page; with both picked it
+ * opens their matchup.
+ */
+export function HeadToHeadPicker({
+  suggestions,
+  first = null,
+  second = null,
+}: {
+  suggestions: PlayerOption[]
+  first?: PlayerOption | null
+  second?: PlayerOption | null
+}) {
   const router = useRouter()
-  const [first, setFirst] = useState<PlayerOption | null>(null)
-  const [second, setSecond] = useState<PlayerOption | null>(null)
+  const [picked, setPicked] = useState({ first, second })
 
   function pick(next: { first: PlayerOption | null; second: PlayerOption | null }) {
-    setFirst(next.first)
-    setSecond(next.second)
-    if (next.first && next.second) router.push(`/players/${next.first.handle}/vs/${next.second.handle}` as Route)
+    setPicked(next)
+    router.push(destination(next.first, next.second), { scroll: false })
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+    <div className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:gap-10">
       <PlayerSearch
         label="First player"
-        exclude={second?.handle}
+        exclude={picked.second?.handle}
         suggestions={suggestions}
-        value={first}
-        onChange={(player) => pick({ first: player, second })}
+        value={picked.first}
+        onChange={(player) => pick({ ...picked, first: player })}
       />
-      <span className="text-center text-sm font-semibold text-muted-foreground uppercase">vs</span>
       <PlayerSearch
         label="Second player"
-        exclude={first?.handle}
+        exclude={picked.first?.handle}
         suggestions={suggestions}
-        value={second}
-        onChange={(player) => pick({ first, second: player })}
+        value={picked.second}
+        onChange={(player) => pick({ ...picked, second: player })}
       />
     </div>
   )
