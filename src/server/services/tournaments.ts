@@ -201,6 +201,7 @@ export async function createTournament(
       prizeNote: input.prizeNote,
       thirdPlaceMatch: input.thirdPlaceMatch,
       drawMode: input.drawMode,
+      tier: input.tier === "open" ? null : input.tier,
       rules,
       createdBy,
     })
@@ -260,6 +261,13 @@ export async function updateTournament(tx: Executor, id: string, input: Tourname
     }
   }
 
+  // A player who signed up under one level isn't moved out of it.
+  if (hasRegistrations && (input.tier === "open" ? null : input.tier) !== current.tier) {
+    throw new ActionError("Players already signed up at this level, so it can't change now.", {
+      tier: ["Players already signed up"],
+    })
+  }
+
   // Once players are in, the rules they signed up under stay frozen.
   const { gameId, ...rules } =
     hasRegistrations && current.status !== "draft"
@@ -289,6 +297,7 @@ export async function updateTournament(tx: Executor, id: string, input: Tourname
       prizeNote: input.prizeNote,
       thirdPlaceMatch: input.thirdPlaceMatch,
       drawMode: input.drawMode,
+      tier: input.tier === "open" ? null : input.tier,
       rules,
     })
     .where(eq(tournaments.id, id))

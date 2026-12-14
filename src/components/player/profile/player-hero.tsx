@@ -3,9 +3,11 @@ import type { ReactNode } from "react"
 
 import { FormGuide } from "@/components/player-card/form-guide"
 import { initials } from "@/components/player/player-avatar"
-import { formatMoney, formatWinRate, pluralize } from "@/lib/format"
-import { winRate, type PlayerCardData } from "@/lib/players/card"
+import { formatRating } from "@/lib/rating/tiers"
+import { formatMoney, pluralize } from "@/lib/format"
+import type { PlayerCardData } from "@/lib/players/card"
 import type { PlayerRank } from "@/server/queries/rankings"
+import type { PlayerRating } from "@/server/queries/ratings"
 
 /**
  * The top of a player's profile, laid out like a pro tour's player page: the
@@ -16,12 +18,14 @@ export function PlayerHero({
   card,
   joined,
   rank,
+  rating,
   actions,
 }: {
   card: PlayerCardData
   /** "Oct 2026" */
   joined: string
   rank?: PlayerRank
+  rating?: PlayerRating | null
   actions?: ReactNode
 }) {
   const { game, stats } = card
@@ -67,8 +71,11 @@ export function PlayerHero({
 
         <dl className="mt-8 grid grid-cols-3 border-t sm:grid-cols-6">
           <HeroStat label="Ranking" value={rank ? `No. ${rank.rank}` : "-"} />
+          <HeroStat
+            label={rating?.provisional ? "Rating (provisional)" : "Rating"}
+            value={rating ? formatRating(rating.rating) : "-"}
+          />
           <HeroStat label="Record" value={`${stats.wins}-${stats.losses}`} />
-          <HeroStat label="Win %" value={formatWinRate(winRate(stats))} />
           <HeroStat label="Titles" value={String(stats.titles)} />
           <HeroStat label="Prize money" value={formatMoney(stats.winningsCents)} />
           <div className="flex flex-col-reverse gap-1.5 border-t border-l px-4 py-4 sm:border-t-0">

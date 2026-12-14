@@ -1,5 +1,6 @@
 import "server-only"
 
+import type { TierKey } from "@/lib/rating/tiers"
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, sql, type SQL } from "drizzle-orm"
 import { io } from "next/cache"
 
@@ -198,6 +199,7 @@ export async function getTournamentFormValues(managed: ManagedTournament, timeZo
     })),
     thirdPlaceMatch: t.thirdPlaceMatch,
     drawMode: t.drawMode,
+    tier: t.tier ?? "open",
   }
   return {
     id: t.id,
@@ -237,6 +239,8 @@ export type TournamentSummary = {
   /** Prizes beyond money, e.g. "Trophy + $50 gift card". */
   prizeNote: string | null
   thirdPlaceMatch: boolean
+  /** Tour level: players rated in it or below may enter (null: Open). */
+  tier: TierKey | null
   /** An admin featured it at the top of the home page's list. */
   featured: boolean
   /** The game, format and mode it's played in, among others. Join details are only for registered players. */
@@ -303,6 +307,7 @@ async function summarize(rows: SummaryRow[], now: Date) {
       prizeCapMultiple: t.prizeCapMultiple,
       prizeNote: t.prizeNote,
       thirdPlaceMatch: t.thirdPlaceMatch,
+      tier: t.tier,
       featured: t.featuredAt !== null,
       rules: t.rules,
       host: t.host,

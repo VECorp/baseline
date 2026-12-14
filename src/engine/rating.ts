@@ -221,7 +221,10 @@ export function replayRatings(
     }
     const a = match.sideA.map(stateOf)
     const b = match.sideB.map(stateOf)
-    for (const [id, state] of [...match.sideA.map((id, i) => [id, a[i]] as const), ...match.sideB.map((id, i) => [id, b[i]] as const)]) {
+    for (const [id, state] of [
+      ...match.sideA.map((id, i) => [id, a[i]] as const),
+      ...match.sideB.map((id, i) => [id, b[i]] as const),
+    ]) {
       afterTimeAway(state, match.completedAt, startOf(id).deviation)
     }
     // Both sides are judged on where things stood before the match.

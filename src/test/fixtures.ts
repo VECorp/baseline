@@ -166,6 +166,7 @@ export async function createTournamentFor(
         payoutPlaces: payoutPlaces.map((value) => ({ value })),
         thirdPlaceMatch,
         drawMode: "strict",
+        tier: "open",
       },
       null,
       TZ,

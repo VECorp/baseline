@@ -78,6 +78,7 @@ function tournamentInput(formatId: string, modeId: string | null): TournamentInp
     payoutPlaces: [{ value: 100 }],
     thirdPlaceMatch: false,
     drawMode: "strict",
+    tier: "open",
   }
 }
 

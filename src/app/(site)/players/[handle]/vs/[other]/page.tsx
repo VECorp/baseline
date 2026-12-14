@@ -4,16 +4,19 @@ import { notFound, redirect } from "next/navigation"
 import { cache, Suspense } from "react"
 
 import { PlayerCardLink } from "@/components/player-card/player-card-link"
+import { winProbability } from "@/engine"
 import { HeadToHeadHeader } from "@/components/player/head-to-head-header"
 import { HeadToHeadPicker } from "@/components/player/head-to-head-picker"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDate, formatMoney, formatPoints, formatWinRate } from "@/lib/format"
+import { formatRating } from "@/lib/rating/tiers"
 import { winRate, type PlayerCardData } from "@/lib/players/card"
 import { cn } from "@/lib/utils"
 import { getHeadToHead, type MatchHistoryRow } from "@/server/queries/player-history"
 import { COUNTED_RESULTS } from "@/server/queries/player-stats"
 import { getPublicPlayer, listPlayerOptions, type PlayerOption } from "@/server/queries/players"
 import { getPlayerRanks, type PlayerRank } from "@/server/queries/rankings"
+import { getPlayerRatings, type PlayerRating } from "@/server/queries/ratings"
 import { getAppTimezone } from "@/server/queries/settings"
 
 const loadPlayer = cache((handle: string) => getPublicPlayer(handle))
@@ -64,8 +67,19 @@ async function HeadToHead({ params }: { params: PageProps<"/players/[handle]/vs/
     listPlayerOptions(),
   ])
   if (!a || !b) notFound()
-  const [h2h, ranks] = await Promise.all([getHeadToHead(a.userId, b.userId), getPlayerRanks([a.userId, b.userId])])
   const [aFirst, bFirst] = [firstName(a.card), firstName(b.card)]
+  const [h2h, ranks, ratings] = await Promise.all([
+    getHeadToHead(a.userId, b.userId),
+    getPlayerRanks([a.userId, b.userId]),
+    getPlayerRatings([a.userId, b.userId]),
+  ])
+  const [aRating, bRating] = [ratings.get(a.userId) ?? null, ratings.get(b.userId) ?? null]
+  // The rating's call on their next match: shown only once at least one of them has a rating from results.
+  const chance = aRating && bRating && (aRating.matches || bRating.matches) ? winProbability(aRating, bRating) : null
+  const prediction =
+    chance === null
+      ? null
+      : `${chance >= 0.5 ? aFirst : bFirst} is favored next time: ${Math.round(Math.max(chance, 1 - chance) * 100)}% to win, by Baseline Rating.`
   const summary = !h2h.matches.length
     ? "They haven't played each other yet."
     : h2h.wins === h2h.losses
@@ -80,7 +94,7 @@ async function HeadToHead({ params }: { params: PageProps<"/players/[handle]/vs/
         title="Head-to-head"
         players={[a.card, b.card]}
         record={h2h}
-        summary={summary}
+        summary={prediction ? `${summary} ${prediction}` : summary}
         picker={
           <HeadToHeadPicker
             key={`${a.handle}/${b.handle}`}
@@ -96,7 +110,11 @@ async function HeadToHead({ params }: { params: PageProps<"/players/[handle]/vs/
           <h2 id="compare-heading" className="text-lg font-semibold">
             Player comparison
           </h2>
-          <Comparison cards={[a.card, b.card]} ranks={[ranks.get(a.userId), ranks.get(b.userId)]} />
+          <Comparison
+            cards={[a.card, b.card]}
+            ranks={[ranks.get(a.userId), ranks.get(b.userId)]}
+            ratings={[aRating, bRating]}
+          />
         </section>
 
         <section aria-labelledby="h2h-matches-heading">
@@ -150,9 +168,11 @@ function leader(values: [number | null | undefined, number | null | undefined], 
 function Comparison({
   cards,
   ranks,
+  ratings,
 }: {
   cards: [PlayerCardData, PlayerCardData]
   ranks: [PlayerRank | undefined, PlayerRank | undefined]
+  ratings: [PlayerRating | null, PlayerRating | null]
 }) {
   const both = <T,>(pick: (card: PlayerCardData, i: 0 | 1) => T) => [pick(cards[0], 0), pick(cards[1], 1)] as [T, T]
   const rates = both((c) => winRate(c.stats))
@@ -167,6 +187,15 @@ function Comparison({
       values: both((_, i) => (ranks[i] ? formatPoints(ranks[i].points) : "-")),
       better: leader([ranks[0]?.points, ranks[1]?.points]),
     },
+    {
+      label: "Baseline Rating",
+      values: both((_, i) => {
+        const r = ratings[i]
+        return r ? `${formatRating(r.rating)}${r.provisional ? " (P)" : ""}` : "-"
+      }),
+      better: leader([ratings[0]?.rating, ratings[1]?.rating]),
+    },
+    { label: "Level", values: both((_, i) => ratings[i]?.tier.name ?? "-") },
     { label: "NTRP rating", values: both((c) => c.game?.rank ?? "-") },
     { label: "Age", values: both((c) => String(c.age)) },
     { label: "Plays", values: both((c) => c.game?.role ?? "-") },

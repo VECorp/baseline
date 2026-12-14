@@ -5,7 +5,10 @@ import type { ReactNode } from "react"
 import { formatPlacement, formatPoints, formatWinRate, pluralize } from "@/lib/format"
 import { winRate, yearsSince, type CardGame } from "@/lib/players/card"
 import type { GameStats } from "@/server/queries/player-history"
+import { RatingValue } from "@/components/rating/rating"
+import { tierRange } from "@/lib/rating/tiers"
 import type { PlayerRank } from "@/server/queries/rankings"
+import type { PlayerRating } from "@/server/queries/ratings"
 
 /**
  * A player's tennis as a pro tour's bio table: how they play on one side, their
@@ -15,6 +18,7 @@ export function GameStatsPanel({
   game,
   stats,
   rank,
+  rating,
   thisYear,
 }: {
   game: CardGame | null
@@ -22,10 +26,24 @@ export function GameStatsPanel({
   stats: GameStats | null
   /** Their place in the rankings, if they have ranking points. */
   rank: PlayerRank | undefined
+  /** Their Baseline Rating (where their profile starts them, before they've played). */
+  rating: PlayerRating | null
   thisYear: number
 }) {
   const years = game ? yearsSince(game.debutYear, thisYear) : 0
   const profile: [string, ReactNode][] = [
+    [
+      "Baseline Rating",
+      rating ? (
+        <Link href={"/leaderboards?metric=rating" as Route} className="underline-offset-4 hover:underline">
+          <RatingValue rating={rating.rating} provisional={rating.provisional} className="flex-row-reverse" />
+        </Link>
+      ) : (
+        "-"
+      ),
+    ],
+    ["Level", rating ? `${rating.tier.name} (${tierRange(rating.tier)})` : "-"],
+    ["Rating accuracy", rating ? (rating.matches ? `${rating.reliability}%` : "Starting rating") : "-"],
     ["NTRP rating", game?.rank ?? "Unrated"],
     ["Plays", game?.role ?? "-"],
     ["Backhand", game?.backhand ?? "-"],

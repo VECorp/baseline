@@ -34,6 +34,7 @@ import { streamKind } from "@/lib/tournaments/input"
 import { formatLabel } from "@/lib/tournaments/labels"
 import { prizeRuleFor, prizeSnapshot } from "@/lib/tournaments/prizes"
 import { seatCapacity, seatsTaken } from "@/lib/tournaments/registration-state"
+import { tierByKey, tierRange } from "@/lib/rating/tiers"
 import { cn } from "@/lib/utils"
 import { getTournamentBrackets } from "@/server/queries/brackets"
 import { getAppTimezone } from "@/server/queries/settings"
@@ -137,6 +138,11 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
             <span key="format">
               {t.rules.formatName}
               {isTeams ? ` · teams of ${t.rules.teamSize}` : ""}
+            </span>,
+            <span key="level" className="font-medium text-foreground">
+              {t.tier
+                ? `${tierByKey(t.tier).name} level · rated ${tierRange(tierByKey(t.tier))}`
+                : "Open to every level"}
             </span>,
             <span key="when" className="flex items-center gap-1.5">
               <LuCalendar className="size-3.5 shrink-0" aria-hidden /> {formatDateTime(t.startsAt, timezone)}

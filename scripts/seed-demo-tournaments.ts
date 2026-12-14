@@ -503,6 +503,7 @@ export async function seedDemoTournaments() {
           payoutPlaces: demo.payoutPlaces.map((value) => ({ value })),
           thirdPlaceMatch: demo.thirdPlaceMatch,
           drawMode: "tiered",
+          tier: "open",
         },
         runBy,
         timeZone,

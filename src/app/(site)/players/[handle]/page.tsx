@@ -26,6 +26,7 @@ import {
 } from "@/server/queries/player-history"
 import { getPublicPlayer } from "@/server/queries/players"
 import { getPlayerRanks } from "@/server/queries/rankings"
+import { getPlayerRating } from "@/server/queries/ratings"
 import { getAppTimezone } from "@/server/queries/settings"
 
 /** One lookup per request, shared by the metadata and the page. */
@@ -80,13 +81,14 @@ async function PlayerProfile({
   const [player, timezone] = await Promise.all([loadPlayer(handle), getAppTimezone()])
   if (!player) notFound()
   const allMatches = query.matches === "all"
-  const [gameStats, tournaments, matchHistory, opponents, teammates, ranks] = await Promise.all([
+  const [gameStats, tournaments, matchHistory, opponents, teammates, ranks, rating] = await Promise.all([
     getGameStats(player.userId),
     getTournamentHistory(player.userId),
     getMatchHistory(player.userId, allMatches ? undefined : RECENT_MATCHES),
     getOpponents(player.userId),
     getTeammates(player.userId),
     getPlayerRanks([player.userId]),
+    getPlayerRating(player.userId),
   ])
   const { card } = player
   const thisYear = new Date().getFullYear()
@@ -108,6 +110,7 @@ async function PlayerProfile({
         card={card}
         joined={formatDate(player.memberSince, timezone, { month: "short", year: "numeric" })}
         rank={ranks.get(player.userId)}
+        rating={rating}
         actions={
           <>
             <ShareCardDialog handle={player.handle} name={card.fullName} />
@@ -126,7 +129,13 @@ async function PlayerProfile({
               Tennis
             </h2>
             <div className="mt-4">
-              <GameStatsPanel game={card.game} stats={gameStats} rank={ranks.get(player.userId)} thisYear={thisYear} />
+              <GameStatsPanel
+                game={card.game}
+                stats={gameStats}
+                rank={ranks.get(player.userId)}
+                rating={rating}
+                thisYear={thisYear}
+              />
             </div>
           </section>
 

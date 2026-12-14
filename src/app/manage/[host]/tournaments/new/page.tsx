@@ -75,6 +75,7 @@ async function NewTournament({ params }: { params: PageProps<"/manage/[host]/tou
           prizeNote: "",
           thirdPlaceMatch: true,
           drawMode: "tiered",
+          tier: "open",
         }}
       />
     </>

@@ -29,6 +29,7 @@ import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { placeAmounts, playerPrizes, type PlayerPrizeLine } from "@/engine"
 import { formatMoney, ordinal } from "@/lib/format"
+import { TIERS, tierRange } from "@/lib/rating/tiers"
 import { manageTournamentPath } from "@/lib/hosts/paths"
 import { defaultModeId } from "@/lib/game/modes"
 import { tournamentInputSchema, type TournamentFormInput, type TournamentInput } from "@/lib/tournaments/input"
@@ -280,6 +281,29 @@ export function TournamentForm({
                   <FieldDescription>Semifinal losers play for 3rd. Without it, they tie for 3rd.</FieldDescription>
                 </FieldContent>
                 <Switch id="thirdPlaceMatch" checked={field.value} onCheckedChange={field.onChange} />
+              </Field>
+            )}
+          />
+          <Controller
+            control={control}
+            name="tier"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="tier">Level</FieldLabel>
+                <NativeSelect id="tier" value={field.value} onChange={field.onChange} aria-invalid={fieldState.invalid}>
+                  <NativeSelectOption value="open">Open (anyone)</NativeSelectOption>
+                  {TIERS.map((tier) => (
+                    <NativeSelectOption key={tier.key} value={tier.key}>
+                      {tier.name} ({tierRange(tier)})
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+                <FieldDescription>
+                  {field.value === "open"
+                    ? "Anyone can sign up, whatever their Baseline Rating."
+                    : "Players rated at this level or below can sign up. Stronger players can't."}
+                </FieldDescription>
+                <FieldError errors={[fieldState.error]} />
               </Field>
             )}
           />

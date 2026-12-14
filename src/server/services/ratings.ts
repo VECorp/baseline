@@ -110,3 +110,14 @@ export async function replayGameRatings(tx: Executor, gameId: string, now: Date)
 export async function replayAllRatings(tx: Executor, now: Date) {
   for (const { id } of await tx.select({ id: games.id }).from(games)) await replayGameRatings(tx, id, now)
 }
+
+/** One player's Baseline Rating now: from results, else where their profile starts them (null without a profile). */
+export async function ratingFor(tx: Executor, gameId: string, userId: string, now: Date): Promise<number | null> {
+  const [row] = await tx
+    .select({ rating: playerRatings.rating })
+    .from(playerRatings)
+    .where(and(eq(playerRatings.gameId, gameId), eq(playerRatings.userId, userId)))
+    .limit(1)
+  if (row) return row.rating
+  return (await startingRatings(tx, gameId, [userId], now)).get(userId)?.rating ?? null
+}

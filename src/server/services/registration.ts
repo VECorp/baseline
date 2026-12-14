@@ -20,7 +20,9 @@ import { ageOn } from "@/lib/players/profile-input"
 import { randomSuffix } from "@/lib/slug"
 import { formatLabel } from "@/lib/tournaments/labels"
 import { canFit } from "@/lib/tournaments/registration-state"
+import { canEnterTier, formatRating, tierByKey, tierRange, type TierKey } from "@/lib/rating/tiers"
 import { ActionError } from "@/server/errors"
+import { ratingFor } from "./ratings"
 import { manualHoldUntil, manualMethodsOf, newPaymentReference } from "@/lib/payments/manual"
 import { loadPaymentOptions } from "@/server/payments/options"
 import { getPaymentProvider } from "@/server/payments/provider"
@@ -92,17 +94,27 @@ export async function profileSnapshotFor(tx: Executor, userId: string): Promise<
 
 /**
  * What a player needs before they can take a spot (or wait for one): a finished profile with
- * a rating that an admin approved, and old enough. Returns the profile data frozen onto the registration.
+ * a rating that an admin approved, old enough, and a Baseline Rating no higher than the
+ * tournament's level. Returns the profile data frozen onto the registration.
  */
 export async function assertCanRegister(
   tx: Executor,
   userId: string,
-  t: { rules: { gameName: string; minAge: number } },
+  t: { gameId: string; tier: TierKey | null; rules: { gameName: string; minAge: number } },
   now: Date
 ) {
   const snapshot = await profileSnapshotFor(tx, userId)
   if (ageOn(snapshot.birthDate, now) < t.rules.minAge) {
     throw new ActionError(`${t.rules.gameName} tournaments are ${t.rules.minAge}+.`)
+  }
+  if (t.tier) {
+    const rating = await ratingFor(tx, t.gameId, userId, now)
+    if (rating !== null && !canEnterTier(rating, t.tier)) {
+      const tier = tierByKey(t.tier)
+      throw new ActionError(
+        `This is a ${tier.name} tournament, for players rated ${tierRange(tier)}. Your Baseline Rating is ${formatRating(rating)}, so look for one at your level.`
+      )
+    }
   }
   return snapshot
 }

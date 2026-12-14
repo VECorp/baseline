@@ -5,6 +5,8 @@ import { LuBadgeCheck } from "react-icons/lu"
 import { StatusChip } from "@/components/tournaments/tournament-cover"
 import { dateParts, formatMoney } from "@/lib/format"
 import { formatLabel } from "@/lib/tournaments/labels"
+import { TierLabel } from "@/components/rating/rating"
+import { tierByKey } from "@/lib/rating/tiers"
 import { prizeSnapshot } from "@/lib/tournaments/prizes"
 import { seatCapacity, seatsTaken } from "@/lib/tournaments/registration-state"
 import { cn } from "@/lib/utils"
@@ -85,6 +87,7 @@ function TournamentRow({ tournament: t, timezone }: { tournament: TournamentSumm
         </span>
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5 text-xs text-muted-foreground">
           <StatusChip state={t.state} />
+          {t.tier ? <TierLabel tier={tierByKey(t.tier)} className="text-foreground" /> : null}
           <HostByline host={t.host} />
         </span>
       </span>

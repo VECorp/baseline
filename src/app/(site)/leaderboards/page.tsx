@@ -5,6 +5,7 @@ import { LuArrowDown, LuArrowUp, LuChevronDown } from "react-icons/lu"
 import { z } from "zod"
 
 import { PlayerAvatar } from "@/components/player/player-avatar"
+import { RatingValue, TierLabel } from "@/components/rating/rating"
 import { Hero } from "@/components/site/hero"
 import { LinkTabs } from "@/components/site/link-tabs"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
@@ -13,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatMoney, formatPoints, formatWinRate } from "@/lib/format"
 import type { CardTheme } from "@/lib/players/profile-input"
 import { BEST_RESULTS, RANKING_WEEKS, ROUND_SHARES, WINNER_POINTS } from "@/lib/rankings"
+import { formatRating, TIERS } from "@/lib/rating/tiers"
 import { cn } from "@/lib/utils"
 import {
   getLeaderboard,
@@ -25,16 +27,17 @@ import {
 } from "@/server/queries/leaderboards"
 import { getRankings, type RankingRow } from "@/server/queries/rankings"
 import { getGame } from "@/server/queries/game"
+import { getRatingBoard, type RatingBoardRow } from "@/server/queries/ratings"
 import { getAppTimezone } from "@/server/queries/settings"
 
 export const metadata: Metadata = {
   title: "Leaderboards",
   description:
-    "Tennis rankings, plus the most wins, best win percentages, most titles and biggest winnings on Baseline.",
+    "Tennis rankings and Baseline Ratings, plus the most wins, best win percentages, most titles and biggest winnings on Baseline.",
 }
 
-/** Ranking points come first (and are the default); the rest are stat boards. */
-const BOARDS = ["points", ...LEADERBOARD_METRICS] as const
+/** Ranking points come first (and are the default), then the Baseline Rating; the rest are stat boards. */
+const BOARDS = ["points", "rating", ...LEADERBOARD_METRICS] as const
 type Board = (typeof BOARDS)[number]
 
 const querySchema = z.object({
@@ -48,6 +51,7 @@ type Query = z.infer<typeof querySchema>
 
 const BOARD_LABELS: Record<Board, { tab: string; short: string; column: string }> = {
   points: { tab: "Rankings", short: "Rankings", column: "Points" },
+  rating: { tab: "Baseline Rating", short: "Rating", column: "Rating" },
   wins: { tab: "Most wins", short: "Wins", column: "Wins" },
   win_rate: { tab: "Best win %", short: "Win %", column: "Win %" },
   titles: { tab: "Most titles", short: "Titles", column: "Titles" },
@@ -60,7 +64,7 @@ function hrefFor(query: Query, change: Partial<Query>): Route {
   const search = new URLSearchParams()
   if (next.metric !== "points") search.set("metric", next.metric)
   if (next.metric === "points" && next.format) search.set("format", next.format)
-  if (next.metric !== "points" && next.period !== "all") search.set("period", next.period)
+  if (next.metric !== "points" && next.metric !== "rating" && next.period !== "all") search.set("period", next.period)
   const qs = search.toString()
   return (qs ? `/leaderboards?${qs}` : "/leaderboards") as Route
 }
@@ -150,6 +154,26 @@ async function Boards({ searchParams }: { searchParams: PageProps<"/leaderboards
     )
   }
 
+  if (query.metric === "rating") {
+    const rows = await getRatingBoard()
+    return (
+      <div className="flex flex-col gap-3">
+        {tabs}
+        <HowRatingWorks />
+        {rows.length ? (
+          <RatingTable rows={rows} />
+        ) : (
+          <Empty className="mt-2 border">
+            <EmptyHeader>
+              <EmptyTitle>No ratings yet</EmptyTitle>
+              <EmptyDescription>Ratings appear once players have finished a match.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
+      </div>
+    )
+  }
+
   const metric = query.metric
   const timeZone = await getAppTimezone()
   const rows = await getLeaderboard({ metric, period: query.period, timeZone })
@@ -225,6 +249,89 @@ function formatValue(metric: LeaderboardMetric, row: LeaderboardRow) {
   if (metric === "win_rate") return formatWinRate(row.value)
   if (metric === "winnings") return formatMoney(row.value)
   return String(row.value)
+}
+
+/** The rating in brief, with the levels a click away. */
+function HowRatingWorks() {
+  return (
+    <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+      <p className="text-pretty">
+        A rating from 1.00 to 16.00 built from every win and loss. It starts from your NTRP level and years playing, and
+        gets more accurate with each match.
+      </p>
+      <details className="group rounded-lg border bg-card">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-2.5 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+          How the rating works
+          <LuChevronDown
+            className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+            aria-hidden
+          />
+        </summary>
+        <div className="grid gap-x-8 gap-y-4 border-t px-4 py-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2 text-pretty">
+            <p>
+              Beating a higher-rated player moves you up more than beating a lower-rated one, and losing to one costs
+              less. Walkovers and forfeits don&apos;t count.
+            </p>
+            <p>
+              New ratings move fast and are marked provisional for about five matches. Time away makes a rating a little
+              less certain, so your first matches back count a bit more.
+            </p>
+          </div>
+          <PointsTable
+            caption="Levels"
+            head={["Level", "Rating"]}
+            rows={TIERS.map((t) => [
+              t.name,
+              t.below === null ? `${formatRating(t.min)}+` : `${formatRating(t.min)}-${formatRating(t.below - 0.01)}`,
+            ])}
+          />
+        </div>
+        <p className="border-t px-4 py-3 text-pretty">
+          Tournaments can be set to a level: you can enter one at your level or above, never below it.
+        </p>
+      </details>
+    </div>
+  )
+}
+
+function RatingTable({ rows }: { rows: RatingBoardRow[] }) {
+  return (
+    <div className="mt-2 overflow-hidden rounded-lg border bg-card">
+      <Table aria-label="Baseline Rating">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="w-16 pl-4">Rank</TableHead>
+            <TableHead>Player</TableHead>
+            <TableHead className="hidden sm:table-cell">Level</TableHead>
+            <TableHead className="hidden text-right sm:table-cell">Record</TableHead>
+            <TableHead className="pr-4 text-right">Rating</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.userId}>
+              <TableCell className="pl-4">
+                <Rank rank={row.rank} />
+              </TableCell>
+              <TableCell>
+                <PlayerLink row={row} />
+              </TableCell>
+              <TableCell className="hidden sm:table-cell">
+                <TierLabel tier={row.tier} />
+              </TableCell>
+              <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
+                {row.wins}-{row.losses}
+              </TableCell>
+              <TableCell className="pr-4 text-right">
+                <RatingValue rating={row.rating} provisional={row.provisional} className="flex-row-reverse" />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
 }
 
 /** The ranking rules in brief, with the full points table a click away. */
