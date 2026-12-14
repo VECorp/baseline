@@ -40,6 +40,7 @@ export function MarketCard({
   const [picked, setPicked] = useState<0 | 1 | null>(null)
   const [stake, setStake] = useState(50)
   const [pending, startTransition] = useTransition()
+  const [error, setError] = useState<string | null>(null)
   const { match, pools, pickers, mine, blocked } = market
   const total = pools[0] + pools[1]
   const chances = crowdChance(pools[0], pools[1])
@@ -53,10 +54,11 @@ export function MarketCard({
     startTransition(async () => {
       const result = await predict({ matchId: match.id, entryId: pickedSide.entryId, stake: amount })
       if (!result.ok) {
-        toast.error(result.error)
+        setError(result.error)
         router.refresh()
         return
       }
+      setError(null)
       toast.success(`${amount} points on ${pickedSide.name}.`)
       setPicked(null)
       router.refresh()
@@ -73,10 +75,13 @@ export function MarketCard({
             key={i}
             side={match.sides[i]}
             chance={chances[i]}
-            pays={multiplierIfAdded(amount, pools[i], total)}
+            pays={total ? multiplierIfAdded(amount, pools[i], total) : null}
             selected={picked === i}
             disabled={!canPick || pending}
-            onClick={() => setPicked(picked === i ? null : i)}
+            onClick={() => {
+              setError(null)
+              setPicked(picked === i ? null : i)
+            }}
           />
         ))}
       </div>
@@ -120,6 +125,11 @@ export function MarketCard({
             </span>{" "}
             back. It moves as others pick.
           </p>
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
           <div className="flex gap-2">
             <Button
               size="lg"
@@ -176,7 +186,8 @@ function SideButton({
 }: {
   side: LiveSideView | null
   chance: number
-  pays: number
+  /** What a pick pays now, or null before anyone has picked. */
+  pays: number | null
   selected: boolean
   disabled: boolean
   onClick: () => void
@@ -195,7 +206,9 @@ function SideButton({
       )}
     >
       {/* The crowd's chance, as a quiet bar behind the row. */}
-      <span aria-hidden className="absolute inset-y-0 left-0 bg-primary/8" style={{ width: `${chance}%` }} />
+      {pays !== null ? (
+        <span aria-hidden className="absolute inset-y-0 left-0 bg-primary/8" style={{ width: `${chance}%` }} />
+      ) : null}
       <PlayerAvatar
         name={member?.fullName ?? side.name}
         photoUrl={member?.photoUrl ?? null}
@@ -203,7 +216,9 @@ function SideButton({
       />
       <span className="relative min-w-0 flex-1">
         <span className="block truncate font-medium">{side.name}</span>
-        <span className="block text-xs text-muted-foreground tabular-nums">Pays {formatX(pays)}</span>
+        {pays !== null ? (
+          <span className="block text-xs text-muted-foreground tabular-nums">Pays {formatX(pays)}</span>
+        ) : null}
       </span>
       <span className="relative text-lg font-semibold tabular-nums">{chance}%</span>
     </button>

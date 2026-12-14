@@ -18,7 +18,7 @@ import type { MyPickView, PointsView } from "@/lib/predictions/view"
 import { cn } from "@/lib/utils"
 import { getMyPoints, getMyPredictions, getOpenMarkets, getPredictionLeaders } from "@/server/queries/predictions"
 import { getAppTimezone } from "@/server/queries/settings"
-import { getCurrentUser, signInPath } from "@/server/session"
+import { getCurrentUser, signInPath, type SessionUser } from "@/server/session"
 
 export const metadata: Metadata = {
   title: "Predict",
@@ -79,7 +79,7 @@ async function Predict({ searchParams }: { searchParams: PageProps<"/predict">["
       />
       {tab === "matches" ? (
         <Matches
-          viewerId={viewer?.id ?? null}
+          viewer={viewer}
           balance={points?.balance ?? null}
           timezone={timezone}
           signInHref={signInPath(here)}
@@ -151,17 +151,17 @@ function metaFor(match: LiveMatchView, timezone: string) {
 }
 
 async function Matches({
-  viewerId,
+  viewer,
   balance,
   timezone,
   signInHref,
 }: {
-  viewerId: string | null
+  viewer: SessionUser | null
   balance: number | null
   timezone: string
   signInHref: Route
 }) {
-  const markets = await getOpenMarkets(viewerId)
+  const markets = await getOpenMarkets(viewer)
   if (!markets.length) {
     return (
       <Empty className="border">

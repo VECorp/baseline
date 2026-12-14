@@ -16,6 +16,7 @@ import {
   user,
 } from "@/lib/db/schema"
 import type { LeaderRow, MarketView, MyPickView, PointsView } from "@/lib/predictions/view"
+import { hasConfirmedEmail } from "@/server/confirm-email"
 import { matchColumns, viewsFor } from "@/server/queries/live-scores"
 import { pointsFor, settle, loadMarkets } from "@/server/services/predictions"
 
@@ -23,7 +24,8 @@ import { pointsFor, settle, loadMarkets } from "@/server/services/predictions"
  * Matches taking predictions: both players known, not started, not decided,
  * in a published bracket. Soonest first.
  */
-export async function getOpenMarkets(viewerId: string | null): Promise<MarketView[]> {
+export async function getOpenMarkets(viewer: { id: string; emailVerified: boolean } | null): Promise<MarketView[]> {
+  const viewerId = viewer?.id ?? null
   await io()
   const rows = await db
     .select(matchColumns)
@@ -86,7 +88,13 @@ export async function getOpenMarkets(viewerId: string | null): Promise<MarketVie
       pools: [pool(a), pool(b)],
       pickers: new Set(current.map((p) => p.userId)).size,
       mine: viewerId ? [pool(a, viewerId), pool(b, viewerId)] : [0, 0],
-      blocked: !viewerId ? "Sign in to predict." : inIt ? "You're playing in this match." : null,
+      blocked: !viewer
+        ? "Sign in to predict."
+        : inIt
+          ? "You're playing in this match."
+          : !hasConfirmedEmail(viewer)
+            ? "Confirm your email to predict."
+            : null,
     }
   })
 }
