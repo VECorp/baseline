@@ -17,7 +17,8 @@ import { entries } from "@/lib/db/schema"
 import { pluralize } from "@/lib/format"
 import { ActionError } from "@/server/errors"
 import { assertRevision, loadBracketState, lockTournament, logDivisionEvent, saveBracketState } from "./bracket-store"
-import { rebuildDivisionDerived, replayGameRatings } from "./derived"
+import { rebuildDivisionDerived } from "./derived"
+import { replayGameRatings } from "./ratings"
 import { matchLabels, shortLabelFor } from "./match-labels"
 
 const HOW: Record<RecordedResult["type"], string> = {

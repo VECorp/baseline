@@ -5,19 +5,14 @@ import { and, asc, count, eq, inArray, isNotNull, ne, sql } from "drizzle-orm"
 import {
   allocatePayouts,
   computePlacements,
-  countsForRating,
   placeAmounts,
   playerPrizes,
-  profileScore,
-  replayRatings,
   resolve,
   type PayoutLine,
   type PayoutStructure,
   type PlacementGroup,
-  type RatedMatch,
 } from "@/engine"
 import { db, type Executor } from "@/lib/db"
-import { toEngineMatchmaking } from "@/lib/game/matchmaking"
 import { prizeRuleFor } from "@/lib/tournaments/prizes"
 import {
   bracketSlots,
@@ -29,12 +24,7 @@ import {
   payoutPlaces,
   payouts,
   placements,
-  playerProfiles,
-  playerRatings,
-  playerGames,
   registrations,
-  skillLevels,
-  games,
   tournaments,
 } from "@/lib/db/schema"
 import { buildState } from "./bracket-store"
@@ -269,89 +259,6 @@ export async function syncTournamentStatus(tx: Executor, tournamentId: string, n
       .set({ status: next, completedAt: next === "completed" ? now : null })
       .where(eq(tournaments.id, tournamentId))
   }
-}
-
-/**
- * Replays every rated match in the game to rebuild Elo from scratch. Each
- * player starts from their current profile rating. Fast at community scale.
- */
-export async function replayGameRatings(tx: Executor, gameId: string, now: Date) {
-  const rows = await tx
-    .select({
-      matchId: matchParticipants.matchId,
-      userId: matchParticipants.userId,
-      entryId: matchParticipants.entryId,
-      won: matchParticipants.won,
-      resultType: matchParticipants.resultType,
-      completedAt: matchParticipants.completedAt,
-    })
-    .from(matchParticipants)
-    .where(eq(matchParticipants.gameId, gameId))
-    .orderBy(asc(matchParticipants.completedAt), asc(matchParticipants.matchId))
-
-  const byMatch = new Map<string, typeof rows>()
-  for (const r of rows) byMatch.set(r.matchId, [...(byMatch.get(r.matchId) ?? []), r])
-  const history: RatedMatch[] = []
-  for (const [matchId, list] of byMatch) {
-    const type = list[0].resultType
-    if (!countsForRating(type)) continue
-    const winners = list.filter((r) => r.won)
-    const losers = list.filter((r) => !r.won)
-    if (!winners.length || !losers.length) continue
-    history.push({
-      matchId,
-      completedAt: list[0].completedAt.toISOString(),
-      sideA: winners.map((r) => r.userId),
-      sideB: losers.map((r) => r.userId),
-      winner: "A",
-      type,
-    })
-  }
-
-  const userIds = [...new Set(rows.map((r) => r.userId))]
-  await tx.delete(playerRatings).where(eq(playerRatings.gameId, gameId))
-  if (!userIds.length) return
-
-  // Starting point: each player's current profile rating (rank and experience).
-  const [game] = await tx.select({ matchmaking: games.matchmaking }).from(games).where(eq(games.id, gameId)).limit(1)
-  const profiles = await tx
-    .select({
-      userId: playerProfiles.userId,
-      birthDate: playerProfiles.birthDate,
-      debutYear: playerGames.debutYear,
-      skillRank: skillLevels.rank,
-    })
-    .from(playerProfiles)
-    .leftJoin(playerGames, and(eq(playerGames.userId, playerProfiles.userId), eq(playerGames.gameId, gameId)))
-    .leftJoin(skillLevels, eq(skillLevels.id, playerGames.skillLevelId))
-    .where(inArray(playerProfiles.userId, userIds))
-  const [{ levels }] = await tx.select({ levels: count() }).from(skillLevels).where(eq(skillLevels.gameId, gameId))
-  const config = toEngineMatchmaking(game.matchmaking)
-  const initial = new Map(
-    profiles.map((p) => [
-      p.userId,
-      profileScore(
-        {
-          userId: p.userId,
-          skillRank: p.skillRank,
-          skillLevels: Math.max(levels, 1),
-          debutYear: p.debutYear,
-          birthDate: p.birthDate,
-        },
-        config,
-        now
-      ).rating,
-    ])
-  )
-  const replayed = replayRatings(history, initial)
-  const values = [...replayed.entries()].map(([userId, state]) => ({
-    userId,
-    gameId,
-    rating: state.rating,
-    ratedMatches: state.matches,
-    updatedAt: now,
-  }))
-  if (values.length) await tx.insert(playerRatings).values(values)
 }
 
 /** Rebuilds every bracket with results in a tournament (e.g. after a refund changes a prize pool). */

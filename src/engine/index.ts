@@ -7,10 +7,7 @@ export { hashString, mulberry32, seededShuffle, tieBreakKey } from "./random"
 export {
   ATTR_KEYS,
   EXPERIENCE_CAP_YEARS,
-  RESULTS_HALF_WEIGHT_MATCHES,
-  blendStrength,
   experienceScale,
-  profileRatingFromPrior,
   profileScore,
   scorePlayers,
   teamStrength,
@@ -22,15 +19,23 @@ export {
   type Strength,
 } from "./strength"
 export {
-  DEFAULT_ELO_CONFIG,
-  DEFAULT_RATING,
+  DEFAULT_START,
+  MIN_DEVIATION,
+  PROVISIONAL_DEVIATION,
+  RATING_MAX,
+  RATING_MIN,
+  START_DEVIATION,
+  UNKNOWN_DEVIATION,
   countsForRating,
-  expectedScore,
+  isProvisional,
+  reliability,
   replayRatings,
-  type EloConfig,
+  startingRating,
+  winProbability,
   type RatedMatch,
   type RatingState,
-} from "./elo"
+  type StartingRating,
+} from "./rating"
 export { bracketSizeFor, drawLabels, isPowerOfTwo, seedOrder, seedTier } from "./bracket/seeding"
 export {
   computePlacements,

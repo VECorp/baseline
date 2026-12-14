@@ -284,7 +284,12 @@ export const matchParticipants = pgTable(
   ]
 )
 
-/** Elo per player, replayed from match history (derived). */
+/**
+ * The Baseline Rating per player (Glicko-2 on a 1-16 scale), replayed from
+ * match history (derived; see src/engine/rating.ts). Players who haven't
+ * played a rated match yet have no row: their rating is where their profile
+ * starts them.
+ */
 export const playerRatings = pgTable(
   "player_ratings",
   {
@@ -295,7 +300,13 @@ export const playerRatings = pgTable(
       .notNull()
       .references(() => games.id, { onDelete: "cascade" }),
     rating: real().notNull(),
+    /** One standard deviation of doubt, in rating points; it shrinks as they play. */
+    deviation: real().notNull(),
+    volatility: real().notNull(),
     ratedMatches: integer().notNull().default(0),
+    wins: integer().notNull().default(0),
+    losses: integer().notNull().default(0),
+    lastPlayedAt: timestamptz(),
     updatedAt: timestamptz().notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.gameId] })]

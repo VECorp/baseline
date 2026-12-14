@@ -9,9 +9,10 @@
  */
 import "./load-env"
 
-import { pool } from "@/lib/db"
+import { db, pool } from "@/lib/db"
 import { GAME } from "@/lib/game/tennis"
 import { ensureBaseline } from "@/server/services/baseline"
+import { replayAllRatings } from "@/server/services/ratings"
 
 async function main() {
   await ensureBaseline()
@@ -29,6 +30,10 @@ async function main() {
     const { seedDemoNews } = await import("./seed-demo-news")
     await seedDemoNews()
   }
+
+  // Ratings are derived from results, so rebuilding them is always safe (and needed after a rating migration).
+  await db.transaction((tx) => replayAllRatings(tx, new Date()))
+  console.log("= Baseline Ratings rebuilt from results")
 }
 
 main()

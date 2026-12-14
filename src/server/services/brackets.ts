@@ -90,7 +90,7 @@ export async function generateBrackets(
     const flags: (typeof engineFlags.$inferInsert)[] = []
     const flag = (f: Omit<typeof engineFlags.$inferInsert, "tournamentId">) => flags.push({ tournamentId: t.id, ...f })
 
-    // Strength: profile snapshot blended with Elo from results.
+    // Strength: the Baseline Rating, or where the profile snapshot starts a player who has not played yet.
     const ratingRows = regs.length
       ? await tx
           .select()
@@ -105,7 +105,7 @@ export async function generateBrackets(
             )
           )
       : []
-    const ratings = new Map<string, RatingState>(
+    const ratings = new Map<string, Pick<RatingState, "rating" | "matches">>(
       ratingRows.map((r) => [r.userId, { rating: r.rating, matches: r.ratedMatches }])
     )
     const strengths = new Map(

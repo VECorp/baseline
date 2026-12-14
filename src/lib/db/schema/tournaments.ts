@@ -30,6 +30,7 @@ export const payoutKind = pgEnum("payout_kind", ["fixed", "percent"])
 export const bracketFormat = pgEnum("bracket_format", ["single_elim", "double_elim", "round_robin"])
 export const drawMode = pgEnum("draw_mode", ["strict", "tiered"])
 /** Who canceled it: its host, an admin, or nobody (the host never checked in). */
+export const tournamentTier = pgEnum("tournament_tier", ["futures", "challenger", "tour", "masters"])
 export const cancelKind = pgEnum("cancel_kind", ["host", "admin", "no_show"])
 
 /**
@@ -72,6 +73,8 @@ export const tournaments = pgTable(
     coverUrl: text(),
     coverKey: text(),
     status: tournamentStatus().notNull().default("draft"),
+    /** Tour level: only players rated in it or below may enter. Null is Open, for everyone. */
+    tier: tournamentTier(),
     startsAt: timestamptz().notNull(),
     /** Where to play (e.g. the courts and a check-in time), shown only to registered players. */
     venueDetails: text().notNull(),

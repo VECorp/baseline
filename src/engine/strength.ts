@@ -3,12 +3,11 @@
  *
  * A profile prior (0..1) comes from profile attributes, each mapped onto a
  * FIXED range so an attribute that is flat across a pool just adds a constant
- * (instead of being blown up the way a pool z-score would be). As a player
- * accumulates rated matches, their Elo rating blends in:
- *
- *   strength = (1 - a) * profileRating + a * elo,  a = n / (n + 6)
+ * (instead of being blown up the way a pool z-score would be). The prior sets
+ * where a player's Baseline Rating starts (rating.ts); once they've played,
+ * their rating from results is their strength.
  */
-import type { RatingState } from "./elo"
+import { startingRating, type RatingState } from "./rating"
 import { EngineError, type UserId, type Warning } from "./types"
 
 export type AttrKey = "skill" | "experience"
@@ -23,9 +22,6 @@ export interface MatchmakingConfig {
 export const EXPERIENCE_CAP_YEARS = 20
 
 const EXPERIENCE_RANGE: [number, number] = [0, Math.log2(1 + EXPERIENCE_CAP_YEARS)]
-
-/** Matches needed for results to carry half the weight of the blended strength. */
-export const RESULTS_HALF_WEIGHT_MATCHES = 6
 
 export interface ProfileInput {
   userId: UserId
@@ -43,8 +39,10 @@ export interface ProfileScore {
   userId: UserId
   /** Weighted profile score, 0..1 (0.5 when nothing usable is known). */
   prior: number
-  /** The prior on the Elo scale: 600..1400. */
+  /** Where their Baseline Rating starts, on the 1-16 scale. */
   rating: number
+  /** How unsure that start is, in rating points (wider without an NTRP level). */
+  deviation: number
   /** Each attribute's normalized contribution, 0..1, for attributes that were used. */
   normalized: Partial<Record<AttrKey, number>>
   /** Weighted attributes that had no (valid) value. */
@@ -54,11 +52,10 @@ export interface ProfileScore {
 
 export interface Strength {
   userId: UserId
-  /** Seeding strength on the Elo scale. */
+  /** Seeding strength: the Baseline Rating (1-16). */
   value: number
+  /** Where the profile alone would put them. */
   profileRating: number
-  /** How much of `value` comes from results (0..1). */
-  alpha: number
   ratedMatches: number
   missing: AttrKey[]
 }
@@ -78,10 +75,6 @@ export function yearsOfExperience(debutYear: number, asOf: Date): number {
 /** Experience on the log scale used for strength. */
 export function experienceScale(years: number): number {
   return Math.log2(1 + Math.max(0, years))
-}
-
-export function profileRatingFromPrior(prior: number): number {
-  return 1000 + 800 * (prior - 0.5)
 }
 
 const scaled = (value: number, [lo, hi]: [number, number]) => clamp01((value - lo) / (hi - lo))
@@ -151,36 +144,25 @@ export function profileScore(player: ProfileInput, config: MatchmakingConfig, as
   }
 
   const prior = totalWeight > 0 ? weightedSum / totalWeight : 0.5
-  return { userId: player.userId, prior, rating: profileRatingFromPrior(prior), normalized, missing, warnings }
+  const start = startingRating(prior, raw.skill !== undefined)
+  return { userId: player.userId, prior, ...start, normalized, missing, warnings }
 }
 
-/** Blends a profile rating with an Elo rating: results get weight n / (n + halfWeightMatches). */
-export function blendStrength(
-  profileRating: number,
-  rating: RatingState | null | undefined,
-  halfWeightMatches = RESULTS_HALF_WEIGHT_MATCHES
-): { value: number; alpha: number } {
-  if (!rating || rating.matches <= 0) return { value: profileRating, alpha: 0 }
-  const alpha = rating.matches / (rating.matches + halfWeightMatches)
-  return { value: (1 - alpha) * profileRating + alpha * rating.rating, alpha }
-}
-
-/** Scores players for seeding, blending in Elo ratings where available. */
+/** Scores players for seeding: their Baseline Rating once they've played, else where their profile starts them. */
 export function scorePlayers(
   players: readonly ProfileInput[],
   config: MatchmakingConfig,
   asOf: Date,
-  ratings: ReadonlyMap<UserId, RatingState> = new Map()
+  ratings: ReadonlyMap<UserId, Pick<RatingState, "rating" | "matches">> = new Map()
 ): Strength[] {
   return players.map((player) => {
     const profile = profileScore(player, config, asOf)
     const rating = ratings.get(player.userId)
-    const blended = blendStrength(profile.rating, rating)
+    const rated = rating !== undefined && rating.matches > 0
     return {
       userId: player.userId,
-      value: blended.value,
+      value: rated ? rating.rating : profile.rating,
       profileRating: profile.rating,
-      alpha: blended.alpha,
       ratedMatches: rating?.matches ?? 0,
       missing: profile.missing,
     }

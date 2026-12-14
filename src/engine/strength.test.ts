@@ -1,7 +1,6 @@
 import fc from "fast-check"
 import { describe, expect, it } from "vitest"
 import {
-  blendStrength,
   EXPERIENCE_CAP_YEARS,
   experienceScale,
   profileScore,
@@ -32,10 +31,10 @@ describe("profileScore", () => {
     const score = profileScore(player({ skillRank: 2 }), config({ experience: 0 }), asOf)
     expect(score.normalized.skill).toBe(1)
     expect(score.prior).toBe(1)
-    expect(score.rating).toBe(1400)
+    expect(score.rating).toBe(10.5)
     const lowest = profileScore(player({ skillRank: 0 }), config({ experience: 0 }), asOf)
     expect(lowest.prior).toBe(0)
-    expect(lowest.rating).toBe(600)
+    expect(lowest.rating).toBe(3)
   })
 
   it("an attribute that is flat across players does not change their order", () => {
@@ -85,7 +84,7 @@ describe("profileScore", () => {
   it("is neutral when nothing usable is weighted", () => {
     const zero = config({ skill: 0, experience: 0 })
     expect(profileScore(player(), zero, asOf).prior).toBe(0.5)
-    expect(profileScore(player(), zero, asOf).rating).toBe(1000)
+    expect(profileScore(player(), zero, asOf).rating).toBe(6.75)
     const allMissing = profileScore(player({ skillRank: null, debutYear: null }), config(), asOf)
     expect(allMissing.prior).toBe(0.5)
     expect(allMissing.missing).toEqual(["skill", "experience"])
@@ -133,8 +132,8 @@ describe("profileScore", () => {
           for (const score of [a, b]) {
             expect(score.prior).toBeGreaterThanOrEqual(0)
             expect(score.prior).toBeLessThanOrEqual(1)
-            expect(score.rating).toBeGreaterThanOrEqual(600)
-            expect(score.rating).toBeLessThanOrEqual(1400)
+            expect(score.rating).toBeGreaterThanOrEqual(3)
+            expect(score.rating).toBeLessThanOrEqual(10.5)
           }
         }
       )
@@ -154,12 +153,6 @@ describe("helpers", () => {
     expect(yearsOfExperience(2020, asOf)).toBe(6)
     expect(yearsOfExperience(2026, asOf)).toBe(0)
     expect(yearsOfExperience(2030, asOf)).toBe(0)
-  })
-
-  it("blendStrength gives results half the weight after 6 matches", () => {
-    expect(blendStrength(1200, null)).toEqual({ value: 1200, alpha: 0 })
-    expect(blendStrength(1200, { rating: 1000, matches: 6 })).toEqual({ value: 1100, alpha: 0.5 })
-    expect(blendStrength(1200, { rating: 1000, matches: 30 }).alpha).toBeGreaterThan(0.8)
   })
 
   it("teamStrength is the mean", () => {
@@ -192,15 +185,18 @@ describe("scorePlayers", () => {
     )
   })
 
-  it("blends in Elo ratings", () => {
-    const [scored] = scorePlayers(
-      [player({ userId: "u1" })],
+  it("uses the rating from results once a player has played, else where their profile starts them", () => {
+    const [rated, fresh] = scorePlayers(
+      [player({ userId: "u1" }), player({ userId: "u2" })],
       config(),
       asOf,
-      new Map([["u1", { rating: 900, matches: 6 }]])
+      new Map([
+        ["u1", { rating: 9.25, matches: 6 }],
+        ["u2", { rating: 12, matches: 0 }],
+      ])
     )
-    expect(scored.alpha).toBe(0.5)
-    expect(scored.value).toBeCloseTo((scored.profileRating + 900) / 2)
-    expect(scored.ratedMatches).toBe(6)
+    expect(rated.value).toBe(9.25)
+    expect(rated.ratedMatches).toBe(6)
+    expect(fresh.value).toBe(fresh.profileRating)
   })
 })
