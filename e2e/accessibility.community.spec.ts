@@ -12,6 +12,8 @@ const PAGES = [
   "/players/ethan-mensah",
   "/players/ethan-mensah/vs/leila-rossi",
   "/leaderboards",
+  "/news",
+  "/news/winter-season-starts-on-the-grass",
   "/sign-in",
   "/sign-up",
 ]

@@ -4,11 +4,13 @@ import { Suspense } from "react"
 import { LuArrowRight } from "react-icons/lu"
 
 import { ButtonLink } from "@/components/button-link"
+import { NewsCard } from "@/components/news/news-card"
 import { SectionHeading } from "@/components/site/section-heading"
 import { TournamentList } from "@/components/tournaments/tournament-list"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatCompactMoney, formatPoints } from "@/lib/format"
 import { getCommunityStats, getHomeModes, getHomeTournaments } from "@/server/queries/home"
+import { listNews } from "@/server/queries/news"
 import { getRankings } from "@/server/queries/rankings"
 import { getAppTimezone } from "@/server/queries/settings"
 
@@ -30,41 +32,10 @@ const STEPS = [
 export default function HomePage() {
   return (
     <>
-      <section aria-labelledby="intro-heading" className="border-b bg-card">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-end">
-          <div>
-            <h1 id="intro-heading" className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Local tennis tournaments, with real prize money.
-            </h1>
-            <p className="mt-4 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
-              Singles and doubles on hard, clay and grass, for every level from 2.5 to 5.0+.
-            </p>
-            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
-              <ButtonLink href="/tournaments" size="lg" className="px-4">
-                See tournaments
-              </ButtonLink>
-              <ButtonLink href="/me/card" size="lg" variant="outline" className="px-4">
-                Make your player card
-              </ButtonLink>
-            </div>
-          </div>
-          <Suspense fallback={<Skeleton className="h-36 rounded-lg" />}>
-            <CommunityNumbers />
-          </Suspense>
-        </div>
-      </section>
-
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-labelledby="upcoming-heading" className="min-w-0">
-          <SectionHeading
-            id="upcoming-heading"
-            title="Upcoming tournaments"
-            action={<ViewAll href="/tournaments" label="All tournaments" />}
-          />
-          <Suspense fallback={<Skeleton className="mt-4 h-[32rem] rounded-lg" />}>
-            <Upcoming />
-          </Suspense>
-        </section>
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-8 sm:px-6 md:py-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <Suspense fallback={<LeadSkeleton />}>
+          <Lead />
+        </Suspense>
 
         <section aria-labelledby="rankings-heading" className="min-w-0">
           <SectionHeading
@@ -78,8 +49,29 @@ export default function HomePage() {
         </section>
       </div>
 
-      <section aria-labelledby="surfaces-heading" className="border-t bg-card">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
+      <div className="border-t bg-muted/40">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 md:py-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <section aria-labelledby="upcoming-heading" className="min-w-0">
+            <SectionHeading
+              id="upcoming-heading"
+              title="Upcoming tournaments"
+              action={<ViewAll href="/tournaments" label="All tournaments" />}
+            />
+            <Suspense fallback={<Skeleton className="mt-4 h-[32rem] rounded-lg" />}>
+              <Upcoming />
+            </Suspense>
+          </section>
+          <section aria-labelledby="league-heading" className="min-w-0">
+            <SectionHeading id="league-heading" title="The league" />
+            <Suspense fallback={<Skeleton className="mt-4 h-48 rounded-lg" />}>
+              <CommunityNumbers />
+            </Suspense>
+          </section>
+        </div>
+      </div>
+
+      <section aria-labelledby="surfaces-heading" className="border-t">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-12">
           <SectionHeading id="surfaces-heading" title="Surfaces" description="Every tournament is played in person." />
           <Suspense fallback={<Skeleton className="mt-6 h-40 rounded-lg" />}>
             <Surfaces />
@@ -88,7 +80,7 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="how-heading" className="border-t">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-12">
           <SectionHeading id="how-heading" title="How it works" />
           <ol className="mt-6 grid gap-8 md:grid-cols-3">
             {STEPS.map((step, index) => (
@@ -99,7 +91,7 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
-          <ButtonLink href="/me/card" variant="brand" size="lg" className="mt-10 px-5">
+          <ButtonLink href="/me/card" size="lg" className="mt-10 px-5">
             Make your player card
             <LuArrowRight data-icon="inline-end" aria-hidden />
           </ButtonLink>
@@ -109,7 +101,68 @@ export default function HomePage() {
   )
 }
 
-function ViewAll({ href, label }: { href: "/tournaments" | "/leaderboards"; label: string }) {
+function LeadSkeleton() {
+  return (
+    <div className="min-w-0" role="status" aria-busy="true" aria-label="Loading">
+      <Skeleton className="h-7 w-40" />
+      <Skeleton className="mt-4 aspect-video rounded-lg" />
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <Skeleton className="h-48 rounded-lg" />
+        <Skeleton className="h-48 rounded-lg" />
+        <Skeleton className="h-48 rounded-lg" />
+      </div>
+    </div>
+  )
+}
+
+/** The latest news leads the page, like a tour site's front page; until the first story, a short intro does. */
+async function Lead() {
+  const [stories, timezone] = await Promise.all([listNews(4), getAppTimezone()])
+  const [lead, ...rest] = stories
+  if (!lead) return <Intro />
+  return (
+    <section aria-labelledby="news-heading" className="min-w-0">
+      <h1 className="sr-only">Baseline, a local tennis league</h1>
+      <SectionHeading id="news-heading" title="Latest news" action={<ViewAll href="/news" label="All news" />} />
+      <NewsCard story={lead} timezone={timezone} lead className="mt-4" />
+      {rest.length ? (
+        <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+          {rest.map((story) => (
+            <li key={story.id} className="flex">
+              <NewsCard story={story} timezone={timezone} className="w-full" />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  )
+}
+
+function Intro() {
+  return (
+    <section
+      aria-labelledby="intro-heading"
+      className="flex min-w-0 flex-col justify-center rounded-lg border p-6 sm:p-10"
+    >
+      <h1 id="intro-heading" className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
+        Local tennis tournaments, with real prize money.
+      </h1>
+      <p className="mt-4 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
+        Singles and doubles on hard, clay and grass, for every level from 2.5 to 5.0+.
+      </p>
+      <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+        <ButtonLink href="/tournaments" size="lg" className="px-4">
+          See tournaments
+        </ButtonLink>
+        <ButtonLink href="/me/card" size="lg" variant="outline" className="px-4">
+          Make your player card
+        </ButtonLink>
+      </div>
+    </section>
+  )
+}
+
+function ViewAll({ href, label }: { href: "/tournaments" | "/leaderboards" | "/news"; label: string }) {
   return (
     <Link
       href={href}
@@ -129,19 +182,11 @@ async function CommunityNumbers() {
     { value: formatCompactMoney(stats.prizeCents), label: "Prize money won" },
   ]
   return (
-    <dl className="grid grid-cols-2 overflow-hidden rounded-lg border sm:grid-cols-4 lg:grid-cols-2">
+    <dl className="mt-4 grid grid-cols-2 overflow-hidden rounded-lg border bg-card">
       {items.map((item, index) => (
         <div
           key={item.label}
-          className={
-            "flex flex-col-reverse gap-1 p-4 " +
-            [
-              "",
-              "border-l",
-              "border-t sm:border-t-0 sm:border-l lg:border-t lg:border-l-0",
-              "border-t border-l sm:border-t-0 lg:border-t",
-            ][index]
-          }
+          className={"flex flex-col-reverse gap-1 p-4 " + ["", "border-l", "border-t", "border-t border-l"][index]}
         >
           <dt className="text-sm text-muted-foreground">{item.label}</dt>
           <dd className="text-3xl font-semibold tabular-nums">{item.value}</dd>
@@ -157,7 +202,7 @@ async function Upcoming() {
   const upcoming = [...spotlight, ...rest]
   if (!upcoming.length) {
     return (
-      <p className="mt-4 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+      <p className="mt-4 rounded-lg border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">
         No tournaments on the calendar right now. New ones are added all the time.
       </p>
     )

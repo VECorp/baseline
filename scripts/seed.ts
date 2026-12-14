@@ -26,6 +26,8 @@ async function main() {
     await seedDemoTournaments()
     const { seedDemoReports } = await import("./seed-demo-reports")
     await seedDemoReports()
+    const { seedDemoNews } = await import("./seed-demo-news")
+    await seedDemoNews()
   }
 }
 

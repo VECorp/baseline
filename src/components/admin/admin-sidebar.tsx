@@ -11,6 +11,7 @@ import {
   LuGamepad2,
   LuLayoutDashboard,
   LuMegaphone,
+  LuNewspaper,
   LuSettings,
   LuTrophy,
   LuUsers,
@@ -42,6 +43,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin", label: "Dashboard", icon: LuLayoutDashboard, exact: true },
       { href: "/admin/tournaments", label: "Tournaments", icon: LuTrophy },
+      { href: "/admin/news", label: "News", icon: LuNewspaper },
       { href: "/admin/hosts", label: "Hosts", icon: LuMegaphone, badge: "hosts" },
       { href: "/admin/reports", label: "Reports", icon: LuFlag, badge: "reports" },
       { href: "/admin/users", label: "Players", icon: LuUsers },

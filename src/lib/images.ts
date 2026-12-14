@@ -12,7 +12,7 @@ export type ImagePreset = {
   round?: boolean
 }
 
-export type ImagePresetName = "playerPhoto" | "hostAvatar" | "hostBanner" | "tournamentCover"
+export type ImagePresetName = "playerPhoto" | "hostAvatar" | "hostBanner" | "tournamentCover" | "newsCover"
 
 export const IMAGE_PRESETS: Record<ImagePresetName, ImagePreset> = {
   /** The face photo on a player card. */
@@ -23,6 +23,8 @@ export const IMAGE_PRESETS: Record<ImagePresetName, ImagePreset> = {
   hostBanner: { width: 1800, height: 600, minWidth: 900, minHeight: 300 },
   /** A tournament's cover: its card and the banner on its page. */
   tournamentCover: { width: 1600, height: 900, minWidth: 800, minHeight: 450 },
+  /** A news story's photo: its card on the home page and the top of its page. */
+  newsCover: { width: 1600, height: 900, minWidth: 800, minHeight: 450 },
 }
 
 /** Formats the server can read (phones' HEIC included). */
