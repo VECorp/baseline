@@ -12,6 +12,7 @@ import { ActionError, userAction } from "@/server/action"
 import { storeImage } from "@/server/images"
 import { notifyAdminsOfWaitingPlayer } from "@/server/services/approvals"
 import { isHandleTaken, markProfileCompleteIfReady } from "@/server/services/profile"
+import { replayGameRatings } from "@/server/services/ratings"
 
 export const checkHandle = userAction(z.object({ handle: z.string() }), async ({ handle }, { user }) => {
   const parsed = handleSchema.safeParse(handle)
@@ -129,6 +130,8 @@ export const saveGameProfile = userAction(gameProfileSchema, async (input, { use
       .insert(playerGames)
       .values({ userId: user.id, gameId: game.id, ...values })
       .onConflictDoUpdate({ target: [playerGames.userId, playerGames.gameId], set: values })
+    // The level and years playing set where the Baseline Rating starts.
+    await replayGameRatings(tx, game.id, new Date())
     return markProfileCompleteIfReady(tx, user.id)
   })
   if (completed) await notifyAdminsOfWaitingPlayer(user.id)

@@ -13,6 +13,7 @@ import { isHandleTaken } from "@/server/services/profile"
 import { BAN_LENGTHS, type BanLength } from "@/lib/players/ban"
 import { approvePlayer, revokeApproval } from "@/server/services/approvals"
 import { banAccount, decideAppeal, liftBan } from "@/server/services/bans"
+import { replayGameRatings } from "@/server/services/ratings"
 
 export const adminUpdateBasics = adminAction(
   z.object({ userId: z.string().min(1), basics: basicsSchema }),
@@ -74,6 +75,8 @@ export const adminSetRank = adminAction(
       .where(and(eq(playerGames.userId, userId), eq(playerGames.gameId, level.gameId)))
       .returning({ userId: playerGames.userId })
     if (!updated.length) throw new ActionError("This player hasn't added their rating yet.")
+    // Their Baseline Rating starts from the corrected level.
+    await db.transaction((tx) => replayGameRatings(tx, level.gameId, new Date()))
     refresh()
     return { skillLevelId }
   }
