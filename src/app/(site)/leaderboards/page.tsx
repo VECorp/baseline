@@ -73,7 +73,7 @@ export default function LeaderboardsPage({ searchParams }: PageProps<"/leaderboa
   return (
     <>
       <Hero size="sm" title="Leaderboards">
-        <p className="max-w-xl text-pretty">The league ranking, plus the best records, titles and winnings.</p>
+        <p className="max-w-xl text-pretty">The league ranking and Baseline Ratings, plus the best records, titles and winnings.</p>
       </Hero>
       <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-8">
         <Suspense fallback={<BoardSkeleton />}>

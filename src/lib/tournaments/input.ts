@@ -89,7 +89,7 @@ export const tournamentInputSchema = z
     thirdPlaceMatch: z.boolean(),
     drawMode: z.enum(["tiered", "strict"]),
     /** Tour level: players rated in it or below may enter. "open" is for everyone. */
-    tier: z.enum(["open", ...TIER_KEYS]),
+    tier: z.enum(["open", ...TIER_KEYS]).default("open"),
   })
   .superRefine((t, ctx) => {
     if (t.registrationDeadline > t.startsAt) {
