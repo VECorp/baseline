@@ -313,7 +313,7 @@ export function TournamentForm({
             name="scoring"
             render={({ field }) => (
               <Field>
-                <FieldLabel htmlFor="scoring">Match format</FieldLabel>
+                <FieldLabel htmlFor="scoring">Scoring</FieldLabel>
                 <NativeSelect id="scoring" value={field.value} onChange={field.onChange}>
                   {SCORING_KEYS.map((key) => (
                     <NativeSelectOption key={key} value={key}>

@@ -45,8 +45,8 @@ function SideRow({
 
   return (
     <div className={cn("flex items-center gap-2 px-2.5", compact ? "h-8" : "h-9", highlight && "bg-primary/[0.06]")}>
-      <span className="flex w-4 shrink-0 items-center justify-end text-[0.7rem] text-muted-foreground tabular-nums">
-        {serving ? <TennisBall label="Serving" /> : (entry?.seed ?? "")}
+      <span className="w-4 shrink-0 text-right text-[0.7rem] text-muted-foreground tabular-nums">
+        {entry?.seed ?? ""}
       </span>
       {entry ? (
         <>
@@ -67,6 +67,7 @@ function SideRow({
           {side.entryId === null ? "Bye" : (side.placeholder ?? "TBD")}
         </span>
       )}
+      {serving ? <TennisBall label="Serving" /> : null}
       {live ? (
         <LiveGames live={live} index={index} />
       ) : score ? (

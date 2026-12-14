@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 
 import type { LiveMatchView } from "@/lib/live/view"
 import { cn } from "@/lib/utils"
-import { LiveMatchCard, LiveTag } from "./live-scoreboard"
+import { LiveMatchCard } from "./live-scoreboard"
 
 /** How often open scoreboards check for new points (and, with nothing live, for a match starting). */
 const POLL_MS = 4000
@@ -73,10 +73,7 @@ export function LiveNow({
   if (!matches.length) return null
   return (
     <section aria-label={title} className={cn("flex flex-col gap-3", className)}>
-      <h2 className="flex items-center gap-3 text-sm font-semibold">
-        {title}
-        <LiveTag />
-      </h2>
+      <h2 className="text-sm font-semibold">{title}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {matches.map((m) => (
           <LiveMatchCard key={m.id} match={m} showTournament={showTournament} />

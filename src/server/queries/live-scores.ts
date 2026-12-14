@@ -148,8 +148,9 @@ export async function getLiveMatch(matchId: string): Promise<LiveMatchView | nul
 }
 
 /** Matches being scored live in a tournament (and ones that just finished). */
-export async function getTournamentLiveMatches(tournamentId: string, now = new Date()): Promise<LiveMatchView[]> {
+export async function getTournamentLiveMatches(tournamentId: string): Promise<LiveMatchView[]> {
   await io()
+  const now = new Date()
   const rows = await db
     .select(matchColumns)
     .from(liveScores)
@@ -167,8 +168,9 @@ export async function getTournamentLiveMatches(tournamentId: string, now = new D
 }
 
 /** Every match being scored live anywhere (home page). */
-export async function getAllLiveMatches(now = new Date()): Promise<LiveMatchView[]> {
+export async function getAllLiveMatches(): Promise<LiveMatchView[]> {
   await io()
+  const now = new Date()
   const rows = await db
     .select(matchColumns)
     .from(liveScores)

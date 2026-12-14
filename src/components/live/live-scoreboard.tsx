@@ -149,22 +149,14 @@ export function LiveMatchCard({ match, showTournament = false }: { match: LiveMa
             meta
           )}
         </span>
-        {match.finished ? (
-          <span className="shrink-0 font-medium">Final</span>
-        ) : sb?.situation ? (
-          <span className="shrink-0 font-medium text-foreground">{sb.situation}</span>
-        ) : (
-          <LiveTag className="shrink-0" />
-        )}
+        {match.finished ? <span className="shrink-0 font-medium">Final</span> : <LiveTag className="shrink-0" />}
       </header>
       <ScoreRows sides={match.sides} scoreboard={sb} />
-      {sb?.situation && !match.finished ? (
-        <footer className="flex items-center justify-between text-xs text-muted-foreground">
-          <LiveTag />
-          {match.umpire ? <span>Umpire: {match.umpire}</span> : null}
+      {(sb?.situation && !match.finished) || match.umpire ? (
+        <footer className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+          <span className="font-semibold text-foreground">{match.finished ? "" : (sb?.situation ?? "")}</span>
+          {match.umpire ? <span className="truncate">Umpire: {match.umpire}</span> : null}
         </footer>
-      ) : match.umpire ? (
-        <footer className="text-xs text-muted-foreground">Umpire: {match.umpire}</footer>
       ) : null}
     </article>
   )

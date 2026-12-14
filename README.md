@@ -122,6 +122,17 @@ How the money works:
 - **Notifications.** Everything a player is emailed about their entry (how to pay, confirmations, refunds, cancellations, brackets) also lands in their notifications on Baseline, behind the bell in the header. Admins get theirs there too.
 - **Prize money** is tracked, not paid out by the app. Percent prizes count only confirmed payments. Admins mark payouts paid. If a result changes after a payout was paid, that payout is flagged for review instead of being changed silently.
 
+## Live scores
+
+Matches can be scored point by point from a phone. The scoring rules live in `src/engine/tennis-score.ts`: a match is the list of who won each point, replayed into games, sets, tiebreaks and who serves, so undo just drops the last point.
+
+- **Who scores:** organizers assign an umpire from the match dialog (Umpire tab); anyone with an account can be one. Without an umpire, either player in the match can keep the score. Organizers can always score.
+- **The umpire's screen:** `/score` lists their matches (also in the account menu as **Keep score**); `/score/<match>` is a full-screen pad: who serves first, a big button per player, undo. Taps show at once and are sent in order; a second phone that fell behind is refused and reloaded.
+- **The result:** winning the last point records the result (sets won) in the bracket, and the winner moves on. Corrections after that go through the normal result dialog.
+- **Watching:** "Live now" boxes on the home, tournament and bracket pages poll `/api/live` every 4 seconds, and bracket cards show set scores, the current game and a ball next to the server.
+- **Format:** each tournament picks one (Scoring, in its settings): best of 3 with a 10-point match tiebreak (default), three full sets, or no-ad.
+- **On a phone:** players and umpires can add the site to their home screen (Share > Add to Home Screen) to open it like an app.
+
 ## Wait list, host cut and stream link
 
 - **Wait list.** When a tournament is full, signed-in players can join its wait list (solo spots only). When a registered player drops out (a refund, a host removing them from a free tournament, a released hold, a declined payment), the first person in line gets the spot. Free entry: they're registered right away and emailed. Paid entry: the spot is held for 24 hours (or until registration closes) and they're emailed a link to register and pay; if they don't take it, it passes to the next person. Their rating is read when they get in, so seeding stays by rating. If nobody takes an open spot, the bracket is drafted with a bye. There are no extra days: a tournament keeps one start time.
