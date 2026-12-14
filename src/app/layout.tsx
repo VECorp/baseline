@@ -15,11 +15,11 @@ const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
-  title: { default: "Baseline · Local tennis league", template: "%s · Baseline" },
+  title: { default: "Baseline Tour · Local tennis league", template: "%s · Baseline Tour" },
   description:
-    "Baseline is a local tennis league: build your player card, sign up solo or with a partner, follow live brackets and play for prize money.",
-  applicationName: "Baseline",
-  openGraph: { siteName: "Baseline", type: "website", locale: "en_US" },
+    "Baseline Tour is a local tennis league: build your player card, sign up solo or with a partner, follow live brackets and play for prize money.",
+  applicationName: "Baseline Tour",
+  openGraph: { siteName: "Baseline Tour", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
 }
 

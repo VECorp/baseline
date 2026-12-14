@@ -54,7 +54,7 @@ export function EmailLayout({
               margin: "0 0 16px 4px",
             }}
           >
-            {/* The app icon (the Baseline mark on its green tile, src/app/apple-icon.tsx). Decorative. */}
+            {/* The app icon (the Baseline Tour mark on its green tile, src/app/apple-icon.tsx). Decorative. */}
             <Img
               src={`${appUrl}/apple-icon`}
               width={28}
@@ -62,7 +62,7 @@ export function EmailLayout({
               alt=""
               style={{ display: "inline-block", verticalAlign: "top", borderRadius: 7, marginRight: 10 }}
             />
-            Baseline
+            Baseline Tour
           </Text>
           <Section
             style={{
@@ -89,7 +89,7 @@ export function EmailLayout({
           <Text style={{ fontSize: 12, lineHeight: "18px", color: colors.muted, margin: "16px 4px 0" }}>
             You&apos;re getting this email because of your account on{" "}
             <Link href={appUrl} style={{ color: colors.muted, textDecoration: "underline" }}>
-              Baseline
+              Baseline Tour
             </Link>
             , your local tennis league.
           </Text>

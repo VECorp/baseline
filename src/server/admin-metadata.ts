@@ -18,6 +18,6 @@ export async function adminMetadata(title?: string): Promise<Metadata> {
   const user = await getCurrentUser()
   if (user?.role !== "admin") return NOT_FOUND
   return title
-    ? { title: { absolute: `${title} · Baseline admin` }, robots: { index: false } }
-    : { title: { default: "Admin", template: "%s · Baseline admin" }, robots: { index: false } }
+    ? { title: { absolute: `${title} · Baseline Tour admin` }, robots: { index: false } }
+    : { title: { default: "Admin", template: "%s · Baseline Tour admin" }, robots: { index: false } }
 }

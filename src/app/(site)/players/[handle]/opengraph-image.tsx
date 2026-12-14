@@ -15,7 +15,7 @@ import {
 } from "@/server/card-image"
 import { getPublicPlayer } from "@/server/queries/players"
 
-export const alt = "Baseline player card"
+export const alt = "Baseline Tour player card"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 

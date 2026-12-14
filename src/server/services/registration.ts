@@ -374,7 +374,7 @@ export async function startRegistration(
       itemDescription:
         checkout.seats > 1
           ? `${checkout.seats} player spots for Team ${checkout.teamName} · ${checkout.tournament.gameName} ${checkout.tournament.formatName}`
-          : `${checkout.tournament.gameName} ${checkout.tournament.formatName} · Baseline`,
+          : `${checkout.tournament.gameName} ${checkout.tournament.formatName} · Baseline Tour`,
       unitAmountCents: checkout.unitAmountCents,
       quantity: checkout.seats,
       customerEmail: player.email,

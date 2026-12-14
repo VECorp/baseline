@@ -29,7 +29,7 @@ function FooterLinks({ title, links }: { title: string; links: { href: Route; la
 
 export function SiteFooter() {
   return (
-    <footer className="dark masthead">
+    <footer className="dark masthead pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
         <div className="flex items-start gap-3">
           <LogoMark inverse className="size-10" />

@@ -9,6 +9,7 @@
 > Refer to https://github.com/daviddkim03/nexus, which is very similar but for League of Legends, which is esports. I want one for tennis, and keep the UI simple like the Head 2 Head ATP version, with player cards and similar formatting as Nexus too in terms of CRM and tournament hosting.
 
 Answers to follow-up questions:
+
 - Project name: **Baseline**.
 - Start as a **copy of the Nexus codebase**, with the League of Legends parts swapped for tennis.
 - **Keep entry fees and payouts** as Nexus does them (Zelle/PayPal confirmed by an admin, prize money tracked).
@@ -65,6 +66,7 @@ grep -rniE "riot|league of legends|nexus|summoner|aram" src scripts README.md CL
 ```
 
 Then run `PORT=3601 pnpm dev` (listening on 0.0.0.0) and check by hand at http://mini:3601, at 375px and 1280px:
+
 - Sign up as a new player: the player card is created and shows "waiting for approval"; tournament sign-up is blocked.
 - As admin, approve the player in the admin portal; the player can now sign up for an open tournament and pay the entry fee.
 - Open the head to head page for two demo players: both player cards side by side, stats compared, their past matches listed.

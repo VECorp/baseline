@@ -15,7 +15,7 @@ import { formatDateTime } from "@/lib/format"
 import { DEFAULT_TIMEZONE } from "@/server/queries/settings"
 
 export const auth = betterAuth({
-  appName: "Baseline",
+  appName: "Baseline Tour",
   baseURL: env.APP_URL,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: [env.APP_URL, ...(env.TRUSTED_ORIGINS?.split(",").map((origin) => origin.trim()) ?? [])],
@@ -54,7 +54,7 @@ export const auth = betterAuth({
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
-        subject: "Confirm your email for Baseline",
+        subject: "Confirm your email for Baseline Tour",
         react: VerifyEmail({ name: firstName(user.name), url, appUrl: env.APP_URL }),
       })
     },

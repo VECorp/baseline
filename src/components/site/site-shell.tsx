@@ -7,7 +7,8 @@ import { SiteHeader } from "./site-header"
 /** The public site's frame: header, footer and, on phones, the tab bar. */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-svh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+    // On phones the footer itself makes room for the tab bar (so its green runs to the bottom).
+    <div className="flex min-h-svh flex-col">
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />

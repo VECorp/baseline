@@ -27,7 +27,7 @@ export function HostTeamInviteEmail({
       appUrl={appUrl}
     >
       <P>
-        Hey {name}, {inviterName} invited you to join <strong>{hostName}</strong> on Baseline as {roleWithArticle}.
+        Hey {name}, {inviterName} invited you to join <strong>{hostName}</strong> on Baseline Tour as {roleWithArticle}.
       </P>
       <P>{roleDescription}</P>
       <PrimaryButton href={url}>See the invite</PrimaryButton>

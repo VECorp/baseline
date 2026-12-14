@@ -51,7 +51,7 @@ export function BanAppealDecidedEmail({
     <EmailLayout preview={heading} heading={heading} appUrl={appUrl}>
       <P>
         Hi {name}, we read your appeal and{" "}
-        {accepted ? "lifted your ban. You can sign in to Baseline again." : "decided to keep your ban."}
+        {accepted ? "lifted your ban. You can sign in to Baseline Tour again." : "decided to keep your ban."}
       </P>
       {reply ? <DetailRows rows={[{ label: "From Baseline", value: reply }]} /> : null}
       {accepted ? (

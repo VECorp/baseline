@@ -84,7 +84,7 @@ export function AdminSidebar({
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/admin" />} tooltip="Baseline admin">
+            <SidebarMenuButton size="lg" render={<Link href="/admin" />} tooltip="Baseline Tour admin">
               <LogoMark className="size-8" />
               <span className="grid leading-tight">
                 <Wordmark className="text-lg" />
