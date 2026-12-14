@@ -504,6 +504,7 @@ export async function seedDemoTournaments() {
           thirdPlaceMatch: demo.thirdPlaceMatch,
           drawMode: "tiered",
           tier: "open",
+          scoring: "bo3_mtb",
         },
         runBy,
         timeZone,

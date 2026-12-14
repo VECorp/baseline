@@ -13,6 +13,7 @@ import { requireManagedHost } from "@/server/authz"
 import { takesEntryFees } from "@/server/payments/options"
 import { getAppTimezone, getPaymentOptions } from "@/server/queries/settings"
 import { getGameOptions } from "@/server/queries/tournaments"
+import { DEFAULT_SCORING } from "@/engine/tennis-score"
 
 export const metadata: Metadata = { title: "New tournament" }
 // Everyone who can't create tournaments for this host gets a 404 here, which dev-only instant validation reports as an error.
@@ -76,6 +77,7 @@ async function NewTournament({ params }: { params: PageProps<"/manage/[host]/tou
           thirdPlaceMatch: true,
           drawMode: "tiered",
           tier: "open",
+          scoring: DEFAULT_SCORING,
         }}
       />
     </>

@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   description:
     "Baseline Tour is a local tennis league: build your player card, sign up solo or with a partner, follow live brackets and play for prize money.",
   applicationName: "Baseline Tour",
+  appleWebApp: { capable: true, title: "Baseline", statusBarStyle: "default" },
   openGraph: { siteName: "Baseline Tour", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
 }

@@ -36,6 +36,7 @@ import { pluralize } from "@/lib/format"
 import { utcToLocalInput } from "@/lib/time"
 import { cn } from "@/lib/utils"
 import { previewResult, saveResult, scheduleMatch } from "@/server/actions/brackets"
+import { UmpirePanel } from "./umpire-panel"
 
 type ResultType = "played" | "forfeit" | "dq"
 
@@ -177,15 +178,14 @@ function ResultForm({
           {a?.name ?? "TBD"} vs {b?.name ?? "TBD"}
         </DialogDescription>
       </DialogHeader>
-      <Tabs defaultValue={ready || !canSchedule ? "result" : "schedule"}>
-        {canSchedule ? (
-          <TabsList className="w-full">
-            <TabsTrigger value="result" disabled={!ready}>
-              Result
-            </TabsTrigger>
-            <TabsTrigger value="schedule">Time & court</TabsTrigger>
-          </TabsList>
-        ) : null}
+      <Tabs defaultValue={ready ? "result" : canSchedule ? "schedule" : "umpire"}>
+        <TabsList className="w-full">
+          <TabsTrigger value="result" disabled={!ready}>
+            Result
+          </TabsTrigger>
+          {canSchedule ? <TabsTrigger value="schedule">Time & court</TabsTrigger> : null}
+          <TabsTrigger value="umpire">Umpire</TabsTrigger>
+        </TabsList>
         <TabsContent value="result" className="pt-3">
           <FieldGroup className="gap-4">
             <FormError message={error} />
@@ -326,6 +326,9 @@ function ResultForm({
             </DialogFooter>
           </TabsContent>
         ) : null}
+        <TabsContent value="umpire" className="pt-3">
+          <UmpirePanel match={match} />
+        </TabsContent>
       </Tabs>
     </>
   )

@@ -205,6 +205,7 @@ export async function createTournament(
       thirdPlaceMatch: input.thirdPlaceMatch,
       drawMode: input.drawMode,
       tier: input.tier === "open" ? null : input.tier,
+      scoring: input.scoring,
       rules,
       createdBy,
     })
@@ -301,6 +302,7 @@ export async function updateTournament(tx: Executor, id: string, input: Tourname
       thirdPlaceMatch: input.thirdPlaceMatch,
       drawMode: input.drawMode,
       tier: input.tier === "open" ? null : input.tier,
+      scoring: input.scoring,
       rules,
     })
     .where(eq(tournaments.id, id))

@@ -79,6 +79,7 @@ function tournamentInput(formatId: string, modeId: string | null): TournamentInp
     thirdPlaceMatch: false,
     drawMode: "strict",
     tier: "open",
+    scoring: "bo3_mtb",
   }
 }
 

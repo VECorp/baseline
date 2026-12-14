@@ -29,6 +29,7 @@ import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { placeAmounts, playerPrizes, type PlayerPrizeLine } from "@/engine"
 import { formatMoney, ordinal } from "@/lib/format"
+import { SCORING_FORMATS, SCORING_KEYS, type ScoringFormatKey } from "@/engine/tennis-score"
 import { TIERS, tierRange } from "@/lib/rating/tiers"
 import { manageTournamentPath } from "@/lib/hosts/paths"
 import { defaultModeId } from "@/lib/game/modes"
@@ -304,6 +305,23 @@ export function TournamentForm({
                     : "Players rated at this level or below can sign up. Stronger players can't."}
                 </FieldDescription>
                 <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Controller
+            control={control}
+            name="scoring"
+            render={({ field }) => (
+              <Field>
+                <FieldLabel htmlFor="scoring">Match format</FieldLabel>
+                <NativeSelect id="scoring" value={field.value} onChange={field.onChange}>
+                  {SCORING_KEYS.map((key) => (
+                    <NativeSelectOption key={key} value={key}>
+                      {SCORING_FORMATS[key].label}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+                <FieldDescription>{SCORING_FORMATS[field.value as ScoringFormatKey]?.description}</FieldDescription>
               </Field>
             )}
           />

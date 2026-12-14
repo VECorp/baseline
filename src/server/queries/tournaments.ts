@@ -200,6 +200,7 @@ export async function getTournamentFormValues(managed: ManagedTournament, timeZo
     thirdPlaceMatch: t.thirdPlaceMatch,
     drawMode: t.drawMode,
     tier: t.tier ?? "open",
+    scoring: t.scoring,
   }
   return {
     id: t.id,

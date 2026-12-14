@@ -167,6 +167,7 @@ export async function createTournamentFor(
         thirdPlaceMatch,
         drawMode: "strict",
         tier: "open",
+        scoring: "bo3_mtb",
       },
       null,
       TZ,

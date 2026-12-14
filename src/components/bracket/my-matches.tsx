@@ -1,5 +1,7 @@
-import { LuTrophy } from "react-icons/lu"
+import type { Route } from "next"
+import { LuClipboardPen, LuTrophy } from "react-icons/lu"
 
+import { ButtonLink } from "@/components/button-link"
 import { MatchCard } from "@/components/bracket/match-card"
 import { ResultMark } from "@/components/player/result-mark"
 import { allMatches, scoreFor } from "@/lib/brackets/match-helpers"
@@ -43,6 +45,18 @@ export function MyMatches({
         <div className="mt-3">
           <p className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Next up</p>
           <MatchCard match={next} entries={division.entries} timezone={timezone} highlightEntryIds={mine} />
+          {next.status === "ready" ? (
+            next.umpire ? (
+              <p className="mt-2 text-xs text-muted-foreground">Umpire: {next.umpire.name}</p>
+            ) : (
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <p className="text-xs text-muted-foreground">No umpire: you or your opponent keep the score.</p>
+                <ButtonLink href={`/score/${next.id}` as Route} size="sm" variant="outline" className="shrink-0">
+                  <LuClipboardPen aria-hidden /> Keep score
+                </ButtonLink>
+              </div>
+            )
+          ) : null}
         </div>
       ) : (
         <p className="mt-2 text-sm text-muted-foreground">Your matches will show up here.</p>

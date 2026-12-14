@@ -1,5 +1,6 @@
 // Validation for creating/editing a tournament, shared by the tournament form and server.
 import { z } from "zod"
+import { DEFAULT_SCORING, SCORING_KEYS } from "@/engine/tennis-score"
 import { TIER_KEYS } from "@/lib/rating/tiers"
 
 import { LOCAL_DATETIME_RE } from "@/lib/time"
@@ -90,6 +91,8 @@ export const tournamentInputSchema = z
     drawMode: z.enum(["tiered", "strict"]),
     /** Tour level: players rated in it or below may enter. "open" is for everyone. */
     tier: z.enum(["open", ...TIER_KEYS]).default("open"),
+    /** How matches are scored live (see src/engine/tennis-score.ts). */
+    scoring: z.enum(SCORING_KEYS).default(DEFAULT_SCORING),
   })
   .superRefine((t, ctx) => {
     if (t.registrationDeadline > t.startsAt) {
