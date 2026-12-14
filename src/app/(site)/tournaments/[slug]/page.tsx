@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { after } from "next/server"
 import { cache, Suspense } from "react"
+import { LiveNow } from "@/components/live/live-now"
 import {
   LuBadgeCheck,
   LuCalendar,
@@ -39,6 +40,7 @@ import { cn } from "@/lib/utils"
 import { getTournamentBrackets } from "@/server/queries/brackets"
 import { getAppTimezone } from "@/server/queries/settings"
 import { getHeldSpots, getWaitlistLength } from "@/server/queries/waitlist"
+import { getTournamentLiveMatches } from "@/server/queries/live-scores"
 import { getTournamentBySlug, listEntrants, type Entrant } from "@/server/queries/tournaments"
 import { autoGenerateIfDue } from "@/server/services/automation"
 import { fillOpenSpots } from "@/server/services/waitlist"
@@ -82,12 +84,13 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
   if (!t) notFound()
   // Registration just closed and nobody has drafted the brackets yet: do it after this response.
   if (t.bracketsDue) after(() => autoGenerateIfDue(t.id))
-  const [timezone, entrants, results, waiting, held] = await Promise.all([
+  const [timezone, entrants, results, waiting, held, liveMatches] = await Promise.all([
     getAppTimezone(),
     listEntrants(t.id),
     t.status === "completed" ? getTournamentBrackets(t.id) : [],
     t.status === "published" ? getWaitlistLength(t.id) : 0,
     t.status === "published" ? getHeldSpots(t.id, new Date()) : 0,
+    t.status === "in_progress" ? getTournamentLiveMatches(t.id) : [],
   ])
   // Someone is waiting: let them in if a spot opened (or an offer nobody took ran out).
   if (waiting > 0) after(() => fillOpenSpots(t.id, new Date()))
@@ -191,6 +194,7 @@ async function TournamentDetail({ params }: { params: PageProps<"/tournaments/[s
 
       <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-8 sm:px-6 md:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-10">
+          {t.status === "in_progress" ? <LiveNow query={`tournament=${t.id}`} initial={liveMatches} /> : null}
           {results.length ? (
             <section id="results" aria-labelledby="results-heading" className="scroll-mt-28">
               <div className="flex items-baseline justify-between gap-3">

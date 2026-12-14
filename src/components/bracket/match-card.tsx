@@ -1,5 +1,7 @@
 import { LuCheck } from "react-icons/lu"
 
+import { LiveTag } from "@/components/live/live-scoreboard"
+import { TennisBall } from "@/components/live/tennis-ball"
 import { PlayerAvatar } from "@/components/player/player-avatar"
 import type { BracketEntryView, MatchView } from "@/lib/brackets/view-model"
 import { formatTime } from "@/lib/format"
@@ -36,13 +38,15 @@ function SideRow({
   const entry = side.entryId ? entries[side.entryId] : null
   const won = Boolean(entry && match.winnerEntryId === entry.id && match.status === "completed")
   const lost = Boolean(entry && match.status === "completed" && match.winnerEntryId && match.winnerEntryId !== entry.id)
-  // Sets won in the match.
+  // Sets won in the match (set by set when it was scored live).
   const score = match.scoreText?.[index]
+  const live = match.live
+  const serving = Boolean(live && !live.finished && live.server === index)
 
   return (
     <div className={cn("flex items-center gap-2 px-2.5", compact ? "h-8" : "h-9", highlight && "bg-primary/[0.06]")}>
-      <span className="w-4 shrink-0 text-right text-[0.7rem] text-muted-foreground tabular-nums">
-        {entry?.seed ?? ""}
+      <span className="flex w-4 shrink-0 items-center justify-end text-[0.7rem] text-muted-foreground tabular-nums">
+        {serving ? <TennisBall label="Serving" /> : (entry?.seed ?? "")}
       </span>
       {entry ? (
         <>
@@ -63,7 +67,9 @@ function SideRow({
           {side.entryId === null ? "Bye" : (side.placeholder ?? "TBD")}
         </span>
       )}
-      {score ? (
+      {live ? (
+        <LiveGames live={live} index={index} />
+      ) : score ? (
         <span className={cn("shrink-0 text-sm tabular-nums", won ? "font-semibold" : "text-muted-foreground")}>
           {score}
         </span>
@@ -72,6 +78,37 @@ function SideRow({
         <LuCheck className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-500" aria-label="Winner" />
       ) : null}
     </div>
+  )
+}
+
+/** Games in each set (the set being played in bold), then the points in the current game. */
+function LiveGames({ live, index }: { live: NonNullable<MatchView["live"]>; index: 0 | 1 }) {
+  return (
+    <span className="flex shrink-0 items-center gap-1.5 text-sm tabular-nums">
+      {live.sets.map((set, i) => {
+        const mine = set.games[index]
+        const tookSet = !set.current && mine > set.games[index === 0 ? 1 : 0]
+        return (
+          <span
+            key={i}
+            className={cn(
+              "relative w-3.5 text-center",
+              set.current || tookSet ? "font-semibold text-foreground" : "text-muted-foreground"
+            )}
+          >
+            {mine}
+            {set.tiebreakLoser !== null && !tookSet ? (
+              <sup className="absolute -top-1 -right-1.5 text-[0.55rem] font-normal">{set.tiebreakLoser}</sup>
+            ) : null}
+          </span>
+        )
+      })}
+      {live.points && !live.finished ? (
+        <span className="ml-0.5 flex h-5 w-7 items-center justify-center rounded bg-primary text-xs font-semibold text-primary-foreground">
+          {live.points[index] || "\u00a0"}
+        </span>
+      ) : null}
+    </span>
   )
 }
 
@@ -119,7 +156,11 @@ export function MatchCard({
         <span className="truncate">{meta.join(" · ")}</span>
         {match.resultNote ? <span className="shrink-0 font-medium">{match.resultNote}</span> : null}
         {live && match.status === "ready" ? (
-          <span className="shrink-0 font-medium text-foreground">Up next</span>
+          match.live ? (
+            <LiveTag className="shrink-0 text-[0.65rem]" />
+          ) : (
+            <span className="shrink-0 font-medium text-foreground">Up next</span>
+          )
         ) : null}
       </div>
       <div className="divide-y">

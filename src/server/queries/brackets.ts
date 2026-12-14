@@ -29,6 +29,7 @@ import type { ManagedTournament } from "@/server/authz"
 import { buildState } from "@/server/services/bracket-store"
 import { payoutStructureFor } from "@/server/services/derived"
 import { matchLabels } from "@/server/services/match-labels"
+import { getLiveScoreboards } from "./live-scores"
 
 /** The series score from sides[0]'s point of view. */
 function orientScore(score: Score | null, flip: boolean): Score | null {
@@ -57,7 +58,7 @@ async function loadBrackets(tournamentId: string, includeDrafts: boolean): Promi
   if (!divisionRows.length) return []
   const ids = divisionRows.map((d) => d.id)
 
-  const [matchRows, slotRows, entryRows, memberRows, placementRows, payoutRows] = await Promise.all([
+  const [matchRows, slotRows, entryRows, memberRows, placementRows, payoutRows, liveByMatch] = await Promise.all([
     db
       .select()
       .from(matches)
@@ -81,7 +82,15 @@ async function loadBrackets(tournamentId: string, includeDrafts: boolean): Promi
       .select({ entryId: payouts.entryId, amountCents: payouts.amountCents })
       .from(payouts)
       .where(and(inArray(payouts.divisionId, ids), ne(payouts.status, "void"))),
+    getLiveScoreboards(tournamentId),
   ])
+  const umpireIds = [...new Set(matchRows.map((m) => m.umpireId).filter((id): id is string => Boolean(id)))]
+  const umpireRows = umpireIds.length
+    ? await db
+        .select({ id: playerProfiles.userId, name: playerProfiles.fullName })
+        .from(playerProfiles)
+        .where(inArray(playerProfiles.userId, umpireIds))
+    : []
 
   return divisionRows.map((division) => {
     const dMatches = matchRows.filter((m) => m.divisionId === division.id)
@@ -139,7 +148,22 @@ async function loadBrackets(tournamentId: string, includeDrafts: boolean): Promi
         resultNote: m.resultType ? RESULT_NOTES[m.resultType] : null,
         scheduledAt: m.scheduledAt?.toISOString() ?? null,
         court: m.court,
+        live: liveFor(m),
+        umpire: m.umpireId
+          ? { id: m.umpireId, name: umpireRows.find((u) => u.id === m.umpireId)?.name ?? "Umpire" }
+          : null,
       }
+    }
+
+    /** The live score, unless the result was changed by hand since (then the recorded result stands). */
+    function liveFor(m: (typeof dMatches)[number]) {
+      const live = liveByMatch.get(m.id)
+      if (!live) return null
+      if (m.status === "completed") {
+        const liveWinner = live.winner === null ? null : live.winner === 0 ? m.entryAId : m.entryBId
+        if (!live.finished || m.resultType !== "played" || liveWinner !== m.winnerEntryId) return null
+      } else if (m.status !== "ready") return null
+      return live
     }
 
     const roundsByNumber = new Map<number, MatchView[]>()

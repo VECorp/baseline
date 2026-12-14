@@ -2,7 +2,16 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { LuBell, LuIdCard, LuLayoutDashboard, LuLogOut, LuShieldCheck, LuTrophy, LuUserRound } from "react-icons/lu"
+import {
+  LuBell,
+  LuClipboardPen,
+  LuIdCard,
+  LuLayoutDashboard,
+  LuLogOut,
+  LuShieldCheck,
+  LuTrophy,
+  LuUserRound,
+} from "react-icons/lu"
 
 import { PlayerAvatar } from "@/components/player/player-avatar"
 import {
@@ -71,6 +80,9 @@ export function UserMenuDropdown({
           </DropdownMenuItem>
           <DropdownMenuItem render={<Link href="/me/notifications" />}>
             <LuBell aria-hidden /> Notifications
+          </DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/score" />}>
+            <LuClipboardPen aria-hidden /> Keep score
           </DropdownMenuItem>
           <DropdownMenuItem render={<Link href="/me/card" />}>
             <LuIdCard aria-hidden /> My player card

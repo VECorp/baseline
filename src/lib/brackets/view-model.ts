@@ -1,6 +1,7 @@
 // Serializable bracket view model shared by the public bracket, the admin
 // editor and result entry. Built on the server from the stored bracket.
 import type { Score } from "@/engine"
+import type { Scoreboard } from "@/lib/live/scoreboard"
 
 export type BracketEntryView = {
   id: string
@@ -44,6 +45,10 @@ export type MatchView = {
   scheduledAt: string | null
   /** Which court it's played on, e.g. "Court 1" (stored as the match's court). */
   court: string | null
+  /** The point-by-point score, while it's being played live and after (set scores and who serves). */
+  live: (Scoreboard & { finished: boolean }) | null
+  /** Who keeps the live score; without one, the players can. */
+  umpire: { id: string; name: string } | null
 }
 
 export type RoundView = { round: number; label: string; matches: MatchView[] }

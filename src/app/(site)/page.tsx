@@ -1,6 +1,8 @@
 import type { Route } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
+import { LiveNow } from "@/components/live/live-now"
+import { getAllLiveMatches } from "@/server/queries/live-scores"
 import { LuArrowRight } from "react-icons/lu"
 
 import { ButtonLink } from "@/components/button-link"
@@ -32,6 +34,9 @@ const STEPS = [
 export default function HomePage() {
   return (
     <>
+      <Suspense fallback={null}>
+        <LiveOnHome />
+      </Suspense>
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-8 sm:px-6 md:py-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Suspense fallback={<LeadSkeleton />}>
           <Lead />
@@ -294,4 +299,10 @@ async function Surfaces() {
       ))}
     </ul>
   )
+}
+
+/** Matches being scored right now, across every tournament (nothing shows when none are). */
+async function LiveOnHome() {
+  const live = await getAllLiveMatches()
+  return <LiveNow query="" initial={live} showTournament className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 md:pt-10" />
 }

@@ -87,7 +87,9 @@ export function ScoreRows({
             </span>
             <span role="rowheader" className="flex min-w-0 flex-1 items-center gap-1.5">
               <SideName side={sides[i]} won={won} size={size} />
-              {won ? <LuCheck className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-500" aria-label="Winner" /> : null}
+              {won ? (
+                <LuCheck className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-500" aria-label="Winner" />
+              ) : null}
             </span>
             {sets.map((set, s) => {
               const mine = set.games[i]
@@ -105,7 +107,7 @@ export function ScoreRows({
                 >
                   {mine}
                   {set.tiebreakLoser !== null && !tookSet ? (
-                    <sup className="absolute -right-0.5 top-0.5 text-[0.6rem] font-normal">{set.tiebreakLoser}</sup>
+                    <sup className="absolute top-0.5 -right-0.5 text-[0.6rem] font-normal">{set.tiebreakLoser}</sup>
                   ) : null}
                 </span>
               )

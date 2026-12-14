@@ -1,7 +1,7 @@
 import type { Metadata, Route } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
-import { LuChevronRight, LuScale } from "react-icons/lu"
+import { LuChevronRight, LuClipboardPen } from "react-icons/lu"
 
 import { LiveTag } from "@/components/live/live-scoreboard"
 import { PageHeader } from "@/components/page-header"
@@ -70,7 +70,9 @@ async function ScoreList() {
                   </span>
                 </div>
                 {m.started ? <LiveTag /> : null}
-                <span className="text-xs text-muted-foreground">{m.umpireId === user.id ? "Umpire" : "Your match"}</span>
+                <span className="text-xs text-muted-foreground">
+                  {m.umpireId === user.id ? "Umpire" : "Your match"}
+                </span>
                 <LuChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </Link>
             </li>
@@ -80,7 +82,7 @@ async function ScoreList() {
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <LuScale aria-hidden />
+              <LuClipboardPen aria-hidden />
             </EmptyMedia>
             <EmptyTitle>No matches to score right now</EmptyTitle>
             <EmptyDescription>

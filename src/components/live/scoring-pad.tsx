@@ -163,7 +163,11 @@ export function ScoringPad({ initial, role }: { initial: LiveMatchView; role: "s
             <p className="text-right text-xs text-muted-foreground">
               {match.formatLabel}
               <br />
-              {role === "umpire" ? "You're the umpire" : role === "player" ? "Scored by the players" : "Scoring as organizer"}
+              {role === "umpire"
+                ? "You're the umpire"
+                : role === "player"
+                  ? "Scored by the players"
+                  : "Scoring as organizer"}
             </p>
           </div>
         </section>

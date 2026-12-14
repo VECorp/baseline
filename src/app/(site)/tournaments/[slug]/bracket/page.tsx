@@ -7,6 +7,7 @@ import { LuCalendar, LuChevronLeft, LuGitFork, LuMapPin } from "react-icons/lu"
 
 import { BracketView } from "@/components/bracket/bracket-view"
 import { MyMatches } from "@/components/bracket/my-matches"
+import { LiveNow } from "@/components/live/live-now"
 import { ScheduleList } from "@/components/bracket/schedule-list"
 import { Standings } from "@/components/bracket/standings"
 import { AutoRefresh } from "@/components/site/auto-refresh"
@@ -18,6 +19,7 @@ import { scheduledMatches } from "@/lib/brackets/match-helpers"
 import type { DivisionView } from "@/lib/brackets/view-model"
 import { formatDateTime } from "@/lib/format"
 import { getTournamentBrackets, getUserEntryIds } from "@/server/queries/brackets"
+import { getTournamentLiveMatches } from "@/server/queries/live-scores"
 import { getAppTimezone } from "@/server/queries/settings"
 import { getTournamentBySlug } from "@/server/queries/tournaments"
 import { autoGenerateIfDue } from "@/server/services/automation"
@@ -56,10 +58,11 @@ async function PublicBracket({ params }: { params: PageProps<"/tournaments/[slug
   if (!t || t.status === "draft") notFound()
   // Registration just closed and nobody has drafted the bracket yet: do it after this response.
   if (t.bracketsDue) after(() => autoGenerateIfDue(t.id))
-  const [divisions, timezone, user] = await Promise.all([
+  const [divisions, timezone, user, liveMatches] = await Promise.all([
     getTournamentBrackets(t.id),
     getAppTimezone(),
     getCurrentUser(),
+    getTournamentLiveMatches(t.id),
   ])
   const myEntries = user ? await getUserEntryIds(t.id, user.id) : []
   const live = t.state.kind === "posted" || t.state.kind === "live"
@@ -67,7 +70,8 @@ async function PublicBracket({ params }: { params: PageProps<"/tournaments/[slug
 
   return (
     <>
-      {live ? <AutoRefresh seconds={30} /> : null}
+      {/* Faster while matches are being scored, so the bracket keeps up with the scoreboards. */}
+      {live ? <AutoRefresh seconds={liveMatches.length ? 10 : 30} /> : null}
       <Hero
         size="sm"
         kicker={
@@ -117,6 +121,7 @@ async function PublicBracket({ params }: { params: PageProps<"/tournaments/[slug
           </Empty>
         ) : (
           <>
+            <LiveNow query={`tournament=${t.id}`} initial={liveMatches} />
             {inBracket || scheduledMatches(divisions).length ? (
               <div className="grid items-start gap-4 lg:grid-cols-2">
                 {inBracket ? <MyMatches divisions={divisions} entryIds={myEntries} timezone={timezone} /> : null}
