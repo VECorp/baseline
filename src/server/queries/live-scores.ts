@@ -14,7 +14,7 @@ import { matchLabels } from "@/server/services/match-labels"
 /** A finished match stays on the live scoreboards this long, so viewers see the final score. */
 const SHOW_FINISHED_MS = 20 * 60_000
 
-type MatchRow = {
+export type MatchRow = {
   id: string
   key: string
   divisionId: string
@@ -30,7 +30,7 @@ type MatchRow = {
   scoring: keyof typeof SCORING_FORMATS
 }
 
-const matchColumns = {
+export const matchColumns = {
   id: matches.id,
   key: matches.key,
   divisionId: matches.divisionId,
@@ -47,7 +47,7 @@ const matchColumns = {
 }
 
 /** Builds the views for a set of matches, with names, labels and live scores. */
-async function viewsFor(rows: MatchRow[]): Promise<LiveMatchView[]> {
+export async function viewsFor(rows: MatchRow[]): Promise<LiveMatchView[]> {
   if (!rows.length) return []
   const matchIds = rows.map((r) => r.id)
   const entryIds = rows.flatMap((r) => [r.entryAId, r.entryBId]).filter((id): id is string => Boolean(id))

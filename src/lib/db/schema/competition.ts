@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import {
+  check,
   boolean,
   index,
   integer,
@@ -191,6 +192,30 @@ export const liveScores = pgTable(
     finishedAt: timestamptz(),
   },
   (t) => [index().on(t.tournamentId)]
+)
+
+/**
+ * A free-points prediction on a match: who they picked, against whom, and how
+ * many points. Settled from the match's result when read (src/engine/predictions.ts),
+ * so a corrected result corrects every payout too.
+ */
+export const predictions = pgTable(
+  "predictions",
+  {
+    id: id(),
+    matchId: uuid()
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The entry picked to win, and the one it was playing then. */
+    entryId: uuid().notNull(),
+    opponentEntryId: uuid().notNull(),
+    stake: integer().notNull(),
+    createdAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [index().on(t.matchId), index().on(t.userId), check("predictions_stake_check", sql`${t.stake} > 0`)]
 )
 
 /** Problems the engine found that need an admin decision. */

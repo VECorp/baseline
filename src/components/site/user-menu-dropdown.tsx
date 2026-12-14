@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   LuBell,
+  LuChartNoAxesColumn,
   LuClipboardPen,
   LuIdCard,
   LuLayoutDashboard,
@@ -83,6 +84,9 @@ export function UserMenuDropdown({
           </DropdownMenuItem>
           <DropdownMenuItem render={<Link href="/score" />}>
             <LuClipboardPen aria-hidden /> Keep score
+          </DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/predict" />}>
+            <LuChartNoAxesColumn aria-hidden /> Predict
           </DropdownMenuItem>
           <DropdownMenuItem render={<Link href="/me/card" />}>
             <LuIdCard aria-hidden /> My player card
