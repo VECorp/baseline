@@ -1,3 +1,5 @@
+import type { ScoringFormat, Side } from "@/engine/tennis-score"
+
 import type { Scoreboard } from "./scoreboard"
 
 export type LiveSideView = {
@@ -22,6 +24,8 @@ export type LiveMatchView = {
   umpireId: string | null
   /** Null until someone starts scoring it. */
   scoreboard: Scoreboard | null
+  /** What the scoreboard is replayed from (the scorer's screen adds points to it right away). */
+  score: { format: ScoringFormat; firstServer: Side; points: Side[] } | null
   started: boolean
   finished: boolean
   updatedAt: string | null

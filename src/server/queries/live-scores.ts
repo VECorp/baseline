@@ -114,6 +114,7 @@ async function viewsFor(rows: MatchRow[]): Promise<LiveMatchView[]> {
       umpire: umpireRows.find((u) => u.userId === r.umpireId)?.fullName ?? null,
       umpireId: r.umpireId,
       scoreboard: current ? buildScoreboard(current.format, current.firstServer, current.points) : null,
+      score: current ? { format: current.format, firstServer: current.firstServer, points: current.points } : null,
       started: Boolean(current),
       finished: Boolean(current?.finishedAt),
       updatedAt: current?.updatedAt.toISOString() ?? null,
