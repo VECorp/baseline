@@ -13,6 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core"
 
+import type { ScoringFormat, Side } from "@/engine/tennis-score"
 import type { MatchScore, PayoutStructureOverride, SideSourceJson } from "./json-types"
 import { user } from "./auth"
 import { id, timestamps, timestamptz } from "./columns"
@@ -149,9 +150,47 @@ export const matches = pgTable(
     // Schedule.
     scheduledAt: timestamptz(),
     court: text(),
+    /** Who keeps the live score. Without one, either side's players can. */
+    umpireId: text().references(() => user.id, { onDelete: "set null" }),
     ...timestamps,
   },
-  (t) => [uniqueIndex().on(t.divisionId, t.key), index().on(t.divisionId, t.status), index().on(t.scheduledAt)]
+  (t) => [
+    uniqueIndex().on(t.divisionId, t.key),
+    index().on(t.divisionId, t.status),
+    index().on(t.scheduledAt),
+    index().on(t.umpireId),
+  ]
+)
+
+/**
+ * A match's live score: who won each point, in order (src/engine/tennis-score.ts
+ * replays it into games, sets and who serves). Kept after the match, for its
+ * set scores (6-4 3-6 [10-7]).
+ */
+export const liveScores = pgTable(
+  "live_scores",
+  {
+    matchId: uuid()
+      .primaryKey()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    tournamentId: uuid()
+      .notNull()
+      .references(() => tournaments.id, { onDelete: "cascade" }),
+    /** Who was side a and b when scoring started (a bracket change since then voids the score). */
+    entryAId: uuid().notNull(),
+    entryBId: uuid().notNull(),
+    format: jsonb().$type<ScoringFormat>().notNull(),
+    firstServer: text().$type<Side>().notNull(),
+    points: jsonb().$type<Side[]>().notNull().default([]),
+    /** Bumped on every change, so two scorers can't overwrite each other. */
+    version: integer().notNull().default(0),
+    startedBy: text().references(() => user.id, { onDelete: "set null" }),
+    startedAt: timestamptz().notNull().defaultNow(),
+    updatedAt: timestamptz().notNull().defaultNow(),
+    /** When the final point was won and the result recorded. */
+    finishedAt: timestamptz(),
+  },
+  (t) => [index().on(t.tournamentId)]
 )
 
 /** Problems the engine found that need an admin decision. */

@@ -18,6 +18,7 @@ import { user } from "./auth"
 import { id, timestamps, timestamptz } from "./columns"
 import { hosts } from "./hosts"
 import { gameFormats, gameModes, games } from "./games"
+import type { ScoringFormatKey } from "@/engine/tennis-score"
 
 export const tournamentStatus = pgEnum("tournament_status", [
   "draft", // only admins see it
@@ -75,6 +76,8 @@ export const tournaments = pgTable(
     status: tournamentStatus().notNull().default("draft"),
     /** Tour level: only players rated in it or below may enter. Null is Open, for everyone. */
     tier: tournamentTier(),
+    /** How matches are scored live: best of 3 with a match tiebreak, three full sets, or no-ad (src/engine/tennis-score.ts). */
+    scoring: text().$type<ScoringFormatKey>().notNull().default("bo3_mtb"),
     startsAt: timestamptz().notNull(),
     /** Where to play (e.g. the courts and a check-in time), shown only to registered players. */
     venueDetails: text().notNull(),
