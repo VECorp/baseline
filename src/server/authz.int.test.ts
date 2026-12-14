@@ -18,6 +18,7 @@ import {
   divisions,
   engineFlags,
   entries,
+  entryMembers,
   hostInvites,
   hostMembers,
   hosts,
@@ -34,6 +35,7 @@ import {
 import * as paymentActions from "@/server/actions/admin-payments"
 import * as bracketActions from "@/server/actions/brackets"
 import * as hostActions from "@/server/actions/hosts"
+import * as liveScoreActions from "@/server/actions/live-scores"
 import * as payoutActions from "@/server/actions/payouts"
 import * as rosterActions from "@/server/actions/roster"
 import * as tournamentActions from "@/server/actions/tournaments"
@@ -89,6 +91,7 @@ const TZ = "America/New_York"
 type Action = (input: unknown) => Promise<ActionResult<unknown>>
 const ACTIONS = {
   ...bracketActions,
+  ...liveScoreActions,
   ...hostActions,
   ...tournamentActions,
   ...payoutActions,
@@ -146,6 +149,8 @@ const MATRIX: Record<string, { need: Capability | HostCapability; input: (t: Tar
       confirmInvalidate: [],
     }),
   },
+  assignUmpire: { need: "score", input: (t) => ({ matchId: t.match, userId: null }) },
+  searchUmpires: { need: "score", input: (t) => ({ matchId: t.match, q: "zz" }) },
   scheduleMatch: {
     need: "run",
     input: (t) => ({ matchId: t.match, scheduledAt: "2031-01-04T10:00", court: "Lobby 1" }),
@@ -550,6 +555,41 @@ describe("roles and standing", () => {
       ok: false,
       error: "Scorekeepers can only enter and correct results.",
     })
+  })
+
+  it("lets only the umpire, the match's players (with no umpire) and the organizers keep a live score", async () => {
+    const { owner, scorekeeper, t } = await hostWithEvent()
+    signIn(owner)
+    expect((await ACTIONS.generateTournamentBrackets({ tournamentId: t.id })).ok).toBe(true)
+    const [division] = await divisionsOf(t.id)
+    expect((await ACTIONS.publishBracket({ divisionId: division.id })).ok).toBe(true)
+    const [match] = await db
+      .select()
+      .from(matches)
+      .where(and(eq(matches.divisionId, division.id), eq(matches.status, "ready")))
+      .limit(1)
+    const [player] = await db.select().from(entryMembers).where(eq(entryMembers.entryId, match.entryAId!))
+    const asPlayer = () => actAs({ id: player.userId, name: "Match Player", email: "match.player@test.local" })
+    const stranger = await createPlayer(game, { name: "Stan Stranger" })
+    const start = () => ACTIONS.startScoring({ matchId: match.id, firstServer: "a" })
+
+    signIn(stranger)
+    expect(await start()).toEqual({ ok: false, error: "Only this match's umpire can keep its score." })
+    expect((await ACTIONS.assignUmpire({ matchId: match.id, userId: stranger.id })).ok).toBe(false)
+
+    // With no umpire, a player in the match can score it.
+    asPlayer()
+    expect((await start()).ok).toBe(true)
+
+    // Once there's an umpire, only they (and the organizers) can.
+    signIn(scorekeeper)
+    expect((await ACTIONS.assignUmpire({ matchId: match.id, userId: stranger.id })).ok).toBe(true)
+    asPlayer()
+    expect((await ACTIONS.scorePoint({ matchId: match.id, point: "a", pointsPlayed: 0 })).ok).toBe(false)
+    signIn(stranger)
+    expect((await ACTIONS.scorePoint({ matchId: match.id, point: "a", pointsPlayed: 0 })).ok).toBe(true)
+    signIn(scorekeeper)
+    expect((await ACTIONS.scorePoint({ matchId: match.id, point: "b", pointsPlayed: 1 })).ok).toBe(true)
   })
 
   it("keeps changes to the host itself with its owners", async () => {
