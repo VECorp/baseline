@@ -95,7 +95,11 @@ async function JoinTeam({ params }: { params: PageProps<"/join/[code]">["params"
         slug={tournament.slug}
         inviteCode={code}
         feeCents={free ? 0 : tournament.entryFeeCents}
-        payWithOptions={{ checkout: payments.checkout, manual: manualMethodsOf(payments.manual) }}
+        payWithOptions={{
+          checkout: payments.checkout,
+          testCheckout: payments.testCheckout,
+          manual: manualMethodsOf(payments.manual),
+        }}
         label={
           free
             ? `Join Team ${team.name}${prepaidUnclaimed > 0 ? " (your spot is paid)" : ""}`

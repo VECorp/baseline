@@ -139,7 +139,11 @@ async function Register({
             teamSize={rules.teamSize}
             allowSolo={rules.allowSolo}
             allowTeams={rules.allowTeams}
-            payWithOptions={{ checkout: payments.checkout, manual: manualMethodsOf(payments.manual) }}
+            payWithOptions={{
+              checkout: payments.checkout,
+              testCheckout: payments.testCheckout,
+              manual: manualMethodsOf(payments.manual),
+            }}
           />
         )}
       </section>

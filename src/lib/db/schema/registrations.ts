@@ -84,12 +84,18 @@ export type PaymentPurpose =
 
 /**
  * How a payment is taken:
- * - "mock": the test card checkout (development and tests; a PayPal checkout would join it).
+ * - "stripe": a card payment through Stripe Checkout, confirmed by Stripe's webhook (no admin needed).
+ * - "mock": the test card checkout (development and tests).
  * - "manual": the player sends the money by Zelle, Venmo, Cash App or PayPal themselves, then an admin confirms
  *   it arrived. Until then the registration is pending and holds the spot.
  * - "offline": an admin recorded money they took in person (cash, or a Zelle, Venmo, Cash App or PayPal they received).
  */
-export type PaymentProviderName = "mock" | "manual" | "offline"
+export type PaymentProviderName = "stripe" | "mock" | "manual" | "offline"
+
+/** Card checkouts: the payment provider confirms the payment, and refunds go back through it. */
+export function isCardProvider(provider: PaymentProviderName | null | undefined) {
+  return provider === "stripe" || provider === "mock"
+}
 
 /** Providers where people move the money themselves, so refunds are sent back by hand. */
 export const BY_HAND_PROVIDERS: readonly PaymentProviderName[] = ["manual", "offline"]

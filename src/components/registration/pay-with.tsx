@@ -5,8 +5,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { joinList } from "@/lib/format"
 import { METHOD_LABEL, type ManualMethod } from "@/lib/payments/manual"
 
-/** How a paid entry can be paid: a card checkout (only the test one), and the Zelle/PayPal methods that are on. */
-export type PayWithOptions = { checkout: boolean; manual: ManualMethod[] }
+/** How a paid entry can be paid: a card checkout (Stripe, or the test one), and the ways to pay by hand that are on. */
+export type PayWithOptions = { checkout: boolean; testCheckout: boolean; manual: ManualMethod[] }
 export type PayWith = "checkout" | "manual"
 
 export function defaultPayWith(options: PayWithOptions): PayWith {
@@ -21,7 +21,7 @@ export function manualMethodNames(methods: ManualMethod[]) {
   )
 }
 
-/** Only shown when there's a choice to make: in development, where the test card checkout exists too. */
+/** Only shown when there's a choice to make: card checkout and paying by hand are both on. */
 export function PayWithChoice({
   options,
   value,
@@ -33,7 +33,9 @@ export function PayWithChoice({
 }) {
   if (!options.checkout || !options.manual.length) return null
   const choices = [
-    { value: "checkout" as const, title: "Card (test checkout)", detail: "Only in development." },
+    options.testCheckout
+      ? { value: "checkout" as const, title: "Card (test checkout)", detail: "Only in development." }
+      : { value: "checkout" as const, title: "Card", detail: "Pay now and you're in right away." },
     {
       value: "manual" as const,
       title: manualMethodNames(options.manual),

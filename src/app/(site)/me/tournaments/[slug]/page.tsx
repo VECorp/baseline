@@ -36,6 +36,7 @@ import { getTeamMembers } from "@/server/queries/teams"
 import { getTournamentBySlug } from "@/server/queries/tournaments"
 import { unclaimedPrepaidSeats } from "@/server/services/registration"
 import { requireUser } from "@/server/session"
+import { isCardProvider, type PaymentProviderName } from "@/lib/db/schema"
 
 export const metadata: Metadata = { title: "My registration" }
 
@@ -292,9 +293,12 @@ function manualPaymentState(
   return payment.expiresAt && payment.expiresAt <= now ? "lapsed" : "reserved"
 }
 
-function refundLine(payment: { refundedCents: number; provider: string; method: PaymentMethod | null }, owed: boolean) {
+function refundLine(
+  payment: { refundedCents: number; provider: PaymentProviderName; method: PaymentMethod | null },
+  owed: boolean
+) {
   const amount = formatMoney(payment.refundedCents)
-  if (!payment.method || payment.provider === "mock") return `${amount} refunded to your original payment method.`
+  if (!payment.method || isCardProvider(payment.provider)) return `${amount} refunded to your original payment method.`
   if (payment.method === "cash")
     return owed ? `The organizers will give you back ${amount} in cash.` : `${amount} given back in cash.`
   return owed

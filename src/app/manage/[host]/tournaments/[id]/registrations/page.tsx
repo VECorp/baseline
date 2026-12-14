@@ -31,6 +31,7 @@ import { requireHostTournament } from "@/server/authz"
 import { countInvitesToday, listTournamentInvites } from "@/server/queries/hosts"
 import { getManagedTournament } from "@/server/queries/tournaments"
 import { takesEntryFees } from "@/server/payments/options"
+import { isCardProvider } from "@/lib/db/schema"
 
 export const metadata: Metadata = { title: "Registrations" }
 // Everyone but the host's team (and admins) gets a 404 here, which dev-only instant validation reports as an error.
@@ -246,7 +247,7 @@ async function Registrations({
                         name={row.name}
                         maxCents={row.amountCents - row.refundedCents}
                         coveredByCaptain={row.coveredByCaptain}
-                        byHand={row.payment && row.payment.provider !== "mock" ? row.payment.method : null}
+                        byHand={row.payment && !isCardProvider(row.payment.provider) ? row.payment.method : null}
                       />
                     ) : row.status === "confirmed" && row.amountCents === 0 && editable ? (
                       <RemoveEntryButton registrationId={row.id} name={row.name} />

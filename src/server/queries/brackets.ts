@@ -13,6 +13,7 @@ import {
   divisions,
   engineFlags,
   entries,
+  isCardProvider,
   entryMembers,
   matches,
   payments,
@@ -287,7 +288,7 @@ export async function getBracketAttention(managed: ManagedTournament): Promise<A
       name: r.fullName,
       maxCents: r.amountCents - r.refundedCents,
       coveredByCaptain: Boolean(r.payerUserId && r.payerUserId !== r.userId),
-      byHand: r.provider && r.provider !== "mock" ? r.method : null,
+      byHand: r.provider && !isCardProvider(r.provider) ? r.method : null,
     }
   }
   const entryView = (e: (typeof unplaced)[number]) => ({

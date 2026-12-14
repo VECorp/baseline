@@ -37,8 +37,9 @@ const STATUS: Record<string, { label: string; variant: "default" | "secondary" |
   waived: { label: "Fee waived", variant: "outline" },
 }
 
-/** How it was paid: Zelle, Venmo, Cash App, PayPal or cash (by hand), or the test card checkout. */
+/** How it was paid: Zelle, Venmo, Cash App, PayPal or cash (by hand), or by card (Stripe, or the test checkout). */
 function methodBadge(p: AdminPaymentRow) {
+  if (p.provider === "stripe") return <Badge variant="outline">Card</Badge>
   if (p.provider === "mock") return <Badge variant="outline">Test card</Badge>
   if (p.method) return <Badge variant="outline">{METHOD_LABEL[p.method]}</Badge>
   if (p.provider === "offline") return <Badge variant="outline">Comp</Badge>

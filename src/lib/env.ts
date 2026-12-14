@@ -19,10 +19,15 @@ const schema = z
     BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
     /**
      * The card checkout. "none": there isn't one, the production default (entry
-     * fees are paid by Zelle, Venmo, Cash App or PayPal, set up under Admin > Settings). "mock":
-     * a local fake checkout for development and tests, refused in production.
+     * fees are paid by Zelle, Venmo, Cash App or PayPal, set up under Admin > Settings). "stripe":
+     * real card payments through Stripe Checkout. "mock": a local fake checkout for development
+     * and tests, refused in production.
      */
-    PAYMENTS_PROVIDER: z.enum(["none", "mock"]).default(isProduction ? "none" : "mock"),
+    PAYMENTS_PROVIDER: z.enum(["none", "mock", "stripe"]).default(isProduction ? "none" : "mock"),
+    /** Stripe (PAYMENTS_PROVIDER=stripe): a restricted key (rk_...) with write access to Checkout Sessions and Refunds. */
+    STRIPE_SECRET_KEY: optional,
+    /** The signing secret of the Stripe webhook endpoint (/api/webhooks/stripe), whsec_... */
+    STRIPE_WEBHOOK_SECRET: optional,
     EMAIL_FROM: z.string().min(1).default("Baseline Tour <hello@baseline.local>"),
     /** Email goes through Resend when this is set, otherwise SMTP. With neither, email is off. */
     RESEND_API_KEY: optional,
@@ -34,6 +39,12 @@ const schema = z
     GOOGLE_CLIENT_SECRET: optional,
   })
   .superRefine((env, ctx) => {
+    if (env.PAYMENTS_PROVIDER === "stripe") {
+      for (const key of ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"] as const) {
+        if (!env[key])
+          ctx.addIssue({ code: "custom", path: [key], message: `${key} is required with PAYMENTS_PROVIDER=stripe` })
+      }
+    }
     if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
       ctx.addIssue({
         code: "custom",

@@ -5,12 +5,14 @@ import { eq } from "drizzle-orm"
 import { db, type Executor } from "@/lib/db"
 import { appSettings } from "@/lib/db/schema"
 import { manualMethodsOf, type ManualPaymentDetails } from "@/lib/payments/manual"
-import { checkoutEnabled } from "./provider"
+import { checkoutEnabled, testCheckout } from "./provider"
 
 /** The ways players can pay entry fees right now. */
 export type PaymentOptions = {
-  /** A card checkout (only the test one, in development and tests). */
+  /** A card checkout: Stripe, or the test one in development and tests. */
   checkout: boolean
+  /** The checkout is the local test one, not real card payments. */
+  testCheckout: boolean
   /** Zelle, Venmo, Cash App and PayPal, set up under Admin > Settings: players send the money, an admin confirms it. */
   manual: ManualPaymentDetails
 }
@@ -33,6 +35,7 @@ export async function loadPaymentOptions(tx: Executor = db): Promise<PaymentOpti
     .limit(1)
   return {
     checkout: checkoutEnabled(),
+    testCheckout: testCheckout(),
     manual: {
       zelle:
         row?.zelleEnabled && row.zelleRecipient && row.zelleName

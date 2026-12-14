@@ -109,7 +109,8 @@ Money paid by hand can't be refunded by the app. A refund the admin makes from t
 
 **Card checkout.** Card payments go through a `PaymentProvider`, picked by `PAYMENTS_PROVIDER`:
 
-- **`none`** (the production default): no card checkout. Stripe prohibits paid entry into skill competitions with prizes; a PayPal checkout could plug in here after PayPal's approval.
+- **`none`** (the production default): no card checkout.
+- **`stripe`**: Stripe Checkout. Set `STRIPE_SECRET_KEY` (a restricted key with write access to Checkout Sessions and Refunds) and `STRIPE_WEBHOOK_SECRET`, and add a webhook endpoint at `{APP_URL}/api/webhooks/stripe` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. The webhook enters the player; no admin step. **Don't turn this on while tournaments pay prize money from entry fees:** Stripe's [prohibited businesses](https://stripe.com/legal/restricted-businesses) list includes "payments of an entry or player fee that promise the entrant or player will win a prize of value", with no approval route. It fits tournaments without prizes, or with Stripe's written OK.
 - **`mock`** (the default locally): a fake checkout page at `/dev/checkout/...` whose Pay button runs the same fulfillment code a provider's webhook would. It refuses to run in production, and it keeps the card flow (seat holds, team captains, refunds) working end to end for development and tests. When Zelle or PayPal is on too, players choose.
 
 A card refund always goes back through the provider that took the payment, whatever new checkouts use.
