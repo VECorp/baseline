@@ -24,10 +24,11 @@ test("an admin writes a story with a photo, publishes it to the home page, then 
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible()
   expect(await seriousViolations(page)).toEqual([])
 
-  // A draft isn't on the site.
+  // A draft isn't on the site (the page streams, so it's the not-found page rather than a 404 status).
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-")
-  const draft = await page.request.get(`/news/${slug}`)
-  expect(draft.status()).toBe(404)
+  const visitor = await page.context().newPage()
+  await visitor.goto(`/news/${slug}`)
+  await expect(visitor).toHaveTitle(/not found/)
 
   // A photo, framed in the cropper.
   await page.locator('input[type="file"]').first().setInputFiles("e2e/fixtures/player-photo.jpg")
@@ -46,7 +47,7 @@ test("an admin writes a story with a photo, publishes it to the home page, then 
   await page.waitForURL(`**/news/${slug}`)
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible()
   await expect(page.getByText("Second paragraph.")).toBeVisible()
-  await expect(page.locator("article img")).toBeVisible()
+  await expect(page.locator("article").first().locator("img")).toBeVisible()
   expect(await seriousViolations(page)).toEqual([])
 
   // Deleted, it's gone from the site.
@@ -56,5 +57,6 @@ test("an admin writes a story with a photo, publishes it to the home page, then 
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete story" }).click()
   await page.waitForURL("**/admin/news")
   await expect(page.getByRole("link", { name: title })).toHaveCount(0)
-  expect((await page.request.get(`/news/${slug}`)).status()).toBe(404)
+  await visitor.goto(`/news/${slug}`)
+  await expect(visitor).toHaveTitle(/not found/)
 })
