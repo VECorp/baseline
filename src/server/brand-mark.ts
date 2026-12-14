@@ -5,12 +5,12 @@ const TILE = "#2f7d4f"
 const INK = "#ffffff"
 
 /**
- * The Baseline mark as SVG markup: the same white tennis ball on a green tile as LogoMark in
+ * The Baseline Tour mark as SVG markup: the same white BT on a green tile as LogoMark in
  * src/components/site/logo.tsx. App icons are square because the OS rounds their corners itself.
  */
 export function brandMarkSvg(size: number, { rounded }: { rounded: boolean }) {
-  // Proportions of the 32px header tile: the mark fills 72% of it, with rounded-lg (8px) corners.
-  const mark = size * 0.72
+  // The mark is wider than tall: it spans 78% of the tile's width (as in the header tile), centered.
+  const mark = size * 0.78
   const inset = (size - mark) / 2
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`,

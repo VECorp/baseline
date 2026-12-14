@@ -24,7 +24,7 @@ export function NewsCover({
       {coverUrl ? (
         <Image src={coverUrl} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
-        <BaselineMark className="absolute inset-0 m-auto size-12 text-muted-foreground/30" />
+        <BaselineMark className="absolute inset-0 m-auto w-20 text-muted-foreground/30" />
       )}
     </div>
   )
