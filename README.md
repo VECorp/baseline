@@ -133,6 +133,10 @@ Matches can be scored point by point from a phone. The scoring rules live in `sr
 - **Format:** each tournament picks one (Scoring, in its settings): best of 3 with a 10-point match tiebreak (default), three full sets, or no-ad.
 - **On a phone:** players and umpires can add the site to their home screen (Share > Add to Home Screen) to open it like an app.
 
+## Predictions
+
+`/predict` lets anyone signed in pick match winners with free points (1,000 to start, 200 more every week). A match opens once both players are known and closes at its first live point. The points on a match go into one pool that the people who picked the winner split, up to 5x their stake; there's a season leaderboard. Points can't be bought or cashed out. The rules are in `src/engine/predictions.ts`.
+
 ## Wait list, host cut and stream link
 
 - **Wait list.** When a tournament is full, signed-in players can join its wait list (solo spots only). When a registered player drops out (a refund, a host removing them from a free tournament, a released hold, a declined payment), the first person in line gets the spot. Free entry: they're registered right away and emailed. Paid entry: the spot is held for 24 hours (or until registration closes) and they're emailed a link to register and pay; if they don't take it, it passes to the next person. Their rating is read when they get in, so seeding stays by rating. If nobody takes an open spot, the bracket is drafted with a bye. There are no extra days: a tournament keeps one start time.

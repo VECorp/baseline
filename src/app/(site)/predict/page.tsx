@@ -78,12 +78,7 @@ async function Predict({ searchParams }: { searchParams: PageProps<"/predict">["
         }))}
       />
       {tab === "matches" ? (
-        <Matches
-          viewer={viewer}
-          balance={points?.balance ?? null}
-          timezone={timezone}
-          signInHref={signInPath(here)}
-        />
+        <Matches viewer={viewer} balance={points?.balance ?? null} timezone={timezone} signInHref={signInPath(here)} />
       ) : tab === "mine" ? (
         viewer ? (
           <MyPicks userId={viewer.id} timezone={timezone} />

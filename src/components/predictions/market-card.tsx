@@ -119,11 +119,20 @@ export function MarketCard({
             </label>
           </div>
           <p className="text-sm text-muted-foreground">
-            If {pickedSide.name} wins you get about{" "}
-            <span className="font-medium text-foreground tabular-nums">
-              {Math.floor(amount * multiplierIfAdded(amount, pools[picked], total))} points
-            </span>{" "}
-            back. It moves as others pick.
+            {pools[picked === 0 ? 1 : 0] ? (
+              <>
+                If {pickedSide.name} wins you get about{" "}
+                <span className="font-medium text-foreground tabular-nums">
+                  {Math.floor(amount * multiplierIfAdded(amount, pools[picked], total))} points
+                </span>{" "}
+                back. It moves as others pick.
+              </>
+            ) : (
+              <>
+                Nobody has backed the other player yet. You win points once someone does, and get yours back if nobody
+                does.
+              </>
+            )}
           </p>
           {error ? (
             <p role="alert" className="text-sm text-destructive">
