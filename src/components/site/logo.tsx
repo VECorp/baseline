@@ -18,10 +18,15 @@ export function BaselineMark({ className, style }: { className?: string; style?:
  * The mark in white on a green tile; the same in both themes. The favicon, app
  * icons and emails draw the same thing (src/server/brand-mark.ts).
  */
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({ className, inverse = false }: { className?: string; inverse?: boolean }) {
   return (
     <span
-      className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#2f7d4f] text-white", className)}
+      className={cn(
+        "flex size-8 shrink-0 items-center justify-center rounded-lg",
+        // On the green header and footer bars the tile turns white and the ball green.
+        inverse ? "bg-white text-[#2f7d4f]" : "bg-[#2f7d4f] text-white",
+        className
+      )}
     >
       <BaselineMark className="size-[72%]" />
     </span>
@@ -32,7 +37,7 @@ export function Wordmark({ className }: { className?: string }) {
   return <span className={cn("text-[1.25rem] leading-none font-semibold tracking-tight", className)}>Baseline</span>
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, inverse = false }: { className?: string; inverse?: boolean }) {
   return (
     <Link
       href="/"
@@ -41,7 +46,7 @@ export function Logo({ className }: { className?: string }) {
         className
       )}
     >
-      <LogoMark />
+      <LogoMark inverse={inverse} />
       <Wordmark />
     </Link>
   )

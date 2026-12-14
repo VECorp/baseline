@@ -8,9 +8,10 @@ import { UserMenu } from "./user-menu"
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md supports-backdrop-filter:bg-background/65">
+    // A solid court-green bar in both themes; `dark` flips the buttons inside to their on-dark look.
+    <header className="dark masthead sticky top-0 z-40">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <Logo />
+        <Logo inverse />
         <MainNav className="hidden md:flex" />
         {/* The account area streams in and grows leftward; the theme toggle stays pinned to the edge. */}
         <div className="ml-auto flex items-center gap-1.5">

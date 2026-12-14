@@ -13,6 +13,7 @@
   --color-brand-ink: var(--brand-ink);
   --color-brand-bright: var(--brand-bright);
   --color-stage: var(--stage);
+  --color-masthead: var(--masthead);
   --color-live: var(--live);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -63,7 +64,8 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  /* Primary buttons wear the masthead green, the way a tour site's buttons wear its navy. */
+  --primary: var(--masthead);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -84,6 +86,9 @@
   --brand-bright: oklch(0.82 0.15 135);
   /* Behind artwork, in both themes: heroes, covers, the slideshow. A deep court green. */
   --stage: oklch(0.24 0.02 160);
+  /* The deep court green of the header and footer bars, in both themes (the way a tour site wears its navy).
+     White text on it is 11:1. */
+  --masthead: oklch(0.3 0.06 155);
   /* Signal red for anything happening right now. White text on it passes AA. */
   --live: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
@@ -105,23 +110,23 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Dark: a near-black with a faint green cast (not warm, not navy). */
+/* Dark: shadcn Neutral dark, so the only green is the brand itself. */
 .dark {
-  --background: oklch(0.155 0.012 160);
-  --foreground: oklch(0.975 0.004 160);
-  --card: oklch(0.195 0.016 160);
-  --card-foreground: oklch(0.975 0.004 160);
-  --popover: oklch(0.21 0.017 160);
-  --popover-foreground: oklch(0.975 0.004 160);
-  --primary: oklch(0.955 0.006 160);
-  --primary-foreground: oklch(0.195 0.016 160);
-  --secondary: oklch(0.26 0.018 160);
-  --secondary-foreground: oklch(0.975 0.004 160);
-  --muted: oklch(0.26 0.018 160);
-  /* 7.4:1 on cards, 6.3:1 on muted. */
-  --muted-foreground: oklch(0.72 0.02 160);
-  --accent: oklch(0.26 0.018 160);
-  --accent-foreground: oklch(0.975 0.004 160);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.185 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  /* 7.6:1 on cards, 5.9:1 on muted. */
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-ink: var(--destructive);
   /* A lighter green: 6.4:1 as text on cards, and dark text on it 6.8:1. */
@@ -129,22 +134,22 @@
   --brand-foreground: oklch(0.16 0.03 150);
   --brand-ink: var(--brand);
   --live: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.03 160 / 10%);
-  --input: oklch(0.9 0.03 160 / 15%);
-  --ring: oklch(0.6 0.04 290);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.185 0.015 160);
-  --sidebar-foreground: oklch(0.975 0.004 160);
+  --sidebar: oklch(0.185 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: var(--brand-foreground);
-  --sidebar-accent: oklch(0.26 0.018 160);
-  --sidebar-accent-foreground: oklch(0.975 0.004 160);
-  --sidebar-border: oklch(0.9 0.03 160 / 10%);
-  --sidebar-ring: oklch(0.6 0.04 290);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
@@ -323,4 +328,18 @@
     radial-gradient(farthest-side at 50% 100%, var(--scroll-fade-shadow), transparent) center bottom / 100% 0.75rem
       no-repeat scroll,
     var(--scroll-fade-bg);
+}
+
+/* The header and footer bars: dark tokens, on the masthead green instead of near-black. */
+.masthead {
+  --background: var(--masthead);
+  --card: var(--masthead);
+  --muted-foreground: oklch(0.86 0.02 155);
+  --accent: oklch(1 0 0 / 12%);
+  --border: oklch(1 0 0 / 14%);
+  --brand-ink: var(--brand-bright);
+  --primary: oklch(1 0 0);
+  --primary-foreground: var(--masthead);
+  background: var(--masthead);
+  color: var(--foreground);
 }
