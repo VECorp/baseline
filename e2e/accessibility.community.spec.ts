@@ -27,8 +27,15 @@ for (const path of PAGES) {
 
 // Demo tournament links carry the month they were seeded in, so reach them the way a visitor would.
 test("a finished tournament and its bracket have no serious accessibility problems", async ({ page }) => {
-  await page.goto("/tournaments?view=past")
-  await page.getByRole("link", { name: /Spring Hard Court Open/ }).click()
+  // Tournaments earlier E2E runs finished in the shared dev database can push it onto a later page.
+  const spring = page.getByRole("link", { name: /Spring Hard Court Open/ })
+  for (let n = 1; n <= 10; n++) {
+    await page.goto(`/tournaments?view=past&mode=hard&format=singles&page=${n}`)
+    // The list streams in after the page loads.
+    await page.locator('main a[href^="/tournaments/"]').first().waitFor()
+    if (await spring.count()) break
+  }
+  await spring.click()
   await page.waitForURL(/\/tournaments\/spring-hard-court-open-[\w-]+$/)
   expect(await seriousViolations(page)).toEqual([])
   await page.getByRole("link", { name: "Full bracket" }).click()
