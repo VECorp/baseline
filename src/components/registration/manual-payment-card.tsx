@@ -19,9 +19,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { formatMoney } from "@/lib/format"
 import {
+  ALL_MANUAL_METHODS,
+  cashAppUrl,
   manualMethodsOf,
+  MANUAL_METHODS,
   METHOD_LABEL,
   paypalMeUrl,
+  venmoUrl,
   type ManualMethod,
   type ManualPaymentDetails,
 } from "@/lib/payments/manual"
@@ -29,7 +33,7 @@ import { cn } from "@/lib/utils"
 import { cancelReservation, contestPayment, markPaymentSent } from "@/server/actions/registration"
 
 /**
- * Where a Zelle or PayPal entry fee stands, for the player:
+ * Where an entry fee paid by hand (Zelle, Venmo, Cash App or PayPal) stands, for the player:
  * - reserved: the spot is held while they send it
  * - lapsed: the hold ran out before they said they'd sent it (the spot may still be free)
  * - sent: an admin is checking it arrived
@@ -44,6 +48,8 @@ export type ManualPaymentView = {
   amountCents: number
   seats: number
   reference: string
+  /** What to write in the memo or note: the tournament and the code, e.g. "Winter Open - BT-7K2P9X". */
+  memo: string
   method: ManualMethod | null
   sentFrom: string | null
   /** Preformatted in the community's time zone. */
@@ -233,7 +239,7 @@ function PaySteps({
   if (!methods.length) {
     return (
       <p className="text-sm text-muted-foreground">
-        Paying by Zelle or PayPal is turned off right now. Check back soon, or reply to your reservation email.
+        Paying by {ALL_MANUAL_METHODS} is turned off right now. Check back soon, or reply to your reservation email.
       </p>
     )
   }
@@ -247,23 +253,31 @@ function PaySteps({
           </p>
         </Step>
       ) : null}
+      {m === "venmo" && ways.venmo ? (
+        <Step n={1} title={`Send ${fee} with Venmo to @${ways.venmo.handle}`}>
+          <OpenApp href={venmoUrl(ways.venmo.handle, payment.amountCents, payment.memo)} label="Open Venmo" />
+          <p className="text-xs text-muted-foreground">It opens Venmo with {fee} and the note below filled in.</p>
+        </Step>
+      ) : null}
+      {m === "cashapp" && ways.cashapp ? (
+        <Step n={1} title={`Send ${fee} with Cash App to $${ways.cashapp.handle}`}>
+          <OpenApp href={cashAppUrl(ways.cashapp.handle, payment.amountCents)} label="Open Cash App" />
+          <p className="text-xs text-muted-foreground">It opens Cash App with {fee} filled in.</p>
+        </Step>
+      ) : null}
       {m === "paypal" && ways.paypal ? (
         <Step n={1} title={`Send ${fee} with PayPal`}>
-          <a
-            href={paypalMeUrl(ways.paypal.handle, payment.amountCents)}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(buttonVariants({ variant: "outline" }), "self-start")}
-          >
-            Open PayPal <LuArrowUpRight data-icon="inline-end" aria-hidden />
-          </a>
+          <OpenApp href={paypalMeUrl(ways.paypal.handle, payment.amountCents)} label="Open PayPal" />
           <p className="text-xs text-muted-foreground">
             It opens paypal.me/{ways.paypal.handle} with {fee} filled in.
           </p>
         </Step>
       ) : null}
-      <Step n={2} title={`Write this code in the ${m === "zelle" ? "memo" : "note"}, so we can match your payment`}>
-        <CopyValue value={payment.reference} label="Payment code" copiedMessage="Code copied" />
+      <Step
+        n={2}
+        title={`Write this in the ${m === "zelle" ? "memo" : "note"}: the tournament and your code, so we can match your payment`}
+      >
+        <CopyValue value={payment.memo} label="Memo" copiedMessage="Memo copied" wrap />
       </Step>
       <Step n={3} title="Tell us you've sent it">
         <SentForm paymentId={payment.id} methods={[m]} defaultSentFrom={defaultSentFrom} fee={fee} />
@@ -274,7 +288,7 @@ function PaySteps({
   if (methods.length === 1) return steps(methods[0])
   return (
     <Tabs value={method} onValueChange={(value) => setMethod(value as ManualMethod)} className="gap-4">
-      <TabsList className="w-full sm:w-64" aria-label="How you'll pay">
+      <TabsList className="w-full sm:w-fit" aria-label="How you'll pay">
         {methods.map((m) => (
           <TabsTrigger key={m} value={m}>
             {METHOD_LABEL[m]}
@@ -287,6 +301,20 @@ function PaySteps({
         </TabsContent>
       ))}
     </Tabs>
+  )
+}
+
+/** A button that opens the payment app (or its website) with the payment filled in. */
+function OpenApp({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(buttonVariants({ variant: "outline" }), "self-start")}
+    >
+      {label} <LuArrowUpRight data-icon="inline-end" aria-hidden />
+    </a>
   )
 }
 
@@ -370,7 +398,7 @@ function SentForm({
           <p className="text-sm font-medium" aria-hidden>
             How you paid
           </p>
-          <TabsList className="w-full sm:w-64" aria-label="How you paid">
+          <TabsList className="w-full sm:w-fit" aria-label="How you paid">
             {methods.map((m) => (
               <TabsTrigger key={m} value={m}>
                 {METHOD_LABEL[m]}
@@ -421,5 +449,5 @@ function SentForm({
 function methodsToReport(ways: ManualPaymentDetails, used: ManualMethod | null): ManualMethod[] {
   const on = manualMethodsOf(ways)
   if (on.length) return used && !on.includes(used) ? [used, ...on] : on
-  return used ? [used] : ["zelle", "paypal"]
+  return used ? [used] : [...MANUAL_METHODS]
 }

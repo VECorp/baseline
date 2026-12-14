@@ -37,7 +37,7 @@ const STATUS: Record<string, { label: string; variant: "default" | "secondary" |
   waived: { label: "Fee waived", variant: "outline" },
 }
 
-/** How it was paid: Zelle, PayPal or cash (by hand), or the test card checkout. */
+/** How it was paid: Zelle, Venmo, Cash App, PayPal or cash (by hand), or the test card checkout. */
 function methodBadge(p: AdminPaymentRow) {
   if (p.provider === "mock") return <Badge variant="outline">Test card</Badge>
   if (p.method) return <Badge variant="outline">{METHOD_LABEL[p.method]}</Badge>
@@ -50,7 +50,7 @@ export default function AdminPaymentsPage({ searchParams }: PageProps<"/admin/pa
     <>
       <PageHeader
         title="Payments"
-        description="Entry fees sent by Zelle or PayPal, paid by card or recorded in person, with refunds."
+        description="Entry fees sent by Zelle, Venmo, Cash App or PayPal, paid by card or recorded in person, with refunds."
       />
       <Suspense fallback={<Skeleton className="mb-6 h-32 w-full rounded-xl" />}>
         <div className="mb-6 empty:hidden">

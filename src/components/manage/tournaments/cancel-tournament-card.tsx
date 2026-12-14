@@ -44,7 +44,7 @@ export function CancelTournamentCard({
           title={`Cancel ${name}?`}
           description={
             paid
-              ? "Card payments are refunded automatically. Money paid by Zelle, PayPal or cash goes on your Refunds to send list under Payments, so you can send it back and mark it sent."
+              ? "Card payments are refunded automatically. Money paid by Zelle, Venmo, Cash App, PayPal or cash goes on your Refunds to send list under Payments, so you can send it back and mark it sent."
               : "Everyone who registered is told it's off, by email and in the app, with your message."
           }
           confirmLabel={paid ? "Cancel and refund everyone" : "Cancel tournament"}

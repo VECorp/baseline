@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/page-header"
 import { FormSkeleton } from "@/components/skeletons"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { canCreateHost } from "@/server/authz"
-import { CONFIRM_EMAIL_FIRST } from "@/server/confirm-email"
+import { CONFIRM_EMAIL_FIRST, hasConfirmedEmail } from "@/server/confirm-email"
 import { requireUser } from "@/server/session"
 
 export const metadata: Metadata = { title: "New host page" }
@@ -35,7 +35,7 @@ async function NewHost() {
         <LuLock aria-hidden />
         <AlertTitle>Hosting is invite-only for now</AlertTitle>
         <AlertDescription>
-          {user.emailVerified
+          {hasConfirmedEmail(user)
             ? "Baseline sets up new hosts while it gets going. If a host adds you to their team, you'll find it in your host workspace."
             : CONFIRM_EMAIL_FIRST}
         </AlertDescription>

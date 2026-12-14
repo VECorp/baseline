@@ -15,6 +15,7 @@ import { manageHostPath } from "@/lib/hosts/paths"
 import { canCreateHost } from "@/server/authz"
 import { getOfficialHost, listMyHosts, listMyTeamInvites, type MyHost } from "@/server/queries/hosts"
 import { requireUser, type SessionUser } from "@/server/session"
+import { hasConfirmedEmail } from "@/server/confirm-email"
 
 export const metadata: Metadata = { title: "Host workspace" }
 
@@ -151,7 +152,7 @@ function NoHosts({ user, canCreate }: { user: SessionUser; canCreate: boolean })
         <EmptyDescription>
           {canCreate
             ? "Create a host page to run your own tournaments, or ask a host to add you to their team."
-            : user.emailVerified
+            : hasConfirmedEmail(user)
               ? "Hosting is invite-only for now. When a host adds you to their team, you'll find it here."
               : "Confirm your email address first. Then, when a host adds you to their team, you'll find it here."}
         </EmptyDescription>

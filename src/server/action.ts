@@ -13,7 +13,7 @@ import {
   type TournamentKey,
   type TournamentKeyField,
 } from "./authz"
-import { CONFIRM_EMAIL_FIRST } from "./confirm-email"
+import { CONFIRM_EMAIL_FIRST, hasConfirmedEmail } from "./confirm-email"
 import { ActionError, type FieldErrors } from "./errors"
 import { getCurrentUser, type SessionUser } from "./session"
 
@@ -57,7 +57,7 @@ async function run<S extends z.ZodType, T>(
       if (!user) return { ok: false, error: "Please sign in to continue." }
       if (access === "admin" && user.role !== "admin") return { ok: false, error: "Only admins can do that." }
       if (access === "superadmin" && !user.superAdmin) return { ok: false, error: "Only the super admin can do that." }
-      if (access === "verified" && !user.emailVerified) {
+      if (access === "verified" && !hasConfirmedEmail(user)) {
         return { ok: false, error: CONFIRM_EMAIL_FIRST }
       }
     }

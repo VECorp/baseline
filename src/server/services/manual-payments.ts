@@ -12,7 +12,7 @@ import { sendPaymentContested, sendPaymentNotReceived } from "./payment-emails"
 import { releasePendingRegistration } from "./registration"
 import { fillOpenSpots } from "./waitlist"
 
-// Entry fees paid by Zelle or PayPal: the player reserves a spot, sends the
+// Entry fees paid by Zelle, Venmo, Cash App or PayPal: the player reserves a spot, sends the
 // money and says so; an admin checks it arrived and confirms (fulfillPayment
 // with a review), declines it, or lets the player in free.
 
@@ -26,7 +26,7 @@ type Schedule = (task: () => Promise<unknown>) => void
 const runNow: Schedule = (task) => void task()
 
 /**
- * The player says they've sent a Zelle or PayPal payment, and from which
+ * The player says they've sent a Zelle, Venmo, Cash App or PayPal payment, and from which
  * account, so an admin can find it. Their spot is then held until an admin
  * confirms or declines it. If the hold had already run out, the spot is taken
  * back when there's still room; otherwise the payment still goes to the admin,

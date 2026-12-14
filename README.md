@@ -19,7 +19,7 @@ That's it. `pnpm dev` starts Docker Desktop if it isn't running, sets up `.env.l
 - **Demo players** sign in with `first.last@demo.baseline.local` and the password `demo-password`, e.g. `ethan.mensah@demo.baseline.local`.
 - **Demo host:** `jordan.rivera@demo.baseline.local` owns Late Night Tennis, a community host with a co-host and a scorekeeper. Its workspace is at `/manage/late-night-tennis`.
 - **Email:** everything the app sends locally lands in Mailpit at http://localhost:3612.
-- **Payments:** players pay by Zelle or PayPal once you turn them on under Admin > Settings, and you confirm each payment under Admin > Payments. Locally there's also a mock card checkout that behaves like a real one (see [Payments](#payments)).
+- **Payments:** players pay by Zelle, Venmo, Cash App or PayPal once you turn them on under Admin > Settings, and you confirm each payment under Admin > Payments. Locally there's also a mock card checkout that behaves like a real one (see [Payments](#payments)).
 - **Admins and the super admin:** admins run the admin portal. The super admin can do all of that too, and is the only one who can make someone an admin or take it away (Admin > Players > a player > Make admin). The super admin is only ever made from the command line, `pnpm make-admin --super you@example.com`, so nobody can lock them out from inside the app; `pnpm make-admin you@example.com` makes a regular admin.
 
 The demo data is relative to the day it's created. Every demo player has an NTRP rating, a playing hand, a backhand and the year they started playing. Baseline runs finished tournaments with results and payouts (singles and doubles on hard, clay and grass), one live tonight, one with a drafted bracket waiting for review, and a few open for registration. Late Night Tennis runs three free events of its own: a finished doubles, and an open singles and doubles. `pnpm db:seed --demo` adds whatever is missing at any time.
@@ -62,7 +62,7 @@ The demo data is relative to the day it's created. Every demo player has an NTRP
   - who may manage which tournament: every management action, aimed at another host's tournament, refuses that host's outsiders (other hosts' teams, strangers, invitees who haven't accepted, a suspended host) without changing a row; roles (scorekeepers only enter results); hosting closed or open; paused hosts; and services refusing rows from a tournament other than the one they were given
   - a bracket can't be published once its tournament is canceled, even mid-cancellation
   - entry staying free while there's no way to pay
-  - Zelle and PayPal payments: reserving a spot, "I've sent it", confirming or declining, holds that run out, spots taken in the meantime, refunds owed after a cancellation, and a captain paying for the team
+  - Zelle, Venmo, Cash App and PayPal payments: reserving a spot, "I've sent it", confirming or declining, holds that run out, spots taken in the meantime, refunds owed after a cancellation, and a captain paying for the team
   - letting a player in free, asking the organizers to check a payment again, and notifications that match every email
   - the prize rule: the winner's 75% share, capped and rounded up to the dollar per player
   - strikes: an upheld report gives one per tournament (none to Baseline's own host), two in 12 months pause the host even when they land at once, they stop counting after 12 months, and voiding one reinstates a host they paused
@@ -73,7 +73,7 @@ The demo data is relative to the day it's created. Every demo player has an NTRP
 - **End-to-end** (`pnpm e2e`): Playwright on a phone and a laptop. It covers:
   - sign up, onboarding with a photo and tennis details (NTRP rating, playing hand, backhand, start year), and email confirmation through Mailpit
   - registering and paying at checkout, then seeing how to join
-  - paying by Zelle or PayPal: turning them on, reserving a spot with a payment code, and an admin confirming the payment
+  - paying by hand: turning on Zelle, Venmo, Cash App and PayPal, reserving a spot with a memo (tournament and code), and an admin confirming the payment
   - a payment that can't be found: the player asks the organizers to check again, the admin lets them in free, and it all shows in their notifications
   - an admin running a whole tournament: adding players, drafting and editing the bracket, publishing, series results, a correction, payouts
   - an admin taking a tournament back to draft, moving its courts after players are in, and canceling it
@@ -94,18 +94,18 @@ The demo data is relative to the day it's created. Every demo player has an NTRP
 
 Players pay entry fees in one of two ways.
 
-**Zelle and PayPal (production).** The admin turns them on under Admin > Settings, with the Zelle email or U.S. mobile number (and the name Zelle shows for it) and the PayPal.Me name. With both off, tournaments can't charge an entry fee.
+**Zelle, Venmo, Cash App and PayPal (production).** The admin turns each on under Admin > Settings: the Zelle email or U.S. mobile number (and the name Zelle shows for it), the Venmo username, the $Cashtag and the PayPal.Me name. With all of them off, tournaments can't charge an entry fee.
 
-1. A player registers and reserves a spot. It's held for 24 hours, or until registration closes if that's sooner, with at least 30 minutes to pay. They get an email with where to send the fee and a payment code (like `HC-7K2P9X`) for the Zelle memo or PayPal note. PayPal opens with the amount filled in.
+1. A player registers and reserves a spot. It's held for 24 hours, or until registration closes if that's sooner, with at least 30 minutes to pay. They see (and get an email with) where to send the fee and a memo to write with it: the tournament's name and a payment code, like `Winter Open - BT-7K2P9X`. Venmo opens with the amount and memo filled in; Cash App and PayPal with the amount.
 2. After sending it, they tap **I've sent it** and give the name on the account they paid from. From then on the spot is held until an admin acts.
-3. The admin finds the payment in their Zelle or PayPal and taps **Confirm** under Admin > Payments (or the tournament's registrations). Only then is the player registered: they're told they're in, count toward the prize pool and are drawn into the brackets. **Not received** releases the spot and tells the player, with an optional note.
+3. The admin finds the payment in their Zelle, Venmo, Cash App or PayPal and taps **Confirm** under Admin > Payments (or the tournament's registrations). Only then is the player registered: they're told they're in, count toward the prize pool and are drawn into the brackets. **Not received** releases the spot and tells the player, with an optional note.
 4. A player whose payment wasn't found can tap **I did send it** on their registration and leave a note. It goes back to Payments to confirm, marked "Asked again", and every admin is told.
 
 **Accept for free** is the admin's override: it waives a player's entry fee and registers them right away, instead of waiting for their payment. Players never see it. (To add someone who hasn't registered for free, use "Add player" and choose Comp.)
 
 The Payments menu item counts what's waiting, and the dashboard's to-do list shows it per tournament. A payment confirmed after the brackets were drafted shows on the bracket page, so the admin can rebuild them.
 
-Zelle and PayPal money can't be refunded by the app. A refund the admin makes from the registrations page is recorded after they've sent it back. A refund the app decides on (a cancellation, or a payment confirmed after the spot was taken) goes on the **Refunds to send** list, and the player is emailed again when the admin marks it sent. Players an admin adds by hand can be marked as paid in cash, by Zelle or with PayPal.
+Money paid by hand can't be refunded by the app. A refund the admin makes from the registrations page is recorded after they've sent it back. A refund the app decides on (a cancellation, or a payment confirmed after the spot was taken) goes on the **Refunds to send** list, and the player is emailed again when the admin marks it sent. Players an admin adds by hand can be marked as paid in cash, by Zelle or with PayPal.
 
 **Card checkout.** Card payments go through a `PaymentProvider`, picked by `PAYMENTS_PROVIDER`:
 
@@ -145,10 +145,10 @@ How the money works:
    - `BETTER_AUTH_SECRET`: a new random secret
    - `CRON_SECRET`: a random string; Vercel sends it to the cron route
    - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (optional): turns on Google sign-in, see above
-5. Create a **Resend** account, verify your sending domain, and set `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `Baseline <hello@yourdomain.com>`). The site runs without it, but sends no email: players can't confirm their email (registering needs it) or reset a password, and the admin dashboard says email is off.
+5. Create a **Resend** account, verify your sending domain, and set `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `Baseline <hello@yourdomain.com>`). The site runs without it, but sends no email: nobody is asked to confirm their email (there's no way to), players can't reset a password, and the admin dashboard says email is off. Once email is on, players who never confirmed are asked to before they register.
 6. After the first deploy, run `pnpm db:seed` once against production. It adds Tennis, the settings and the official host, never demo data. Then sign up and make yourself the super admin with `pnpm make-admin --super you@example.com`; you can then make others admins from the admin portal.
 
-Turn on Zelle or PayPal under Admin > Settings before creating paid tournaments. Production refuses to start with mock payments or without Blob or a cron secret. `vercel.json` schedules `/api/cron/tick` once a day (the Hobby plan limit). Nothing depends on that timing, though: when registration closes, the first visit to the tournament page drafts the brackets, and expired seat holds are ignored when counting capacity.
+Turn on Zelle, Venmo, Cash App or PayPal under Admin > Settings before creating paid tournaments. Production refuses to start with mock payments or without Blob or a cron secret. `vercel.json` schedules `/api/cron/tick` once a day (the Hobby plan limit). Nothing depends on that timing, though: when registration closes, the first visit to the tournament page drafts the brackets, and expired seat holds are ignored when counting capacity.
 
 ## Project structure
 

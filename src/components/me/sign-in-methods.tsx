@@ -34,7 +34,7 @@ export function SignInMethods({
         <Suspense>
           <OAuthError />
         </Suspense>
-        {emailVerified ? null : <VerifyEmailBanner email={email} emailEnabled={emailEnabled} />}
+        {emailVerified || !emailEnabled ? null : <VerifyEmailBanner email={email} emailEnabled={emailEnabled} />}
         <ul className="flex flex-col divide-y rounded-lg border">
           <li className="flex flex-wrap items-center gap-3 p-3">
             <LuMail className="size-5 shrink-0 text-muted-foreground" aria-hidden />

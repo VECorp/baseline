@@ -24,7 +24,7 @@ import {
   tournaments,
 } from "@/lib/db/schema"
 import { manageTournamentPath, type TournamentSection } from "@/lib/hosts/paths"
-import { CONFIRM_EMAIL_FIRST } from "./confirm-email"
+import { CONFIRM_EMAIL_FIRST, hasConfirmedEmail } from "./confirm-email"
 import { ActionError, NOT_FOUND } from "./errors"
 import { getCurrentUser, type SessionUser } from "./session"
 
@@ -203,7 +203,7 @@ export async function authorizeTournament(
   need: Capability
 ): Promise<ManagedTournament> {
   // Before anything is looked up, so it says nothing about the tournament.
-  if (user.role !== "admin" && !user.emailVerified) throw new ActionError(CONFIRM_EMAIL_FIRST)
+  if (user.role !== "admin" && !hasConfirmedEmail(user)) throw new ActionError(CONFIRM_EMAIL_FIRST)
   const [field, id] = Object.entries(key)[0] as [TournamentKeyField, string]
   if (!z.uuid().safeParse(id).success) throw new ActionError(NOT_FOUND)
   const [row] = await db
@@ -223,7 +223,7 @@ export type HostRef = { hostId: string } | { handle: string }
 
 /** Checks that `user` may do `need` on a host, and returns it (see authorizeTournament). */
 export async function authorizeHost(user: SessionUser, ref: HostRef, need: HostCapability): Promise<ManagedHost> {
-  if (user.role !== "admin" && !user.emailVerified) throw new ActionError(CONFIRM_EMAIL_FIRST)
+  if (user.role !== "admin" && !hasConfirmedEmail(user)) throw new ActionError(CONFIRM_EMAIL_FIRST)
   if ("hostId" in ref && !z.uuid().safeParse(ref.hostId).success) throw new ActionError(NOT_FOUND)
   const [row] = await db
     .select({ host: hostFacts, role: hostMembers.role, acceptedAt: hostMembers.acceptedAt })
@@ -241,7 +241,7 @@ export async function authorizeHost(user: SessionUser, ref: HostRef, need: HostC
 /** Whether `user` may start a host page: admins always; anyone with a confirmed email once hosting is open. */
 export async function canCreateHost(user: SessionUser) {
   if (user.role === "admin") return true
-  return user.emailVerified && (await hostingOpen())
+  return hasConfirmedEmail(user) && (await hostingOpen())
 }
 
 /**

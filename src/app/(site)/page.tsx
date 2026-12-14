@@ -21,7 +21,7 @@ const STEPS = [
   },
   {
     title: "Sign up for a tournament",
-    body: "Pick a surface and a format, solo or with a partner. Pay the entry fee by Zelle or PayPal.",
+    body: "Pick a surface and a format, solo or with a partner. Pay the entry fee by Zelle, Venmo, Cash App or PayPal.",
   },
   {
     title: "Play for prize money",

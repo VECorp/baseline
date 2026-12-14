@@ -20,6 +20,7 @@ import { getAppTimezone, getPaymentOptions } from "@/server/queries/settings"
 import { getTournamentBySlug } from "@/server/queries/tournaments"
 import { getWaitlistStanding } from "@/server/services/waitlist"
 import { requireUser } from "@/server/session"
+import { hasConfirmedEmail } from "@/server/confirm-email"
 
 export const metadata: Metadata = { title: "Register" }
 
@@ -53,7 +54,7 @@ async function Register({
   ])
   // A spot opened for them from the wait list: the tournament counts as open for them.
   const spotHeld = Boolean(standing?.offerExpiresAt && standing.offerExpiresAt > new Date())
-  // Registered, or a spot reserved to pay by Zelle or PayPal: their registration page shows where it stands.
+  // Registered, or a spot reserved to pay by Zelle, Venmo, Cash App or PayPal: their registration page shows where it stands.
   if (mine?.status === "confirmed" || mine?.manualPayment) redirect(`/me/tournaments/${slug}` as Route)
 
   const { rules } = tournament
@@ -127,7 +128,7 @@ async function Register({
           </AlertDescription>
         </Alert>
       ) : null}
-      {!user.emailVerified ? <VerifyEmailBanner email={user.email} emailEnabled={emailEnabled} /> : null}
+      {!hasConfirmedEmail(user) ? <VerifyEmailBanner email={user.email} emailEnabled={emailEnabled} /> : null}
 
       <section className="rounded-xl border bg-card p-5 sm:p-6">
         {blocker ?? (

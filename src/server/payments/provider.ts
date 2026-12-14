@@ -43,7 +43,7 @@ export interface PaymentProvider {
 
 /**
  * Whether players can pay by card through a checkout. Production has none
- * (PAYMENTS_PROVIDER=none); there, entry fees are paid by Zelle or PayPal, when
+ * (PAYMENTS_PROVIDER=none); there, entry fees are paid by Zelle, Venmo, Cash App or PayPal, when
  * an admin turns those on (see ./options.ts).
  */
 export function checkoutEnabled() {

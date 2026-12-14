@@ -5,7 +5,7 @@ import { z } from "zod"
 
 import { db } from "@/lib/db"
 import { appSettings } from "@/lib/db/schema"
-import { parsePaypalHandle, parseZelleRecipient } from "@/lib/payments/manual"
+import { checkPaymentSettings } from "@/lib/payments/settings"
 import { ActionError, adminAction, type FieldErrors } from "@/server/action"
 
 const timezone = z
@@ -21,43 +21,48 @@ export const updateTimezone = adminAction(z.object({ timezone }), async ({ timez
   return { timezone }
 })
 
+const handle = z.object({ enabled: z.boolean(), handle: z.string().trim().max(120) })
 const paymentSettingsSchema = z.object({
   zelle: z.object({
     enabled: z.boolean(),
     recipient: z.string().trim().max(120),
     name: z.string().trim().max(60, "Keep it under 60 characters"),
   }),
-  paypal: z.object({ enabled: z.boolean(), handle: z.string().trim().max(120) }),
+  venmo: handle,
+  cashapp: handle,
+  paypal: handle,
 })
 
 /**
- * Where players send entry fees: Zelle (an email or U.S. mobile number) and
- * PayPal.Me. Details are kept while a way to pay is switched off.
+ * Where players send entry fees: Zelle (an email or U.S. mobile number), Venmo,
+ * Cash App and PayPal.Me. Details are kept while a way to pay is switched off.
  */
-export const updatePaymentSettings = adminAction(paymentSettingsSchema, async ({ zelle, paypal }) => {
-  const errors: FieldErrors = {}
-  const recipient = zelle.recipient ? parseZelleRecipient(zelle.recipient) : null
-  if (zelle.recipient && !recipient) errors["zelle.recipient"] = ["Enter an email or a U.S. mobile number"]
-  else if (zelle.enabled && !recipient) errors["zelle.recipient"] = ["Enter where players send Zelle payments"]
-  if (zelle.enabled && zelle.name.length < 2) errors["zelle.name"] = ["Enter the name Zelle shows for you"]
-  const handle = paypal.handle ? parsePaypalHandle(paypal.handle) : null
-  if (paypal.handle && !handle) errors["paypal.handle"] = ["Enter your PayPal.Me name (letters and numbers)"]
-  else if (paypal.enabled && !handle) errors["paypal.handle"] = ["Enter your PayPal.Me name"]
-  if (Object.keys(errors).length) throw new ActionError("Please fix the highlighted fields.", errors)
-
+export const updatePaymentSettings = adminAction(paymentSettingsSchema, async (input) => {
+  const checked = checkPaymentSettings(input)
+  if (!checked.ok) {
+    const errors: FieldErrors = Object.fromEntries(
+      Object.entries(checked.errors).map(([key, message]) => [key, [message]])
+    )
+    throw new ActionError("Please fix the highlighted fields.", errors)
+  }
+  const { zelle, venmo, cashapp, paypal } = checked.value
   const values = {
     zelleEnabled: zelle.enabled,
-    zelleRecipient: recipient,
+    zelleRecipient: zelle.recipient || null,
     zelleName: zelle.name || null,
+    venmoEnabled: venmo.enabled,
+    venmoHandle: venmo.handle || null,
+    cashappEnabled: cashapp.enabled,
+    cashappHandle: cashapp.handle || null,
     paypalEnabled: paypal.enabled,
-    paypalHandle: handle,
+    paypalHandle: paypal.handle || null,
   }
   await db
     .insert(appSettings)
     .values({ id: 1, ...values })
     .onConflictDoUpdate({ target: appSettings.id, set: values })
   refresh()
-  return { zelle: { ...zelle, recipient: recipient ?? "" }, paypal: { ...paypal, handle: handle ?? "" } }
+  return checked.value
 })
 
 /**

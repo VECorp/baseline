@@ -57,7 +57,7 @@ const REFUND_REASONS: Record<RefundReason, string> = {
   waived: "The organizers had already let you in free, so you don't owe anything.",
 }
 
-/** An admin confirming that a Zelle or PayPal payment arrived (manual payments only). */
+/** An admin confirming that a Zelle, Venmo, Cash App or PayPal payment arrived (manual payments only). */
 export type PaymentReview = {
   /** The tournament they were checked to manage: the payment must be one of its. */
   tournamentId: string
@@ -241,7 +241,7 @@ export async function releasePayment(paymentId: string, status: "expired" | "fai
 
 /**
  * Housekeeping: release every hold whose time is up (run from cron / lazily).
- * A player who reserved a spot to pay by Zelle or PayPal is told it was released.
+ * A player who reserved a spot to pay by Zelle, Venmo, Cash App or PayPal is told it was released.
  */
 export async function releaseExpiredHolds(
   now: Date,
@@ -263,7 +263,7 @@ export async function releaseExpiredHolds(
 
 type RefundOptions = { reason: string | null; actorId: string | null }
 
-/** Money paid by hand (Zelle, PayPal, cash) that people send back themselves; the app can't move it. */
+/** Money paid by hand (Zelle, Venmo, Cash App, PayPal, cash) that people send back themselves; the app can't move it. */
 export function paidByHand(provider: PaymentProviderName) {
   return BY_HAND_PROVIDERS.includes(provider)
 }
@@ -565,7 +565,7 @@ export async function refundUnclaimedSeats(tournamentId: string, teamId: string,
 /**
  * Cancels a tournament and refunds everyone. Safe to re-run (retries refunds
  * that failed). Card payments go back through their provider. Money paid by
- * hand (Zelle, PayPal, cash) becomes refunds an admin owes, in Refunds to send.
+ * hand (Zelle, Venmo, Cash App, PayPal, cash) becomes refunds an admin owes, in Refunds to send.
  * Zelle and PayPal payments players sent that nobody confirmed yet stay in
  * Payments to confirm, since the money may have arrived: confirming one turns
  * it into a refund to send.
@@ -728,7 +728,7 @@ export async function cancelTournament(
 }
 
 /**
- * Admin adds a player who paid them directly (cash, or a Zelle or PayPal they
+ * Admin adds a player who paid them directly (cash, or a Zelle, Venmo, Cash App or PayPal they
  * received; it counts toward the prize pool) or plays for free.
  */
 export async function addOfflineRegistration(

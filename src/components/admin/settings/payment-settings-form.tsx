@@ -10,43 +10,82 @@ import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
-import { parsePaypalHandle, parseZelleRecipient } from "@/lib/payments/manual"
+import { methodList, type ManualMethod } from "@/lib/payments/manual"
+import {
+  checkPaymentSettings,
+  PAYMENT_SETTINGS_FIELDS,
+  type PaymentSettings,
+  type PaymentSettingsField,
+} from "@/lib/payments/settings"
 import { cn } from "@/lib/utils"
 import { updatePaymentSettings } from "@/server/actions/settings"
 import type { FieldErrors } from "@/server/errors"
-import type { PaymentSettings } from "@/server/queries/admin-settings"
 
-type Errors = Partial<Record<"zelle.recipient" | "zelle.name" | "paypal.handle", string>>
+type Errors = Partial<Record<PaymentSettingsField, string>>
+type HandleMethod = Exclude<ManualMethod, "zelle">
 
-function validate({ zelle, paypal }: PaymentSettings): Errors {
-  const errors: Errors = {}
-  const recipient = zelle.recipient.trim()
-  if (recipient && !parseZelleRecipient(recipient)) errors["zelle.recipient"] = "Enter an email or a U.S. mobile number"
-  else if (zelle.enabled && !recipient) errors["zelle.recipient"] = "Enter where players send Zelle payments"
-  if (zelle.enabled && zelle.name.trim().length < 2) errors["zelle.name"] = "Enter the name Zelle shows for you"
-  const handle = paypal.handle.trim()
-  if (handle && !parsePaypalHandle(handle)) errors["paypal.handle"] = "Enter your PayPal.Me name (letters and numbers)"
-  else if (paypal.enabled && !handle) errors["paypal.handle"] = "Enter your PayPal.Me name"
-  return errors
+function validate(settings: PaymentSettings): Errors {
+  const checked = checkPaymentSettings(settings)
+  return checked.ok ? {} : checked.errors
 }
 
 function fromServer(fieldErrors: FieldErrors | undefined): Errors {
   const errors: Errors = {}
-  for (const key of ["zelle.recipient", "zelle.name", "paypal.handle"] as const) {
+  for (const key of PAYMENT_SETTINGS_FIELDS) {
     const message = fieldErrors?.[key]?.[0]
     if (message) errors[key] = message
   }
   return errors
 }
 
-/** Where players send entry fees: Zelle and PayPal.Me, each switched on or off. */
+/** The handle-based ways to pay: what the field is called and what goes in front of it. */
+const HANDLE_METHODS: {
+  method: HandleMethod
+  title: string
+  description: string
+  label: string
+  prefix: string
+  placeholder: string
+  hint: string
+}[] = [
+  {
+    method: "venmo",
+    title: "Venmo",
+    description: "Players open Venmo with the fee and the memo filled in.",
+    label: "Venmo username",
+    prefix: "@",
+    placeholder: "your-name",
+    hint: "You can paste your Venmo profile link.",
+  },
+  {
+    method: "cashapp",
+    title: "Cash App",
+    description: "Players open Cash App with the fee filled in.",
+    label: "$Cashtag",
+    prefix: "$",
+    placeholder: "YourName",
+    hint: "You can paste your cash.app link.",
+  },
+  {
+    method: "paypal",
+    title: "PayPal",
+    description: "Players open your PayPal.Me link with the fee filled in.",
+    label: "PayPal.Me name",
+    prefix: "paypal.me/",
+    placeholder: "yourname",
+    hint: "You can paste your whole PayPal.Me link.",
+  },
+]
+
+/** Where players send entry fees: Zelle, Venmo, Cash App and PayPal.Me, each switched on or off. */
 export function PaymentSettingsForm({ current }: { current: PaymentSettings }) {
   const [settings, setSettings] = useState(current)
   const [errors, setErrors] = useState<Errors>({})
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
-  const { zelle, paypal } = settings
+  const { zelle } = settings
   const changed = JSON.stringify(settings) !== JSON.stringify(current)
+  const anyOn = zelle.enabled || HANDLE_METHODS.some(({ method }) => settings[method].enabled)
 
   function update(next: PaymentSettings) {
     setSettings(next)
@@ -72,8 +111,8 @@ export function PaymentSettingsForm({ current }: { current: PaymentSettings }) {
         return
       }
       setSettings(result.data)
-      const on = [result.data.zelle.enabled && "Zelle", result.data.paypal.enabled && "PayPal"].filter(Boolean)
-      toast.success(on.length ? `Players can pay by ${on.join(" and ")}` : "Zelle and PayPal are off")
+      const on = (["zelle", "venmo", "cashapp", "paypal"] as const).filter((m) => result.data[m].enabled)
+      toast.success(on.length ? `Players can pay by ${methodList(on)}` : "Paying entry fees by hand is off")
     })
   }
 
@@ -88,8 +127,9 @@ export function PaymentSettingsForm({ current }: { current: PaymentSettings }) {
     >
       <FormError message={error} />
       <MethodSection
+        id="zelle"
         title="Zelle"
-        description="Players send the fee from their bank's app."
+        description="Players send the fee from their bank's app, with the tournament and their code in the memo."
         enabled={zelle.enabled}
         onEnabledChange={(enabled) => update({ ...settings, zelle: { ...zelle, enabled } })}
       >
@@ -124,37 +164,45 @@ export function PaymentSettingsForm({ current }: { current: PaymentSettings }) {
         </FieldGroup>
       </MethodSection>
 
-      <MethodSection
-        title="PayPal"
-        description="Players open your PayPal.Me link with the fee filled in."
-        enabled={paypal.enabled}
-        onEnabledChange={(enabled) => update({ ...settings, paypal: { ...paypal, enabled } })}
-      >
-        <Field data-invalid={Boolean(errors["paypal.handle"])} className="sm:max-w-sm">
-          <FieldLabel htmlFor="paypal-handle">PayPal.Me name</FieldLabel>
-          <InputGroup>
-            <InputGroupAddon>
-              <InputGroupText>paypal.me/</InputGroupText>
-            </InputGroupAddon>
-            <InputGroupInput
-              id="paypal-handle"
-              value={paypal.handle}
-              onChange={(e) => update({ ...settings, paypal: { ...paypal, handle: e.target.value } })}
-              placeholder="yourname"
-              autoComplete="off"
-              aria-invalid={Boolean(errors["paypal.handle"])}
-            />
-          </InputGroup>
-          <FieldDescription>You can paste your whole PayPal.Me link.</FieldDescription>
-          <FieldError>{errors["paypal.handle"]}</FieldError>
-        </Field>
-      </MethodSection>
+      {HANDLE_METHODS.map(({ method, title, description, label, prefix, placeholder, hint }) => {
+        const value = settings[method]
+        const key = `${method}.handle` as const
+        return (
+          <MethodSection
+            key={method}
+            id={method}
+            title={title}
+            description={description}
+            enabled={value.enabled}
+            onEnabledChange={(enabled) => update({ ...settings, [method]: { ...value, enabled } })}
+          >
+            <Field data-invalid={Boolean(errors[key])} className="sm:max-w-sm">
+              <FieldLabel htmlFor={`${method}-handle`}>{label}</FieldLabel>
+              <InputGroup>
+                <InputGroupAddon>
+                  <InputGroupText>{prefix}</InputGroupText>
+                </InputGroupAddon>
+                <InputGroupInput
+                  id={`${method}-handle`}
+                  value={value.handle}
+                  onChange={(e) => update({ ...settings, [method]: { ...value, handle: e.target.value } })}
+                  placeholder={placeholder}
+                  autoComplete="off"
+                  aria-invalid={Boolean(errors[key])}
+                />
+              </InputGroup>
+              <FieldDescription>{hint}</FieldDescription>
+              <FieldError>{errors[key]}</FieldError>
+            </Field>
+          </MethodSection>
+        )
+      })}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-pretty text-muted-foreground">
-          {zelle.enabled || paypal.enabled
-            ? "You confirm each payment under Payments before the player is registered."
-            : "With both off, tournaments can't charge an entry fee."}
+          {anyOn
+            ? "You confirm each payment under Payments before the player is entered in the bracket."
+            : "With all of them off, tournaments can't charge an entry fee."}
         </p>
         <Button type="submit" disabled={pending || !changed} className="self-start sm:self-auto">
           {pending ? <Spinner data-icon="inline-start" /> : null}
@@ -166,27 +214,28 @@ export function PaymentSettingsForm({ current }: { current: PaymentSettings }) {
 }
 
 function MethodSection({
+  id,
   title,
   description,
   enabled,
   onEnabledChange,
   children,
 }: {
+  id: string
   title: string
   description: string
   enabled: boolean
   onEnabledChange: (enabled: boolean) => void
   children: ReactNode
 }) {
-  const id = `${title.toLowerCase()}-enabled`
   return (
     <div className={cn("flex flex-col gap-4 rounded-xl border p-4 transition-colors", enabled && "border-primary/50")}>
       <Field orientation="horizontal">
         <FieldContent>
-          <FieldLabel htmlFor={id}>{title}</FieldLabel>
+          <FieldLabel htmlFor={`${id}-enabled`}>{title}</FieldLabel>
           <FieldDescription>{description}</FieldDescription>
         </FieldContent>
-        <Switch id={id} checked={enabled} onCheckedChange={onEnabledChange} />
+        <Switch id={`${id}-enabled`} checked={enabled} onCheckedChange={onEnabledChange} />
       </Field>
       {children}
     </div>

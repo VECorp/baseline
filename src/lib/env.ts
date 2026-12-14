@@ -19,7 +19,7 @@ const schema = z
     BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
     /**
      * The card checkout. "none": there isn't one, the production default (entry
-     * fees are paid by Zelle or PayPal, set up under Admin > Settings). "mock":
+     * fees are paid by Zelle, Venmo, Cash App or PayPal, set up under Admin > Settings). "mock":
      * a local fake checkout for development and tests, refused in production.
      */
     PAYMENTS_PROVIDER: z.enum(["none", "mock"]).default(isProduction ? "none" : "mock"),

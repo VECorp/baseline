@@ -3,7 +3,7 @@ import { Link } from "@react-email/components"
 
 import { colors, DetailRows, Divider, EmailLayout, Muted, P, PrimaryButton } from "./layout"
 
-/** Money paid by hand (Zelle, PayPal, cash) that an admin sends back: still to send, or sent. */
+/** Money paid by hand (Zelle, Venmo, Cash App, PayPal, cash) that an admin sends back: still to send, or sent. */
 export type ByHandRefund = { method: PaymentMethod; state: "owed" | "sent" }
 
 type TournamentInfo = {
@@ -150,7 +150,7 @@ export function TournamentCanceledEmail({
   tournamentName: string
   /** What they get back; `byHand` is null for a card refund. */
   refund: { amount: string; byHand: ByHandRefund | null } | null
-  /** They said they'd sent a Zelle or PayPal payment that the organizers hadn't confirmed yet. */
+  /** They said they'd sent a Zelle, Venmo, Cash App or PayPal payment that the organizers hadn't confirmed yet. */
   paymentToCheck: boolean
   reason: string | null
   appUrl: string

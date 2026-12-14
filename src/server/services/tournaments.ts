@@ -26,7 +26,7 @@ import { officialHostId } from "./baseline"
 
 /**
  * Registrations that hold a spot: confirmed, or still paying with a live hold.
- * A pending registration with no hold end is a Zelle or PayPal payment the
+ * A pending registration with no hold end is a Zelle, Venmo, Cash App or PayPal payment the
  * player sent, held until an admin confirms or declines it.
  */
 export function activeRegistration(now: Date) {
@@ -147,7 +147,7 @@ async function replacePayoutPlaces(tx: Executor, tournamentId: string, input: To
 }
 
 /**
- * Entry fees need a way to pay (Zelle or PayPal under Admin > Settings, or the
+ * Entry fees need a way to pay (Zelle, Venmo, Cash App or PayPal under Admin > Settings, or the
  * test checkout). Without one every tournament is free and prizes are fixed.
  * Any host can charge: players pay Baseline, and what the fees leave after prizes
  * is split 50/50 between the host and Baseline.
@@ -156,9 +156,12 @@ async function assertEntryFeesAllowed(tx: Executor, input: TournamentInput) {
   if (input.entryFee === 0 && input.payoutKind !== "percent") return
   if (takesEntryFees(await loadPaymentOptions(tx))) return
   if (input.entryFee > 0) {
-    throw new ActionError("Entry fees aren't available until Baseline turns on Zelle or PayPal (Admin > Settings).", {
-      entryFee: ["Not available right now"],
-    })
+    throw new ActionError(
+      "Entry fees aren't available until Baseline turns on Zelle, Venmo, Cash App or PayPal (Admin > Settings).",
+      {
+        entryFee: ["Not available right now"],
+      }
+    )
   }
   throw new ActionError("Prizes can't come from entry fees while entry is free. Use fixed prizes.", {
     payoutKind: ["Use fixed prizes while entry is free"],

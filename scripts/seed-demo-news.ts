@@ -33,9 +33,9 @@ const DEMO_NEWS: { slug: string; title: string; summary: string; body: string; d
   },
   {
     slug: "pay-entry-fees-by-zelle-or-paypal",
-    title: "Pay entry fees by Zelle or PayPal",
+    title: "Pay entry fees by Zelle, Venmo, Cash App or PayPal",
     summary: "Sign up, send the fee, and an admin confirms your spot, usually the same day.",
-    body: "When you sign up for a tournament with an entry fee, you'll see where to send it by Zelle or PayPal.\n\nAn admin confirms your payment and your spot, usually the same day. Prize money goes back out the same way.",
+    body: "When you sign up for a tournament with an entry fee, you'll see where to send it by Zelle, Venmo, Cash App or PayPal.\n\nAn admin confirms your payment and your spot, usually the same day. Prize money goes back out the same way.",
     daysAgo: 15,
   },
 ]

@@ -1,6 +1,6 @@
 import { DetailRows, Divider, EmailLayout, Muted, P, PrimaryButton } from "./layout"
 
-// Entry fees paid by Zelle or PayPal: the player sends the money, an admin confirms it arrived.
+// Entry fees paid by hand (Zelle, Venmo, Cash App or PayPal): the player sends the money, an admin confirms it arrived.
 
 /** Sent when a player reserves a spot: how to pay, and by when. */
 export function PayEntryFeeEmail({
@@ -8,9 +8,8 @@ export function PayEntryFeeEmail({
   tournamentName,
   amount,
   holdUntil,
-  reference,
-  zelle,
-  paypalUrl,
+  memo,
+  ways,
   registrationUrl,
   appUrl,
 }: {
@@ -20,10 +19,10 @@ export function PayEntryFeeEmail({
   amount: string
   /** When the spot is released if they haven't said they've paid. */
   holdUntil: string
-  reference: string
-  zelle: { recipient: string; name: string } | null
-  /** A PayPal.Me link with the amount filled in. */
-  paypalUrl: string | null
+  /** What to write in the memo or note: the tournament and the code, e.g. "Winter Open - BT-7K2P9X". */
+  memo: string
+  /** Where to send it, one row per way to pay that's on, e.g. { label: "Venmo", value: "@baseline-tour" }. */
+  ways: { label: string; value: string }[]
   /** Their registration page, where they tap "I've sent it". */
   registrationUrl: string
   appUrl: string
@@ -38,16 +37,10 @@ export function PayEntryFeeEmail({
         Hey {name}, we&apos;re holding your spot in <strong>{tournamentName}</strong>. Send the{" "}
         <strong>{amount}</strong> entry fee and tell us by <strong>{holdUntil}</strong> to keep it.
       </P>
-      <DetailRows
-        rows={[
-          ...(zelle ? [{ label: "Zelle", value: `${zelle.recipient} (${zelle.name})` }] : []),
-          ...(paypalUrl ? [{ label: "PayPal", value: paypalUrl }] : []),
-          { label: "Memo or note", value: reference },
-        ]}
-      />
+      <DetailRows rows={[...ways, { label: "Memo or note", value: memo }]} />
       <P>
-        Write <strong>{reference}</strong> in the Zelle memo or PayPal note, so we can match your payment. Then open
-        your registration and tap <strong>I&apos;ve sent it</strong>.
+        Write <strong>{memo}</strong> in the memo or note, so we can match your payment. Then open your registration and
+        tap <strong>I&apos;ve sent it</strong>.
       </P>
       <PrimaryButton href={registrationUrl}>Open my registration</PrimaryButton>
       <Divider />

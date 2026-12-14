@@ -21,13 +21,13 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { METHOD_LABEL, type PaymentMethod } from "@/lib/payments/manual"
+import { MANUAL_METHODS, METHOD_LABEL, type PaymentMethod } from "@/lib/payments/manual"
 import { cn } from "@/lib/utils"
 import { adminAddRegistration, adminSearchPlayers } from "@/server/actions/roster"
 
 type Player = { userId: string; fullName: string; handle: string; photoUrl: string | null; email: string }
 
-/** Add a player who paid you directly (cash, Zelle or PayPal), or comp them. */
+/** Add a player who paid you directly (cash, Zelle, Venmo, Cash App or PayPal), or comp them. */
 export function AddPlayerDialog({
   tournamentId,
   feeCents,
@@ -108,8 +108,8 @@ export function AddPlayerDialog({
         <DialogHeader>
           <DialogTitle>Add a player</DialogTitle>
           <DialogDescription>
-            For someone who paid you directly (cash, Zelle or PayPal), or who plays for free. They need a complete
-            player profile.
+            For someone who paid you directly (cash, Zelle, Venmo, Cash App or PayPal), or who plays for free. They need
+            a complete player profile.
           </DialogDescription>
         </DialogHeader>
         <FieldGroup className="gap-4">
@@ -211,10 +211,11 @@ export function AddPlayerDialog({
                   value={[method]}
                   onValueChange={(v) => v[0] && setMethod(v[0] as PaymentMethod)}
                   variant="outline"
-                  spacing={0}
+                  spacing={1}
+                  className="flex-wrap"
                   aria-label="Paid with"
                 >
-                  {(["cash", "zelle", "paypal"] as const).map((m) => (
+                  {(["cash", ...MANUAL_METHODS] as const).map((m) => (
                     <ToggleGroupItem
                       key={m}
                       value={m}

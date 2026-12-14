@@ -16,6 +16,7 @@ import {
 import { sendPaymentInstructions } from "@/server/services/payment-emails"
 import { sendConfirmation } from "@/server/services/payments"
 import { startRegistration } from "@/server/services/registration"
+import { MANUAL_METHODS } from "@/lib/payments/manual"
 
 const registerSchema = z.object({
   tournamentId: z.uuid(),
@@ -29,7 +30,7 @@ const registerSchema = z.object({
     }),
     z.object({ kind: z.literal("team_join"), inviteCode: z.string().trim().min(6).max(20) }),
   ]),
-  /** A paid entry: card checkout, or reserve the spot and pay by Zelle or PayPal. */
+  /** A paid entry: card checkout, or reserve the spot and pay by Zelle, Venmo, Cash App or PayPal. */
   payWith: z.enum(["checkout", "manual"]).optional(),
 })
 
@@ -42,11 +43,11 @@ export const register = verifiedAction(registerSchema, async ({ tournamentId, re
   return outcome
 })
 
-/** The player sent their entry fee by Zelle or PayPal: their spot is held until an admin confirms it. */
+/** The player sent their entry fee by Zelle, Venmo, Cash App or PayPal: their spot is held until an admin confirms it. */
 export const markPaymentSent = verifiedAction(
   z.object({
     paymentId: z.uuid(),
-    method: z.enum(["zelle", "paypal"]),
+    method: z.enum(MANUAL_METHODS),
     sentFrom: z
       .string()
       .trim()
@@ -64,7 +65,7 @@ export const markPaymentSent = verifiedAction(
 export const contestPayment = verifiedAction(
   z.object({
     paymentId: z.uuid(),
-    method: z.enum(["zelle", "paypal"]),
+    method: z.enum(MANUAL_METHODS),
     sentFrom: z
       .string()
       .trim()

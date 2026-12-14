@@ -15,6 +15,12 @@ export const appSettings = pgTable(
     zelleRecipient: text(),
     /** The name Zelle shows players before they send, so they know they've got the right person. */
     zelleName: text(),
+    /** Players can pay entry fees by Venmo, to this username (no @). */
+    venmoEnabled: boolean().notNull().default(false),
+    venmoHandle: text(),
+    /** Players can pay entry fees by Cash App, to this $Cashtag (no $). */
+    cashappEnabled: boolean().notNull().default(false),
+    cashappHandle: text(),
     /** Players can pay entry fees through PayPal.Me (paypal.me/{paypalHandle}). */
     paypalEnabled: boolean().notNull().default(false),
     paypalHandle: text(),
@@ -31,6 +37,8 @@ export const appSettings = pgTable(
       "app_settings_zelle_check",
       sql`not ${t.zelleEnabled} or (${t.zelleRecipient} is not null and ${t.zelleName} is not null)`
     ),
+    check("app_settings_venmo_check", sql`not ${t.venmoEnabled} or ${t.venmoHandle} is not null`),
+    check("app_settings_cashapp_check", sql`not ${t.cashappEnabled} or ${t.cashappHandle} is not null`),
     check("app_settings_paypal_check", sql`not ${t.paypalEnabled} or ${t.paypalHandle} is not null`),
   ]
 )

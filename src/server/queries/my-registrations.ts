@@ -14,7 +14,7 @@ export type MyRegistration = {
   team: { id: string; name: string; inviteCode: string; captainUserId: string } | null
   paymentId: string | null
   checkoutUrl: string | null
-  /** A pending registration paid by Zelle or PayPal: whether they've said they sent it. */
+  /** A pending registration paid by Zelle, Venmo, Cash App or PayPal: whether they've said they sent it. */
   manualPayment: { sentAt: Date | null } | null
 }
 
@@ -76,7 +76,7 @@ export type MyTournamentRow = {
     modeName: string | null
   }
   teamName: string | null
-  /** Still paying by Zelle or PayPal: "send" (they haven't sent it yet) or "check" (an admin is checking it). */
+  /** Still paying by Zelle, Venmo, Cash App or PayPal: "send" (they haven't sent it yet) or "check" (an admin is checking it). */
   manualPayment: "send" | "check" | null
 }
 

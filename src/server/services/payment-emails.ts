@@ -12,12 +12,12 @@ import { db } from "@/lib/db"
 import { payments, playerProfiles, tournaments, user } from "@/lib/db/schema"
 import { env } from "@/lib/env"
 import { formatDateTime, formatMoney } from "@/lib/format"
-import { METHOD_LABEL, paypalMeUrl } from "@/lib/payments/manual"
+import { ALL_MANUAL_METHODS, cashAppUrl, METHOD_LABEL, paymentMemo, paypalMeUrl, venmoUrl } from "@/lib/payments/manual"
 import { loadPaymentOptions } from "@/server/payments/options"
 import { getAppTimezone } from "@/server/queries/settings"
 import { activeAdmins, notify } from "./notify"
 
-// What players hear about entry fees paid by Zelle or PayPal: in their
+// What players hear about entry fees paid by Zelle, Venmo, Cash App or PayPal: in their
 // notifications on Baseline, and by email.
 
 async function loadPayment(paymentId: string) {
@@ -51,13 +51,21 @@ async function loadPayment(paymentId: string) {
 export async function sendPaymentInstructions(paymentId: string) {
   const [row, options, timezone] = await Promise.all([loadPayment(paymentId), loadPaymentOptions(), getAppTimezone()])
   if (!row?.payment.reference || !row.payment.expiresAt) return
-  const { zelle, paypal } = options.manual
+  const { zelle, venmo, cashapp, paypal } = options.manual
   const holdUntil = formatDateTime(row.payment.expiresAt, timezone)
+  const memo = paymentMemo(row.tournamentName, row.payment.reference)
+  const cents = row.payment.amountCents
+  const ways = [
+    ...(zelle ? [{ label: "Zelle", value: `${zelle.recipient} (${zelle.name})` }] : []),
+    ...(venmo ? [{ label: "Venmo", value: venmoUrl(venmo.handle, cents, memo) }] : []),
+    ...(cashapp ? [{ label: "Cash App", value: cashAppUrl(cashapp.handle, cents) }] : []),
+    ...(paypal ? [{ label: "PayPal", value: paypalMeUrl(paypal.handle, cents) }] : []),
+  ]
   await notify({
     userId: row.payment.payerUserId,
     kind: "payment",
     title: `Pay ${row.amount} to keep your spot in ${row.tournamentName}`,
-    body: `Send it by ${holdUntil} with the code ${row.payment.reference} in the memo or note, then tap I've sent it.`,
+    body: `Send it by ${holdUntil} with "${memo}" in the memo or note, then tap I've sent it.`,
     href: row.registrationPath,
     email: {
       to: row.email,
@@ -67,9 +75,8 @@ export async function sendPaymentInstructions(paymentId: string) {
         tournamentName: row.tournamentName,
         amount: row.amount,
         holdUntil,
-        reference: row.payment.reference,
-        zelle,
-        paypalUrl: paypal ? paypalMeUrl(paypal.handle, row.payment.amountCents) : null,
+        memo,
+        ways,
         registrationUrl: row.registrationUrl,
         appUrl: env.APP_URL,
       }),
@@ -138,7 +145,7 @@ export async function sendPaymentContested(paymentId: string) {
   const row = await loadPayment(paymentId)
   if (!row) return
   const playerName = row.fullName ?? row.name
-  const method = row.payment.method ? METHOD_LABEL[row.payment.method] : "Zelle or PayPal"
+  const method = row.payment.method ? METHOD_LABEL[row.payment.method] : ALL_MANUAL_METHODS
   const note = row.payment.payerNote
   for (const admin of await activeAdmins()) {
     await notify({

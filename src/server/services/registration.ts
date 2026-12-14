@@ -40,14 +40,14 @@ export type RegistrationOutcome =
   | { status: "confirmed"; registrationId: string }
   | { status: "checkout"; paymentId: string; checkoutUrl: string }
   /**
-   * The spot is held while the player sends the fee by Zelle or PayPal; an admin
+   * The spot is held while the player sends the fee by Zelle, Venmo, Cash App or PayPal; an admin
    * confirms it arrived. `resumed`: they'd already reserved it.
    */
   | { status: "reserved"; paymentId: string; resumed: boolean }
 
 export type RegistrationOptions = {
   /**
-   * How a paid entry is paid: by card through the checkout, or by Zelle or PayPal
+   * How a paid entry is paid: by card through the checkout, or by Zelle, Venmo, Cash App or PayPal
    * ("manual": the spot is reserved and the player sends the money). Defaults to
    * the checkout when there is one.
    */
@@ -153,7 +153,7 @@ export async function unclaimedPrepaidSeats(tx: Executor, teamId: string) {
  * Registers a player for a tournament. Capacity is checked while holding a lock
  * on the tournament row, and a pending registration holds the seat while the
  * player pays: HOLD_MINUTES for a card checkout, or until they've sent the fee
- * by Zelle or PayPal (see manualHoldUntil). The checkout session is created
+ * by Zelle, Venmo, Cash App or PayPal (see manualHoldUntil). The checkout session is created
  * after the lock is released (never hold a database lock across a network call).
  */
 export async function startRegistration(
@@ -189,7 +189,7 @@ export async function startRegistration(
       .limit(1)
     if (existing?.status === "confirmed") throw new ActionError("You're already registered for this tournament.")
     if (existing?.status === "pending") {
-      // Still held (no end: they've sent a Zelle or PayPal payment): pick up where they left off.
+      // Still held (no end: they've sent a Zelle, Venmo, Cash App or PayPal payment): pick up where they left off.
       const held = existing.holdExpiresAt === null || existing.holdExpiresAt > now
       const [payment] =
         held && existing.paymentId
@@ -315,7 +315,7 @@ export async function startRegistration(
       return { type: "confirmed" as const, registrationId: registration.id }
     }
 
-    // A paid entry: by card through the checkout, or reserve the spot and send the fee by Zelle or PayPal.
+    // A paid entry: by card through the checkout, or reserve the spot and send the fee by Zelle, Venmo, Cash App or PayPal.
     const ways = await loadPaymentOptions(tx)
     const payWith = options.payWith ?? (ways.checkout ? "checkout" : "manual")
     if (payWith === "checkout" ? !ways.checkout : manualMethodsOf(ways.manual).length === 0) {

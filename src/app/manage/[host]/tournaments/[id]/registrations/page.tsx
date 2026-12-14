@@ -53,7 +53,7 @@ function paidLabel(row: AdminRegistrationRow) {
   return `${formatMoney(row.amountCents)}${method ? ` ${method === "cash" ? "cash" : METHOD_LABEL[method]}` : ""}`
 }
 
-/** A pending registration: paying by card, a Zelle or PayPal payment sent, or a spot reserved to pay. */
+/** A pending registration: paying by card, a Zelle, Venmo, Cash App or PayPal payment sent, or a spot reserved to pay. */
 function pendingBadge(row: AdminRegistrationRow) {
   if (row.payment?.provider !== "manual") return <Badge variant="secondary">Paying</Badge>
   return row.payment.sentAt ? <Badge>Payment sent</Badge> : <Badge variant="secondary">Reserved</Badge>

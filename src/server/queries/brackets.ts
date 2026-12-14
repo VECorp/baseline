@@ -191,7 +191,7 @@ export type RefundTarget = {
   name: string
   maxCents: number
   coveredByCaptain: boolean
-  /** How the spot was paid, when it was by hand (cash, Zelle or PayPal). */
+  /** How the spot was paid, when it was by hand (cash, Zelle, Venmo, Cash App or PayPal). */
   byHand: PaymentMethod | null
 }
 

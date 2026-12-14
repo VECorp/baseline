@@ -26,7 +26,7 @@ import { JoinDetails } from "@/components/tournaments/join-details"
 import { db } from "@/lib/db"
 import { env } from "@/lib/env"
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format"
-import { METHOD_PHRASE, type PaymentMethod } from "@/lib/payments/manual"
+import { METHOD_PHRASE, paymentMemo, type PaymentMethod } from "@/lib/payments/manual"
 import { formatLabel } from "@/lib/tournaments/labels"
 import { getTournamentBrackets, getUserEntryIds } from "@/server/queries/brackets"
 import { getJoinDetails, getMyPaymentDetails, getMyRegistration } from "@/server/queries/my-registrations"
@@ -115,6 +115,7 @@ async function MyRegistration({ params }: { params: PageProps<"/me/tournaments/[
               amountCents: payment.payment.amountCents,
               seats: payment.payment.seats,
               reference: payment.payment.reference ?? "",
+              memo: paymentMemo(tournament.name, payment.payment.reference ?? ""),
               method: payment.payment.method === "cash" ? null : payment.payment.method,
               sentFrom: payment.payment.sentFrom,
               holdUntil: payment.payment.expiresAt ? formatDateTime(payment.payment.expiresAt, timezone) : null,
@@ -275,7 +276,7 @@ async function MyRegistration({ params }: { params: PageProps<"/me/tournaments/[
   )
 }
 
-/** Where a Zelle or PayPal entry fee stands, or null when it isn't one (or it's settled). */
+/** Where a Zelle, Venmo, Cash App or PayPal entry fee stands, or null when it isn't one (or it's settled). */
 function manualPaymentState(
   details: Awaited<ReturnType<typeof getMyPaymentDetails>>,
   now: Date

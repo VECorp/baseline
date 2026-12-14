@@ -1,4 +1,4 @@
-// Entry fees paid by Zelle or PayPal: a player reserves a spot, sends the money
+// Entry fees paid by Zelle, Venmo, Cash App or PayPal: a player reserves a spot, sends the money
 // themselves and says so, and an admin confirms it arrived. Only then are they
 // registered, counted in the prize pool and drawn into the brackets. Money that
 // has to go back is sent by hand, so it waits in Refunds to send.
@@ -47,7 +47,7 @@ import { getOccupancy } from "./tournaments"
 const HOUR = 60 * 60 * 1000
 const original = env.PAYMENTS_PROVIDER
 
-/** Production: no card checkout, so paid entries are paid by Zelle or PayPal. */
+/** Production: no card checkout, so paid entries are paid by Zelle, Venmo, Cash App or PayPal. */
 async function setup({ maxEntries = 16, format = "Singles" }: { maxEntries?: number; format?: string } = {}) {
   env.PAYMENTS_PROVIDER = "none"
   await turnOnManualPayments()
@@ -101,7 +101,7 @@ async function signInAsAdmin(admin: TestPlayer) {
   actAs({ id: admin.id, name: admin.fullName, email: admin.email, role: "admin" })
 }
 
-describe("entry fees paid by Zelle or PayPal", () => {
+describe("entry fees paid by Zelle, Venmo, Cash App or PayPal", () => {
   beforeEach(async () => {
     await resetDatabase()
     vi.mocked(sendEmailSafely).mockClear()

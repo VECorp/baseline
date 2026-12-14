@@ -44,7 +44,7 @@ type FormControl = Control<TournamentFormInput, unknown, TournamentInput>
 
 /**
  * Whether the tournament can charge an entry fee (any host's): "on" when a way
- * to pay is switched on (Zelle or PayPal under Admin > Settings), otherwise "off".
+ * to pay is switched on (Zelle, Venmo, Cash App or PayPal under Admin > Settings), otherwise "off".
  */
 export type FeesMode = "on" | "off"
 
@@ -252,7 +252,7 @@ export function TournamentForm({
               <FieldDescription>
                 {admin ? (
                   <>
-                    To charge an entry fee, turn on Zelle or PayPal in{" "}
+                    To charge an entry fee, turn on Zelle, Venmo, Cash App or PayPal in{" "}
                     <Link href="/admin/settings" className="underline underline-offset-4 hover:text-foreground">
                       Settings
                     </Link>

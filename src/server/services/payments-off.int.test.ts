@@ -1,7 +1,7 @@
 // With no way to pay (production has no card checkout, PAYMENTS_PROVIDER=none,
 // and Zelle and PayPal are off under Admin > Settings), every tournament is free
 // and no entry fee can fund a prize: no paid entry, no percent-of-pool prizes
-// and no money taken at the door. Turning on Zelle or PayPal allows them.
+// and no money taken at the door. Turning on Zelle, Venmo, Cash App or PayPal allows them.
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
@@ -27,7 +27,9 @@ describe("with no way to pay", () => {
   it("only creates free tournaments, with prizes the host provides", async () => {
     const game = await seedGame()
     paymentsOff()
-    await expect(createTournamentFor(game, { format: "Singles", fee: 10 })).rejects.toThrow(/zelle or paypal/i)
+    await expect(createTournamentFor(game, { format: "Singles", fee: 10 })).rejects.toThrow(
+      /zelle, venmo, cash app or paypal/i
+    )
     await expect(
       createTournamentFor(game, { format: "Singles", fee: 0, payoutKind: "percent", payoutPlaces: [75] })
     ).rejects.toThrow(/fixed prizes/i)
@@ -68,7 +70,7 @@ describe("with no way to pay", () => {
     expect(outcome.status).toBe("confirmed")
   })
 
-  it("takes entry fees, with prizes from them, once Zelle or PayPal is on", async () => {
+  it("takes entry fees, with prizes from them, once Zelle, Venmo, Cash App or PayPal is on", async () => {
     const game = await seedGame()
     paymentsOff()
     await turnOnManualPayments({ zelle: true, paypal: false })

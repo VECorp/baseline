@@ -11,7 +11,7 @@ import { checkoutEnabled } from "./provider"
 export type PaymentOptions = {
   /** A card checkout (only the test one, in development and tests). */
   checkout: boolean
-  /** Zelle and PayPal, set up under Admin > Settings: players send the money, an admin confirms it. */
+  /** Zelle, Venmo, Cash App and PayPal, set up under Admin > Settings: players send the money, an admin confirms it. */
   manual: ManualPaymentDetails
 }
 
@@ -21,6 +21,10 @@ export async function loadPaymentOptions(tx: Executor = db): Promise<PaymentOpti
       zelleEnabled: appSettings.zelleEnabled,
       zelleRecipient: appSettings.zelleRecipient,
       zelleName: appSettings.zelleName,
+      venmoEnabled: appSettings.venmoEnabled,
+      venmoHandle: appSettings.venmoHandle,
+      cashappEnabled: appSettings.cashappEnabled,
+      cashappHandle: appSettings.cashappHandle,
       paypalEnabled: appSettings.paypalEnabled,
       paypalHandle: appSettings.paypalHandle,
     })
@@ -34,6 +38,8 @@ export async function loadPaymentOptions(tx: Executor = db): Promise<PaymentOpti
         row?.zelleEnabled && row.zelleRecipient && row.zelleName
           ? { recipient: row.zelleRecipient, name: row.zelleName }
           : null,
+      venmo: row?.venmoEnabled && row.venmoHandle ? { handle: row.venmoHandle } : null,
+      cashapp: row?.cashappEnabled && row.cashappHandle ? { handle: row.cashappHandle } : null,
       paypal: row?.paypalEnabled && row.paypalHandle ? { handle: row.paypalHandle } : null,
     },
   }

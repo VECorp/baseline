@@ -70,8 +70,8 @@ async function BracketAdmin({ params }: { params: PageProps<"/manage/[host]/tour
       <LuBanknote aria-hidden />
       <AlertTitle>{pluralize(sentPayments, "payment")} to confirm</AlertTitle>
       <AlertDescription>
-        {sentPayments === 1 ? "A player says they've" : "Players say they've"} sent their entry fee by Zelle or PayPal.
-        They join the brackets once you confirm it.{" "}
+        {sentPayments === 1 ? "A player says they've" : "Players say they've"} sent their entry fee by Zelle, Venmo,
+        Cash App or PayPal. They join the brackets once you confirm it.{" "}
         <Link
           href={manageTournamentPath(managed.hostHandle, id, "registrations")}
           className="font-medium text-foreground underline underline-offset-4"

@@ -129,7 +129,7 @@ const TOURNAMENT_TODO: Record<
   confirm_payments: {
     icon: LuBanknote,
     tab: "registrations",
-    text: (t) => `Confirm ${pluralize(t.count, "payment")} sent by Zelle or PayPal`,
+    text: (t) => `Confirm ${pluralize(t.count, "payment")} sent by Zelle, Venmo, Cash App or PayPal`,
   },
   send_refunds: {
     icon: LuUndo2,

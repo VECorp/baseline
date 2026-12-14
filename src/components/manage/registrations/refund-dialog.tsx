@@ -34,7 +34,7 @@ export function RefundDialog({
   name: string
   maxCents: number
   coveredByCaptain: boolean
-  /** How the spot was paid, when it was by hand (cash, Zelle or PayPal): you send it back yourself. */
+  /** How the spot was paid, when it was by hand (cash, Zelle, Venmo, Cash App or PayPal): you send it back yourself. */
   byHand: PaymentMethod | null
 }) {
   const [open, setOpen] = useState(false)

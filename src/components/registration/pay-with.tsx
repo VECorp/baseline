@@ -13,7 +13,7 @@ export function defaultPayWith(options: PayWithOptions): PayWith {
   return options.checkout ? "checkout" : "manual"
 }
 
-/** "Zelle or PayPal" */
+/** "Zelle, Venmo, Cash App or PayPal" */
 export function manualMethodNames(methods: ManualMethod[]) {
   return joinList(
     methods.map((m) => METHOD_LABEL[m]),

@@ -7,15 +7,16 @@ import { z } from "zod"
 import { tournamentAction } from "@/server/action"
 import { declineManualPayment, markRefundSent, waiveEntryFee } from "@/server/services/manual-payments"
 import { fulfillPayment } from "@/server/services/payments"
+import { MANUAL_METHODS } from "@/lib/payments/manual"
 
 // Entry fees are paid to Baseline, so only its admins handle them (for now).
 
 /**
- * The admin found a player's Zelle or PayPal payment: they're registered (and
+ * The admin found a player's Zelle, Venmo, Cash App or PayPal payment: they're registered (and
  * emailed). If their spot can't be kept, the payment goes to Refunds to send.
  */
 export const adminConfirmPayment = tournamentAction(
-  z.object({ paymentId: z.uuid(), method: z.enum(["zelle", "paypal"]).nullable().default(null) }),
+  z.object({ paymentId: z.uuid(), method: z.enum(MANUAL_METHODS).nullable().default(null) }),
   { key: "paymentId", need: "admin" },
   async ({ paymentId, method }, { user, tournament }) => {
     const outcome = await fulfillPayment(paymentId, null, new Date(), after, {
@@ -39,7 +40,7 @@ export const adminDeclinePayment = tournamentAction(
   }
 )
 
-/** The admin sent back a refund that was owed by Zelle, PayPal or cash. The player is told. */
+/** The admin sent back a refund that was owed by Zelle, Venmo, Cash App, PayPal or cash. The player is told. */
 export const adminMarkRefundSent = tournamentAction(
   z.object({ refundId: z.uuid() }),
   { key: "refundId", need: "admin" },

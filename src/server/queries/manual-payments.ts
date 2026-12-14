@@ -18,7 +18,7 @@ import {
 import type { ManualMethod, PaymentMethod } from "@/lib/payments/manual"
 import { requireAdmin } from "@/server/session"
 
-// What admins do by hand for entry fees paid by Zelle or PayPal: confirm the
+// What admins do by hand for entry fees paid by Zelle, Venmo, Cash App or PayPal: confirm the
 // payments players sent, and send back refunds that are owed.
 
 export type PaymentToConfirm = {
@@ -109,13 +109,13 @@ export type RefundToSend = {
   reason: string | null
   createdAt: Date
   method: PaymentMethod
-  /** The name on the account they paid from, if they paid by Zelle or PayPal. */
+  /** The name on the account they paid from, if they paid by Zelle, Venmo, Cash App or PayPal. */
   sentFrom: string | null
   payer: { userId: string; name: string; email: string }
   tournament: { id: string; name: string; hostHandle: string }
 }
 
-/** Refunds of money paid by hand (Zelle, PayPal, cash) that an admin still has to send back. */
+/** Refunds of money paid by hand (Zelle, Venmo, Cash App, PayPal, cash) that an admin still has to send back. */
 export async function listRefundsToSend(tournamentId?: string): Promise<RefundToSend[]> {
   await io()
   await requireAdmin()

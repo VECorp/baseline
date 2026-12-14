@@ -16,14 +16,14 @@ export const registrationSource = pgEnum("registration_source", ["online", "offl
 export const paymentStatus = pgEnum("payment_status", [
   "pending",
   "succeeded",
-  "failed", // a card payment failed, or an admin couldn't find a Zelle or PayPal payment
+  "failed", // a card payment failed, or an admin couldn't find a Zelle, Venmo, Cash App or PayPal payment
   "expired",
   "partially_refunded",
   "refunded",
   "waived", // an admin let the player in free instead
 ])
-/** How money paid by hand moved: by Zelle or PayPal (the player sends it to Baseline), or cash. */
-export const paymentMethod = pgEnum("payment_method", ["zelle", "paypal", "cash"])
+/** How money paid by hand moved: by Zelle, Venmo, Cash App or PayPal (the player sends it to Baseline), or cash. */
+export const paymentMethod = pgEnum("payment_method", ["zelle", "paypal", "cash", "venmo", "cashapp"])
 /**
  * "pending": a card refund still processing, or a refund of money paid by hand that an
  * admin still has to send back (e.g. after a cancellation). "succeeded": done.
@@ -85,9 +85,9 @@ export type PaymentPurpose =
 /**
  * How a payment is taken:
  * - "mock": the test card checkout (development and tests; a PayPal checkout would join it).
- * - "manual": the player sends the money by Zelle or PayPal themselves, then an admin confirms
+ * - "manual": the player sends the money by Zelle, Venmo, Cash App or PayPal themselves, then an admin confirms
  *   it arrived. Until then the registration is pending and holds the spot.
- * - "offline": an admin recorded money they took in person (cash, or a Zelle or PayPal they received).
+ * - "offline": an admin recorded money they took in person (cash, or a Zelle, Venmo, Cash App or PayPal they received).
  */
 export type PaymentProviderName = "mock" | "manual" | "offline"
 
@@ -167,7 +167,7 @@ export const registrations = pgTable(
     /** What this seat contributed to the prize pool, in cents. */
     amountCents: integer().notNull().default(0),
     refundedCents: integer().notNull().default(0),
-    /** While pending: when the held seat is released. Null while an admin checks a Zelle or PayPal payment the player sent. */
+    /** While pending: when the held seat is released. Null while an admin checks a Zelle, Venmo, Cash App or PayPal payment the player sent. */
     holdExpiresAt: timestamptz(),
     /** Matchmaking-relevant profile data frozen at registration. */
     profileSnapshot: jsonb().$type<ProfileSnapshot>().notNull(),

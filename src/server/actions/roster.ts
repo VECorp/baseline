@@ -9,6 +9,7 @@ import { searchPlayersForAdmin } from "@/server/queries/admin-registrations"
 import { invitePlayer as invite } from "@/server/services/invites"
 import { refundRegistration, refundUnclaimedSeats, sendConfirmation } from "@/server/services/payments"
 import { addPlayerDirectly } from "@/server/services/roster"
+import { MANUAL_METHODS } from "@/lib/payments/manual"
 
 // A tournament's players, from the organizers' side. Money and adding players
 // directly stay with Baseline admins for now; hosts invite players instead.
@@ -67,7 +68,7 @@ export const adminAddRegistration = tournamentAction(
     source: z.enum(["offline", "comp"]),
     amountCents: z.number().int().min(0).max(10_000_00),
     /** How a player who paid sent the money. */
-    method: z.enum(["cash", "zelle", "paypal"]).default("cash"),
+    method: z.enum(["cash", ...MANUAL_METHODS]).default("cash"),
     teamId: z.uuid().nullable(),
     note: z.string().trim().max(200).optional(),
   }),

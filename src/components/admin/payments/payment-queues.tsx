@@ -14,7 +14,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { manageTournamentPath } from "@/lib/hosts/paths"
-import { METHOD_LABEL, type ManualMethod, type PaymentMethod } from "@/lib/payments/manual"
+import { MANUAL_METHODS, METHOD_LABEL, type ManualMethod, type PaymentMethod } from "@/lib/payments/manual"
 import { cn } from "@/lib/utils"
 import {
   adminConfirmPayment,
@@ -83,7 +83,7 @@ export function PaymentsToConfirm({ rows, showTournament }: { rows: ConfirmRow[]
         </h2>
         <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
           {sent.length
-            ? "Find each one in your Zelle or PayPal, then confirm it. Players are registered once you do."
+            ? "Find each one in your Zelle, Venmo, Cash App or PayPal, then confirm it. Players are registered once you do."
             : "Nobody has told us they've sent a payment yet."}
         </p>
       </div>
@@ -178,10 +178,11 @@ function ConfirmItem({ row, showTournament }: { row: ConfirmRow; showTournament:
             onValueChange={(next) => setMethod((next[0] as ManualMethod | undefined) ?? null)}
             variant="outline"
             size="sm"
-            spacing={0}
+            spacing={1}
+            className="flex-wrap"
             aria-label={`How ${first} paid`}
           >
-            {(["zelle", "paypal"] as const).map((m) => (
+            {MANUAL_METHODS.map((m) => (
               <ToggleGroupItem
                 key={m}
                 value={m}

@@ -17,6 +17,7 @@ import { listMyTournaments } from "@/server/queries/my-registrations"
 import { getMyProfile } from "@/server/queries/profile"
 import { getAppTimezone } from "@/server/queries/settings"
 import { requireUser } from "@/server/session"
+import { hasConfirmedEmail } from "@/server/confirm-email"
 
 export const metadata: Metadata = { title: "My dashboard" }
 
@@ -93,7 +94,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/me">["sea
           <AlertDescription>Thanks! You can now register for tournaments.</AlertDescription>
         </Alert>
       ) : null}
-      {!user.emailVerified ? <VerifyEmailBanner email={user.email} emailEnabled={emailEnabled} /> : null}
+      {!hasConfirmedEmail(user) ? <VerifyEmailBanner email={user.email} emailEnabled={emailEnabled} /> : null}
 
       {!complete ? (
         <section className="flex flex-col items-start gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
