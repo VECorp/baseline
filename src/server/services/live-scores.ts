@@ -6,7 +6,9 @@ import type { MatchKey } from "@/engine"
 import { SCORING_FORMATS, replayScore, type Side } from "@/engine/tennis-score"
 import { db } from "@/lib/db"
 import { divisions, entryMembers, liveScores, matches, tournaments } from "@/lib/db/schema"
+import { authorizeTournament } from "@/server/authz"
 import { ActionError } from "@/server/errors"
+import type { SessionUser } from "@/server/session"
 import { saveMatchResult } from "./results"
 
 /** Why someone may keep a match's score: they run the tournament, they're its umpire, or they play in it and it has none. */
@@ -184,6 +186,17 @@ export async function recordLiveResult(matchId: string, actorId: string, now: Da
     await db.update(liveScores).set({ finishedAt: now }).where(eq(liveScores.matchId, matchId))
     return
   }
+}
+
+/** Why `user` may keep a match's score, or null: tournament staff, the match's umpire, or (with no umpire) its players. */
+export async function scorerRole(user: SessionUser, matchId: string): Promise<ScorerRole | null> {
+  try {
+    await authorizeTournament(user, { matchId }, "score")
+    return "staff"
+  } catch (error) {
+    if (!(error instanceof ActionError)) throw error
+  }
+  return scorerRoleFor(user.id, matchId)
 }
 
 /** Assigns (or removes) a match's umpire. */

@@ -3,14 +3,7 @@
  * src/engine/tennis-score.ts). Shared by the umpire's screen, the public
  * scoreboards and the bracket.
  */
-import {
-  pointLabel,
-  replayScore,
-  setsText,
-  situation,
-  type ScoringFormat,
-  type Side,
-} from "@/engine/tennis-score"
+import { pointLabel, replayScore, setsText, situation, type ScoringFormat, type Side } from "@/engine/tennis-score"
 
 export type ScoreboardSet = {
   /** Games (or match tiebreak points), [side 0, side 1]. */

@@ -10,7 +10,14 @@ import { createPlayer, createTournamentFor, divisionsOf, registerPaid, seedGame 
 import { resetDatabase } from "@/test/db"
 import { publishDivision } from "./bracket-admin"
 import { generateBrackets } from "./brackets"
-import { changeLiveScore, recordLiveResult, SCORE_MOVED_ON, scorerRoleFor, setMatchUmpire, startLiveScore } from "./live-scores"
+import {
+  changeLiveScore,
+  recordLiveResult,
+  SCORE_MOVED_ON,
+  scorerRoleFor,
+  setMatchUmpire,
+  startLiveScore,
+} from "./live-scores"
 
 async function readyMatch() {
   const game = await seedGame()
