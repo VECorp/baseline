@@ -6,6 +6,7 @@ import { useRef, useState, useTransition } from "react"
 import { LuChevronLeft, LuUndo2 } from "react-icons/lu"
 import { toast } from "sonner"
 
+import { ButtonLink } from "@/components/button-link"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import type { Side } from "@/engine/tennis-score"
@@ -132,9 +133,9 @@ export function ScoringPad({ initial, role }: { initial: LiveMatchView; role: "s
             <Button variant="outline" size="lg" onClick={undo} disabled={Boolean(sending) || match.finished}>
               <LuUndo2 aria-hidden /> Undo last point
             </Button>
-            <Button size="lg" render={<Link href={`/tournaments/${match.tournament.slug}/bracket` as Route} />}>
+            <ButtonLink size="lg" href={`/tournaments/${match.tournament.slug}/bracket` as Route}>
               See the bracket
-            </Button>
+            </ButtonLink>
           </div>
         </section>
       ) : (
