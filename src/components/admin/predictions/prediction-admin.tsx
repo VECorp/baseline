@@ -346,13 +346,14 @@ export function RewardDialog({ reward, trigger }: { reward: RewardView | null; t
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="reward-stock">How many (blank = no limit)</Label>
+            <Label htmlFor="reward-stock">How many</Label>
             <Input
               id="reward-stock"
               type="number"
               inputMode="numeric"
               min={0}
               value={stock}
+              placeholder="No limit"
               onChange={(e) => setStock(e.target.value)}
               className="tabular-nums"
             />
@@ -392,7 +393,7 @@ export function RedemptionActions({ id, member, reward }: { id: string; member: 
       router.refresh()
     })
   return (
-    <div className={cn("flex justify-end gap-2", pending && "opacity-60")}>
+    <div className={cn("flex flex-col items-end gap-1 sm:flex-row sm:justify-end sm:gap-2", pending && "opacity-60")}>
       <Button size="sm" onClick={() => decide("fulfilled")} disabled={pending}>
         Handed over
       </Button>

@@ -135,7 +135,7 @@ Matches can be scored point by point from a phone. The scoring rules live in `sr
 
 ## Predictions
 
-`/predict` lets anyone signed in pick match winners with free points (1,000 to start, 200 more every week). A match opens once both players are known and closes at its first live point. The points on a match go into one pool that the people who picked the winner split, up to 5x their stake; there's a season leaderboard. Points can't be bought or cashed out. The rules are in `src/engine/predictions.ts`.
+`/predict` lets members pick match winners with points. Admins add members and give points under Admin > Predictions; it's free, and must never be tied to anything members pay for, since points can be traded for rewards (merch, free entries) that admins hand over. A match opens once both players are known and closes at its first live point. The points on a match go into one pool that the people who picked the winner split, up to 5x their stake; there's a season leaderboard. The rules are in `src/engine/predictions.ts` and `src/server/services/prediction-club.ts`.
 
 ## Wait list, host cut and stream link
 

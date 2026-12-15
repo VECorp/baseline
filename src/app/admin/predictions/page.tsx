@@ -151,9 +151,9 @@ async function Rewards() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Reward</TableHead>
-                  <TableHead>Member</TableHead>
+                  <TableHead className="hidden sm:table-cell">Member</TableHead>
                   <TableHead className="hidden md:table-cell">Asked</TableHead>
-                  <TableHead className="w-48 text-right">
+                  <TableHead className="text-right">
                     <span className="sr-only">Status</span>
                   </TableHead>
                 </TableRow>
@@ -166,8 +166,9 @@ async function Rewards() {
                       <span className="block text-xs text-muted-foreground">
                         {r.cost.toLocaleString()} points{r.note ? ` · ${r.note}` : ""}
                       </span>
+                      <span className="block text-xs text-muted-foreground sm:hidden">{r.member?.name}</span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden sm:table-cell">
                       <span className="block">{r.member?.name}</span>
                       <span className="block text-xs text-muted-foreground">{r.member?.email}</span>
                     </TableCell>
