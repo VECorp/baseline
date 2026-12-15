@@ -8,6 +8,7 @@ import {
   LuBan,
   LuBanknote,
   LuBell,
+  LuChartNoAxesColumn,
   LuCircleCheck,
   LuFlag,
   LuGitFork,
@@ -43,6 +44,7 @@ const ICON: Record<NotificationKind, IconType> = {
   host: LuUsers,
   invite: LuMailOpen,
   report: LuFlag,
+  predictions: LuChartNoAxesColumn,
 }
 
 /** A user's notifications. Opening the list marks them seen; the ones that were new stay marked for this visit. */

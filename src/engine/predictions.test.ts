@@ -2,12 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import {
   MAX_MULTIPLIER,
-  PREDICTIONS_START,
-  STARTING_POINTS,
-  WEEKLY_POINTS,
   crowdChance,
   multiplierIfAdded,
-  pointsGranted,
+  pointsBalance,
   settleMatch,
   type MatchForSettlement,
   type Pick,
@@ -104,15 +101,18 @@ describe("odds", () => {
   })
 })
 
-describe("pointsGranted", () => {
-  it("gives the starting points, then a top-up each full week", () => {
-    const day = 24 * 60 * 60 * 1000
-    const joined = new Date(PREDICTIONS_START.getTime() + day)
-    expect(pointsGranted(joined, new Date(joined.getTime() + 6 * day))).toBe(STARTING_POINTS)
-    expect(pointsGranted(joined, new Date(joined.getTime() + 15 * day))).toBe(STARTING_POINTS + 2 * WEEKLY_POINTS)
-    // Older accounts count from the day predictions started.
-    expect(pointsGranted(new Date("2025-01-01"), new Date(PREDICTIONS_START.getTime() + 8 * day))).toBe(
-      STARTING_POINTS + WEEKLY_POINTS
-    )
+describe("pointsBalance", () => {
+  it("adds grants and payouts, and takes off stakes and rewards", () => {
+    const out = pointsBalance({
+      granted: 1000,
+      redeemed: 300,
+      picks: [
+        { stake: 100, outcome: { status: "won", payout: 250 } },
+        { stake: 50, outcome: { status: "lost", payout: 0 } },
+        { stake: 40, outcome: { status: "refunded", payout: 40 } },
+        { stake: 60, outcome: { status: "pending", payout: null } },
+      ],
+    })
+    expect(out).toEqual({ balance: 1000 - 300 + 150 - 50 - 60, inPlay: 60, net: 100 })
   })
 })

@@ -18,6 +18,8 @@ export type NotificationKind =
   | "invite"
   /** What Baseline decided about a report the player made. */
   | "report"
+  /** Predictions: turned on, points given, a reward handed over. */
+  | "predictions"
 
 /**
  * What Baseline told a user, shown in their notifications. Everything a

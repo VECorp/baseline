@@ -26,7 +26,34 @@ export type MyPickView = {
   createdAt: string
 }
 
-export type PointsView = { balance: number; inPlay: number; net: number }
+export type PointsView = {
+  balance: number
+  inPlay: number
+  net: number
+  /** An admin turned predictions on for them. */
+  member: boolean
+}
+
+export type RewardView = {
+  id: string
+  name: string
+  description: string | null
+  cost: number
+  /** How many are left; null = no limit. */
+  stock: number | null
+  active: boolean
+}
+
+export type RedemptionView = {
+  id: string
+  rewardName: string
+  cost: number
+  note: string | null
+  status: "requested" | "fulfilled" | "canceled"
+  createdAt: string
+  /** Who asked (admin lists only). */
+  member: { name: string; email: string } | null
+}
 
 export type LeaderRow = {
   userId: string

@@ -1,9 +1,9 @@
-// Free-points predictions: people put points on a player, the pool is split
-// among those who picked the winner once the result is in.
+// Predictions: members put points (given by admins) on a player, the pool is
+// split among those who picked the winner once the result is in, and points
+// can be traded for rewards an admin hands over.
 import { and, asc, eq, inArray } from "drizzle-orm"
 import { beforeEach, describe, expect, it } from "vitest"
 
-import { STARTING_POINTS } from "@/engine/predictions"
 import { db } from "@/lib/db"
 import { entryMembers, matches } from "@/lib/db/schema"
 import { createPlayer, createTournamentFor, divisionsOf, registerPaid, seedGame } from "@/test/fixtures"
@@ -11,7 +11,15 @@ import { resetDatabase } from "@/test/db"
 import { publishDivision } from "./bracket-admin"
 import { generateBrackets } from "./brackets"
 import { changeLiveScore, startLiveScore } from "./live-scores"
-import { placePrediction, pointsFor } from "./predictions"
+import {
+  addPredictionMember,
+  decideRedemption,
+  grantPoints,
+  redeemReward,
+  removePredictionMember,
+  saveReward,
+} from "./prediction-club"
+import { NOT_A_MEMBER, placePrediction, pointsFor } from "./predictions"
 import { saveMatchResult } from "./results"
 import type { MatchKey } from "@/engine"
 
@@ -30,8 +38,13 @@ async function readyMatch() {
     .orderBy(asc(matches.round), asc(matches.position))
     .limit(1)
   const fans = await Promise.all(Array.from({ length: 3 }, () => createPlayer(game)))
-  return { t, game, players, match, division, fans }
+  const admin = await createPlayer(game)
+  for (const person of [...fans, ...players])
+    await addPredictionMember({ userId: person.id, adminId: admin.id, grant: GRANT, note: null, now: new Date() })
+  return { t, game, players, match, division, fans, admin }
 }
+
+const GRANT = 1000
 
 const now = () => new Date()
 
@@ -45,8 +58,8 @@ describe("predictions", () => {
     await placePrediction({ userId: fans[1].id, matchId: match.id, entryId: b, stake: 200, now: now() })
     await placePrediction({ userId: fans[2].id, matchId: match.id, entryId: b, stake: 100, now: now() })
 
-    const before = await pointsFor(db, fans[0].id, now())
-    expect(before).toMatchObject({ balance: STARTING_POINTS - 100, inPlay: 100, net: 0 })
+    const before = await pointsFor(db, fans[0].id)
+    expect(before).toMatchObject({ balance: GRANT - 100, inPlay: 100, net: 0 })
 
     await saveMatchResult({
       tournamentId: t.id,
@@ -59,12 +72,12 @@ describe("predictions", () => {
       now: now(),
     })
     // 400 points in the pool and only 100 on the winner: they get all 400 (4x, under the 5x cap).
-    expect(await pointsFor(db, fans[0].id, now())).toMatchObject({
-      balance: STARTING_POINTS + 300,
+    expect(await pointsFor(db, fans[0].id)).toMatchObject({
+      balance: GRANT + 300,
       inPlay: 0,
       net: 300,
     })
-    expect(await pointsFor(db, fans[1].id, now())).toMatchObject({ balance: STARTING_POINTS - 200, net: -200 })
+    expect(await pointsFor(db, fans[1].id)).toMatchObject({ balance: GRANT - 200, net: -200 })
   })
 
   it("keeps players off their own match, and closes at the first point", async () => {
@@ -105,6 +118,52 @@ describe("predictions", () => {
       )
     )
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(2)
-    expect((await pointsFor(db, fans[1].id, now())).inPlay).toBe(400)
+    expect((await pointsFor(db, fans[1].id)).inPlay).toBe(400)
+  })
+
+  it("lets only members predict, with the points admins give them", async () => {
+    const { match, fans, admin, game } = await readyMatch()
+    const outsider = await createPlayer(game)
+    await expect(
+      placePrediction({ userId: outsider.id, matchId: match.id, entryId: match.entryAId!, stake: 50, now: now() })
+    ).rejects.toThrow(NOT_A_MEMBER)
+
+    await grantPoints({ userId: fans[0].id, amount: 250, note: "Season bonus", adminId: admin.id, now: now() })
+    expect((await pointsFor(db, fans[0].id)).balance).toBe(GRANT + 250)
+    await expect(
+      grantPoints({ userId: fans[0].id, amount: -5000, note: null, adminId: admin.id, now: now() })
+    ).rejects.toThrow(/only have/)
+
+    await removePredictionMember(fans[0].id, now())
+    await expect(
+      placePrediction({ userId: fans[0].id, matchId: match.id, entryId: match.entryAId!, stake: 50, now: now() })
+    ).rejects.toThrow(NOT_A_MEMBER)
+    // Added back, they keep what they had.
+    await addPredictionMember({ userId: fans[0].id, adminId: admin.id, grant: 0, note: null, now: now() })
+    expect((await pointsFor(db, fans[0].id)).balance).toBe(GRANT + 250)
+  })
+
+  it("trades points for a reward, and gives them back if it's canceled", async () => {
+    const { fans, admin } = await readyMatch()
+    const shirt = await saveReward(null, { name: "Club shirt", description: null, cost: 600, stock: 1, active: true })
+    const first = await redeemReward({ userId: fans[0].id, rewardId: shirt, note: "Size M", now: now() })
+    expect((await pointsFor(db, fans[0].id)).balance).toBe(GRANT - 600)
+    // The last one is gone.
+    await expect(redeemReward({ userId: fans[1].id, rewardId: shirt, note: null, now: now() })).rejects.toThrow(
+      /out of stock/
+    )
+    await expect(redeemReward({ userId: fans[0].id, rewardId: shirt, note: null, now: now() })).rejects.toThrow(
+      /out of stock|need 600/
+    )
+
+    await decideRedemption({ id: first.id, status: "canceled", adminId: admin.id, now: now() })
+    expect((await pointsFor(db, fans[0].id)).balance).toBe(GRANT)
+    // Stock is back, so someone else can have it.
+    const second = await redeemReward({ userId: fans[1].id, rewardId: shirt, note: null, now: now() })
+    await decideRedemption({ id: second.id, status: "fulfilled", adminId: admin.id, now: now() })
+    await expect(
+      decideRedemption({ id: second.id, status: "canceled", adminId: admin.id, now: now() })
+    ).rejects.toThrow(/already/)
+    expect((await pointsFor(db, fans[1].id)).balance).toBe(GRANT - 600)
   })
 })

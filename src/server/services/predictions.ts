@@ -1,18 +1,30 @@
 import "server-only"
 
-import { and, eq, inArray, sql } from "drizzle-orm"
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm"
 
 import {
   MAX_STAKE_PER_MATCH,
   MIN_STAKE,
-  pointsGranted,
+  pointsBalance,
   settleMatch,
   type MatchForSettlement,
   type PickOutcome,
 } from "@/engine/predictions"
 import { db, type Executor } from "@/lib/db"
-import { divisions, entryMembers, liveScores, matches, predictions, tournaments, user } from "@/lib/db/schema"
+import {
+  divisions,
+  entryMembers,
+  liveScores,
+  matches,
+  pointGrants,
+  predictionMembers,
+  predictions,
+  rewardRedemptions,
+  tournaments,
+} from "@/lib/db/schema"
 import { ActionError } from "@/server/errors"
+
+export const NOT_A_MEMBER = "Predictions are for members. Ask an organizer to add you."
 
 export type PredictionRow = typeof predictions.$inferSelect
 
@@ -124,24 +136,36 @@ export type PointsSummary = {
   picks: SettledPick[]
 }
 
-/** Someone's points: free points granted, minus what they put on matches, plus what came back. */
-export async function pointsFor(tx: Executor, userId: string, now: Date): Promise<PointsSummary> {
-  const [account] = await tx.select({ createdAt: user.createdAt }).from(user).where(eq(user.id, userId))
-  const granted = account ? pointsGranted(account.createdAt, now) : 0
+/** Someone's points: what admins gave them, what they put on matches and won back, and rewards they traded for. */
+export async function pointsFor(tx: Executor, userId: string): Promise<PointsSummary> {
+  // Sequential: a transaction runs one query at a time.
+  const [granted] = await tx
+    .select({ n: sql<number>`coalesce(sum(${pointGrants.amount}), 0)`.mapWith(Number) })
+    .from(pointGrants)
+    .where(eq(pointGrants.userId, userId))
+  const [redeemed] = await tx
+    .select({ n: sql<number>`coalesce(sum(${rewardRedemptions.cost}), 0)`.mapWith(Number) })
+    .from(rewardRedemptions)
+    .where(and(eq(rewardRedemptions.userId, userId), ne(rewardRedemptions.status, "canceled")))
   const ids = (
     await tx.selectDistinct({ id: predictions.matchId }).from(predictions).where(eq(predictions.userId, userId))
   ).map((r) => r.id)
   const picks = (await settledPicksOn(tx, ids)).filter((p) => p.userId === userId)
-  let balance = granted
-  let inPlay = 0
-  let net = 0
-  for (const p of picks) {
-    balance -= p.stake
-    if (p.outcome.status === "pending") inPlay += p.stake
-    else balance += p.outcome.payout
-    if (p.outcome.status === "won" || p.outcome.status === "lost") net += p.outcome.payout - p.stake
-  }
-  return { balance, inPlay, net, picks }
+  return { ...pointsBalance({ granted: granted.n, redeemed: redeemed.n, picks }), picks }
+}
+
+/** Whether an admin has turned predictions on for someone. */
+export async function isPredictionMember(tx: Executor, userId: string) {
+  const [row] = await tx
+    .select({ userId: predictionMembers.userId })
+    .from(predictionMembers)
+    .where(and(eq(predictionMembers.userId, userId), isNull(predictionMembers.removedAt)))
+  return Boolean(row)
+}
+
+/** Stops two requests from spending the same person's points at once (until the transaction ends). */
+export async function lockPoints(tx: Executor, userId: string) {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`predictions:${userId}`}, 0))`)
 }
 
 /**
@@ -159,7 +183,8 @@ export async function placePrediction(params: {
   const { userId, matchId, entryId, stake, now } = params
   if (!Number.isInteger(stake) || stake < MIN_STAKE) throw new ActionError(`Put at least ${MIN_STAKE} points on it.`)
   return db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`predictions:${userId}`}, 0))`)
+    await lockPoints(tx, userId)
+    if (!(await isPredictionMember(tx, userId))) throw new ActionError(NOT_A_MEMBER)
     const market = (await loadMarkets(tx, [matchId], { forUpdate: true })).get(matchId)
     if (!market) throw new ActionError("That match doesn't exist anymore.")
     const closed = closedReason(market)
@@ -191,7 +216,7 @@ export async function placePrediction(params: {
       )
     }
 
-    const { balance } = await pointsFor(tx, userId, now)
+    const { balance } = await pointsFor(tx, userId)
     if (stake > balance) throw new ActionError(`You have ${balance} points to use.`)
 
     const [row] = await tx

@@ -18,7 +18,7 @@ import {
 import type { LeaderRow, MarketView, MyPickView, PointsView } from "@/lib/predictions/view"
 import { hasConfirmedEmail } from "@/server/confirm-email"
 import { matchColumns, viewsFor } from "@/server/queries/live-scores"
-import { pointsFor, settle, loadMarkets } from "@/server/services/predictions"
+import { isPredictionMember, loadMarkets, pointsFor, settle } from "@/server/services/predictions"
 
 /**
  * Matches taking predictions: both players known, not started, not decided,
@@ -72,6 +72,7 @@ export async function getOpenMarkets(viewer: { id: string; emailVerified: boolea
       : [],
   ])
   const myEntries = new Set(playing.map((p) => p.entryId))
+  const member = viewer ? await isPredictionMember(db, viewer.id) : false
 
   return views.map((match) => {
     const [a, b] = [match.sides[0]?.entryId, match.sides[1]?.entryId]
@@ -90,11 +91,13 @@ export async function getOpenMarkets(viewer: { id: string; emailVerified: boolea
       mine: viewerId ? [pool(a, viewerId), pool(b, viewerId)] : [0, 0],
       blocked: !viewer
         ? "Sign in to predict."
-        : inIt
-          ? "You're playing in this match."
-          : !hasConfirmedEmail(viewer)
-            ? "Confirm your email to predict."
-            : null,
+        : !member
+          ? "Predictions are for members."
+          : inIt
+            ? "You're playing in this match."
+            : !hasConfirmedEmail(viewer)
+              ? "Confirm your email to predict."
+              : null,
     }
   })
 }
@@ -102,8 +105,7 @@ export async function getOpenMarkets(viewer: { id: string; emailVerified: boolea
 /** Someone's points, and their picks newest first. */
 export async function getMyPredictions(userId: string): Promise<{ points: PointsView; picks: MyPickView[] }> {
   await io()
-  const now = new Date()
-  const { balance, inPlay, net, picks } = await pointsFor(db, userId, now)
+  const { balance, inPlay, net, picks } = await pointsFor(db, userId)
   const recent = [...picks].sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime()).slice(0, 100)
   const matchIds = [...new Set(recent.map((p) => p.matchId))]
   const entryIds = [...new Set(recent.map((p) => p.entryId))]
@@ -122,7 +124,7 @@ export async function getMyPredictions(userId: string): Promise<{ points: Points
   ])
   const views = new Map((await viewsFor(rows)).map((v) => [v.id, v]))
   return {
-    points: { balance, inPlay, net },
+    points: { balance, inPlay, net, member: await isPredictionMember(db, userId) },
     picks: recent.flatMap((p) => {
       const match = views.get(p.matchId)
       if (!match) return []
@@ -146,8 +148,8 @@ export async function getMyPredictions(userId: string): Promise<{ points: Points
 /** Just the points, for the header of the Predict page. */
 export async function getMyPoints(userId: string): Promise<PointsView> {
   await io()
-  const { balance, inPlay, net } = await pointsFor(db, userId, new Date())
-  return { balance, inPlay, net }
+  const [{ balance, inPlay, net }, member] = [await pointsFor(db, userId), await isPredictionMember(db, userId)]
+  return { balance, inPlay, net, member }
 }
 
 /** The season's best predictors: points won minus points lost on decided picks made this year. */

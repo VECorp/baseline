@@ -8,6 +8,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { adminMetadata } from "@/server/admin-metadata"
 import { countHostsToReview } from "@/server/queries/admin-hosts"
 import { countPaymentTasks } from "@/server/queries/manual-payments"
+import { countRewardRequests } from "@/server/queries/prediction-club"
 import { getProfileSummary } from "@/server/queries/profile"
 import { countOpenReports } from "@/server/queries/reports"
 import { requireAdminPage, type SessionUser } from "@/server/session"
@@ -35,11 +36,12 @@ async function AdminGate({ children }: { children: ReactNode }) {
 }
 
 async function AdminShell({ user, children }: { user: SessionUser; children: ReactNode }) {
-  const [profile, payments, reports, hosts] = await Promise.all([
+  const [profile, payments, reports, hosts, rewards] = await Promise.all([
     getProfileSummary(user.id),
     countPaymentTasks(),
     countOpenReports(),
     countHostsToReview(),
+    countRewardRequests(),
   ])
   return (
     <SidebarProvider>
@@ -49,7 +51,7 @@ async function AdminShell({ user, children }: { user: SessionUser; children: Rea
           email: user.email,
           photoUrl: profile?.photoUrl ?? null,
         }}
-        badges={{ payments, reports, hosts }}
+        badges={{ payments, reports, hosts, rewards }}
       />
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md">

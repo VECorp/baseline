@@ -1,41 +1,43 @@
 import type { Metadata, Route } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
-import { LuChartNoAxesColumn } from "react-icons/lu"
+import { LuChartNoAxesColumn, LuGift } from "react-icons/lu"
 import { z } from "zod"
 
 import { PlayerAvatar } from "@/components/player/player-avatar"
 import { MarketCard } from "@/components/predictions/market-card"
+import { RewardList } from "@/components/predictions/reward-list"
 import { Hero } from "@/components/site/hero"
 import { LinkTabs } from "@/components/site/link-tabs"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { MAX_MULTIPLIER, MAX_STAKE_PER_MATCH, STARTING_POINTS, WEEKLY_POINTS } from "@/engine/predictions"
+import { MAX_MULTIPLIER, MAX_STAKE_PER_MATCH } from "@/engine/predictions"
 import { formatDateTime } from "@/lib/format"
 import type { LiveMatchView } from "@/lib/live/view"
-import type { MyPickView, PointsView } from "@/lib/predictions/view"
+import type { MyPickView, PointsView, RedemptionView } from "@/lib/predictions/view"
 import { cn } from "@/lib/utils"
 import { getMyPoints, getMyPredictions, getOpenMarkets, getPredictionLeaders } from "@/server/queries/predictions"
+import { getActiveRewards, getMyRedemptions } from "@/server/queries/prediction-club"
 import { getAppTimezone } from "@/server/queries/settings"
 import { getCurrentUser, signInPath, type SessionUser } from "@/server/session"
 
 export const metadata: Metadata = {
   title: "Predict",
-  description: "Pick who wins each match with free points and climb the predictions leaderboard.",
+  description: "Members pick who wins each match with points, climb the leaderboard and trade points for rewards.",
 }
 
-const TABS = { matches: "Matches", mine: "My picks", leaders: "Leaderboard" } as const
+const TABS = { matches: "Matches", mine: "My picks", rewards: "Rewards", leaders: "Leaderboard" } as const
 type Tab = keyof typeof TABS
-const querySchema = z.object({ tab: z.enum(["matches", "mine", "leaders"]).catch("matches") })
+const querySchema = z.object({ tab: z.enum(["matches", "mine", "rewards", "leaders"]).catch("matches") })
 
 export default function PredictPage({ searchParams }: PageProps<"/predict">) {
   return (
     <>
       <Hero size="sm" title="Predict">
         <p className="max-w-xl text-pretty">
-          Pick who wins with free points. The points on a match go into one pool, and the people who picked the winner
-          split it.
+          Pick who wins with your points. The points on a match go into one pool, and the people who picked the winner
+          split it. Trade what you win for merch and free entries.
         </p>
       </Hero>
       <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-8">
@@ -67,7 +69,13 @@ async function Predict({ searchParams }: { searchParams: PageProps<"/predict">["
 
   return (
     <>
-      {points ? <PointsStrip points={points} /> : <SignedOut href={signInPath(here)} />}
+      {!points ? (
+        <SignedOut href={signInPath(here)} />
+      ) : points.member ? (
+        <PointsStrip points={points} />
+      ) : (
+        <NotAMember />
+      )}
       <LinkTabs
         label="Predictions"
         tabs={(Object.keys(TABS) as Tab[]).map((key) => ({
@@ -89,6 +97,8 @@ async function Predict({ searchParams }: { searchParams: PageProps<"/predict">["
             </EmptyHeader>
           </Empty>
         )
+      ) : tab === "rewards" ? (
+        <Rewards viewer={viewer} points={points} />
       ) : (
         <Leaders viewerId={viewer?.id ?? null} />
       )}
@@ -122,7 +132,7 @@ function SignedOut({ href }: { href: Route }) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm text-muted-foreground">
-        Sign in to get {STARTING_POINTS.toLocaleString()} free points, plus {WEEKLY_POINTS} more every week.
+        Predictions are for members. Sign in to see your points and picks.
       </p>
       <Link
         href={href}
@@ -132,6 +142,69 @@ function SignedOut({ href }: { href: Route }) {
       </Link>
     </div>
   )
+}
+
+function NotAMember() {
+  return (
+    <div className="rounded-lg border bg-card px-4 py-3 shadow-xs">
+      <p className="text-sm font-medium">Predictions are for members</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">
+        It&apos;s free. Ask an organizer to add you, and they&apos;ll give you points to start with.
+      </p>
+    </div>
+  )
+}
+
+async function Rewards({ viewer, points }: { viewer: SessionUser | null; points: PointsView | null }) {
+  const [rewards, requests] = await Promise.all([
+    getActiveRewards(),
+    viewer ? getMyRedemptions(viewer.id) : Promise.resolve([]),
+  ])
+  return (
+    <div className="flex flex-col gap-6">
+      {rewards.length ? (
+        <RewardList rewards={rewards} balance={points?.member ? points.balance : null} />
+      ) : (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <LuGift aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>No rewards yet</EmptyTitle>
+            <EmptyDescription>The organizers add merch and free entries here to trade points for.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
+      {requests.length ? (
+        <section aria-labelledby="my-rewards" className="flex flex-col gap-3">
+          <h2 id="my-rewards" className="font-medium">
+            Your rewards
+          </h2>
+          <ul className="flex flex-col divide-y rounded-lg border bg-card shadow-xs">
+            {requests.map((r) => (
+              <li key={r.id} className="flex items-center gap-3 px-4 py-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate text-sm font-medium">{r.rewardName}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {r.cost.toLocaleString()} points{r.note ? ` · ${r.note}` : ""}
+                  </span>
+                </div>
+                <span className={cn("shrink-0 text-xs", REDEMPTION[r.status].className)}>
+                  {REDEMPTION[r.status].label}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  )
+}
+
+const REDEMPTION: Record<RedemptionView["status"], { label: string; className: string }> = {
+  requested: { label: "Waiting for pickup", className: "text-muted-foreground" },
+  fulfilled: { label: "Handed over", className: "text-green-700 dark:text-green-500" },
+  canceled: { label: "Canceled, points back", className: "text-muted-foreground" },
 }
 
 function metaFor(match: LiveMatchView, timezone: string) {
@@ -308,8 +381,8 @@ function HowItWorks() {
       </h2>
       <ul className="flex list-disc flex-col gap-1 pl-5">
         <li>
-          Points are free: {STARTING_POINTS.toLocaleString()} to start and {WEEKLY_POINTS} more every week. They
-          can&apos;t be bought or cashed out.
+          Predictions are free and for members. Organizers add members and give out points; points can&apos;t be bought
+          or cashed out.
         </li>
         <li>
           The percentage is how the crowd&apos;s points are split. A pick pays its share of the whole pool, up to{" "}
@@ -317,6 +390,7 @@ function HowItWorks() {
         </li>
         <li>Picks close at the first point. Players can&apos;t pick their own matches.</li>
         <li>Walkovers, canceled matches and matches where nobody picked the winner give everyone their points back.</li>
+        <li>Trade points for rewards on the Rewards tab, and pick them up from an organizer.</li>
       </ul>
     </section>
   )

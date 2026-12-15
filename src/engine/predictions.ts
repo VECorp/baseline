@@ -1,5 +1,5 @@
 /**
- * Match predictions with free points, settled as a shared pool (pari-mutuel):
+ * Match predictions with points admins give out, settled as a shared pool (pari-mutuel):
  * everyone's points on a match go into one pool, and the people who picked
  * the winner split it in proportion to what they put in. The house adds
  * nothing, so it can never pay out more than came in.
@@ -8,20 +8,13 @@
  * can't pay a long shot 50x; what the cap holds back is not paid to anyone.
  */
 
-/** Everyone starts with this many points. */
-export const STARTING_POINTS = 1000
-/** Points added every week after someone joins. */
-export const WEEKLY_POINTS = 200
+/** What the admin form suggests giving someone they add. */
+export const SUGGESTED_GRANT = 1000
 /** The most points one person can put on one match, in total. */
 export const MAX_STAKE_PER_MATCH = 500
 export const MIN_STAKE = 10
 /** A winning pick pays at most this many times its stake. */
 export const MAX_MULTIPLIER = 5
-
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-
-/** Predictions launched on this day; nobody earns weekly points for the weeks before it. */
-export const PREDICTIONS_START = new Date("2026-12-14T00:00:00Z")
 
 export type Pick = {
   id: string
@@ -113,11 +106,25 @@ export function crowdChance(sideA: number, sideB: number): [number, number] {
   return [a, 100 - a]
 }
 
-/** Free points given to someone so far: the starting points plus one top-up per full week. */
-export function pointsGranted(joinedAt: Date, now: Date): number {
-  const from = Math.max(joinedAt.getTime(), PREDICTIONS_START.getTime())
-  const weeks = Math.max(0, Math.floor((now.getTime() - from) / WEEK_MS))
-  return STARTING_POINTS + weeks * WEEKLY_POINTS
+/**
+ * Someone's points: what admins gave them, minus what they put on matches,
+ * plus what came back, minus rewards they traded for (canceled ones excepted).
+ */
+export function pointsBalance(params: {
+  granted: number
+  picks: { stake: number; outcome: PickOutcome }[]
+  redeemed: number
+}): { balance: number; inPlay: number; net: number } {
+  let balance = params.granted - params.redeemed
+  let inPlay = 0
+  let net = 0
+  for (const p of params.picks) {
+    balance -= p.stake
+    if (p.outcome.status === "pending") inPlay += p.stake
+    else balance += p.outcome.payout
+    if (p.outcome.status === "won" || p.outcome.status === "lost") net += p.outcome.payout - p.stake
+  }
+  return { balance, inPlay, net }
 }
 
 const sum = (picks: Pick[]) => picks.reduce((n, p) => n + p.stake, 0)

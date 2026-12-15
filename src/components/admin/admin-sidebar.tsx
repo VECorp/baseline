@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import type { IconType } from "react-icons"
 import {
   LuArrowLeft,
+  LuChartNoAxesColumn,
   LuCreditCard,
   LuFlag,
   LuGamepad2,
@@ -48,6 +49,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/admin/reports", label: "Reports", icon: LuFlag, badge: "reports" },
       { href: "/admin/users", label: "Players", icon: LuUsers },
       { href: "/admin/payments", label: "Payments", icon: LuCreditCard, badge: "payments" },
+      { href: "/admin/predictions", label: "Predictions", icon: LuChartNoAxesColumn, badge: "rewards" },
     ],
   },
   {
@@ -67,6 +69,8 @@ export type AdminBadges = {
   reports: number
   /** Zelle and PayPal payments to confirm plus refunds to send back. */
   payments: number
+  /** Rewards members traded points for, waiting to be handed over. */
+  rewards: number
 }
 
 export function AdminSidebar({
