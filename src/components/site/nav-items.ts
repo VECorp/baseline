@@ -4,6 +4,7 @@ import {
   LuChartNoAxesColumn,
   LuCircleUserRound,
   LuCrown,
+  LuHandshake,
   LuHouse,
   LuNewspaper,
   LuSwords,
@@ -18,11 +19,12 @@ const TOURNAMENTS: NavItem = { href: "/tournaments", label: "Tournaments", icon:
 const PLAYERS: NavItem = { href: "/players", label: "Players", icon: LuUsers }
 const LEADERBOARDS: NavItem = { href: "/leaderboards", label: "Leaderboards", shortLabel: "Rankings", icon: LuCrown }
 
+const PARTNERS: NavItem = { href: "/partners", label: "Find a partner", shortLabel: "Partners", icon: LuHandshake }
 const PREDICT: NavItem = { href: "/predict", label: "Predict", icon: LuChartNoAxesColumn }
 
 const HEAD_TO_HEAD: NavItem = { href: "/head-to-head", label: "Head to Head", shortLabel: "H2H", icon: LuSwords }
 
-export const MAIN_NAV: NavItem[] = [NEWS, TOURNAMENTS, PLAYERS, HEAD_TO_HEAD, LEADERBOARDS, PREDICT]
+export const MAIN_NAV: NavItem[] = [NEWS, TOURNAMENTS, PLAYERS, HEAD_TO_HEAD, LEADERBOARDS, PARTNERS, PREDICT]
 
 /** Phones: five tabs at the bottom. */
 export const MOBILE_TABS: NavItem[] = [

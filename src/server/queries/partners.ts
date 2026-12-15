@@ -136,3 +136,13 @@ export async function getMyRequests(userId: string): Promise<RequestView[]> {
 export async function countIncomingRequests(userId: string) {
   return (await getMyRequests(userId)).filter((r) => r.direction === "in" && r.status === "requested").length
 }
+
+/** Whether someone can be listed and ask others to play (an approved player card). */
+export async function canFindPartners(userId: string): Promise<boolean> {
+  await io()
+  const [row] = await db
+    .select({ approvedAt: playerProfiles.approvedAt })
+    .from(playerProfiles)
+    .where(eq(playerProfiles.userId, userId))
+  return Boolean(row?.approvedAt)
+}

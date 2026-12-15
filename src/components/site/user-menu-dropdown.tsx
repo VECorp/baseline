@@ -6,6 +6,7 @@ import {
   LuBell,
   LuChartNoAxesColumn,
   LuClipboardPen,
+  LuHandshake,
   LuIdCard,
   LuLayoutDashboard,
   LuLogOut,
@@ -84,6 +85,9 @@ export function UserMenuDropdown({
           </DropdownMenuItem>
           <DropdownMenuItem render={<Link href="/score" />}>
             <LuClipboardPen aria-hidden /> Keep score
+          </DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/partners" />}>
+            <LuHandshake aria-hidden /> Find a partner
           </DropdownMenuItem>
           <DropdownMenuItem render={<Link href="/predict" />}>
             <LuChartNoAxesColumn aria-hidden /> Predict

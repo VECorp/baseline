@@ -137,6 +137,10 @@ Matches can be scored point by point from a phone. The scoring rules live in `sr
 
 `/predict` lets members pick match winners with points. Admins add members and give points under Admin > Predictions; it's free, and must never be tied to anything members pay for, since points can be traded for rewards (merch, free entries) that admins hand over. A match opens once both players are known and closes at its first live point. The points on a match go into one pool that the people who picked the winner split, up to 5x their stake; there's a season leaderboard. The rules are in `src/engine/predictions.ts` and `src/server/services/prediction-club.ts`.
 
+## Find a partner
+
+`/partners` lets approved players list themselves by ZIP code and find others nearby, filtered by distance, age, NTRP level, singles/doubles/hitting and when they can play. "Ask to play" sends a request; once it's accepted, both players see each other's email and phone. The demo data lists eight players near 90210.
+
 ## Wait list, host cut and stream link
 
 - **Wait list.** When a tournament is full, signed-in players can join its wait list (solo spots only). When a registered player drops out (a refund, a host removing them from a free tournament, a released hold, a declined payment), the first person in line gets the spot. Free entry: they're registered right away and emailed. Paid entry: the spot is held for 24 hours (or until registration closes) and they're emailed a link to register and pay; if they don't take it, it passes to the next person. Their rating is read when they get in, so seeding stays by rating. If nobody takes an open spot, the bracket is drafted with a bye. There are no extra days: a tournament keeps one start time.

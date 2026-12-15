@@ -29,6 +29,8 @@ async function main() {
     await seedDemoReports()
     const { seedDemoNews } = await import("./seed-demo-news")
     await seedDemoNews()
+    const { seedDemoPartners } = await import("./seed-demo-partners")
+    await seedDemoPartners()
   }
 
   // Ratings are derived from results, so rebuilding them is always safe (and needed after a rating migration).
