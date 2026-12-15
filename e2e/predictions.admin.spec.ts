@@ -27,6 +27,8 @@ async function pick(page: Page, tournament: string, side: 0 | 1, points: number)
 /** Makes someone a member with points to spend (the demo data outlives a run, so they may be one already). */
 async function makeMember(page: Page, fan: (typeof FANS)[number]) {
   await page.goto("/admin/predictions")
+  // The list streams in; wait for it before checking who's on it.
+  await page.getByRole("button", { name: "Add a member" }).waitFor()
   const row = page.getByRole("row").filter({ hasText: fan.email })
   if (await row.count()) {
     await row.getByRole("button", { name: "Points" }).click()
