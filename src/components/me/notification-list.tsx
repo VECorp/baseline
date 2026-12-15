@@ -12,6 +12,7 @@ import {
   LuCircleCheck,
   LuFlag,
   LuGitFork,
+  LuHandshake,
   LuMailOpen,
   LuShieldCheck,
   LuUndo2,
@@ -45,6 +46,7 @@ const ICON: Record<NotificationKind, IconType> = {
   invite: LuMailOpen,
   report: LuFlag,
   predictions: LuChartNoAxesColumn,
+  partners: LuHandshake,
 }
 
 /** A user's notifications. Opening the list marks them seen; the ones that were new stay marked for this visit. */

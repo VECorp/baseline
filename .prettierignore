@@ -17,3 +17,6 @@ next-env.d.ts
 
 # Other Claude sessions' git worktrees (claude -w)
 .claude/worktrees/
+
+# US ZIP code centre points from the Census Bureau (scripts/build-zip-centroids.py)
+src/lib/geo/zip-centroids.json

@@ -20,6 +20,8 @@ export type NotificationKind =
   | "report"
   /** Predictions: turned on, points given, a reward handed over. */
   | "predictions"
+  /** Find a partner: someone asked to play, or said yes. */
+  | "partners"
 
 /**
  * What Baseline told a user, shown in their notifications. Everything a
